@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 224 224"
+     width="224" height="224">
+  <g fill="none" stroke="#111111" stroke-width="9"
+     stroke-linecap="round" stroke-linejoin="round">
+
+    <!-- Shopping bag body -->
+    <path d="
+      M 61 94
+      L 50 197
+      C 49 203, 53 207, 59 207
+      L 165 207
+      C 171 207, 175 203, 174 197
+      L 169 162
+    "/>
+
+    <!-- Bag upper edge -->
+    <path d="
+      M 62 94
+      C 63 88, 67 85, 73 85
+      L 151 85
+    "/>
+
+    <!-- Handle -->
+    <path d="
+      M 84 85
+      L 84 72
+      C 84 56, 94 48, 108 48
+      C 123 48, 134 57, 135 72
+      L 135 78
+    "/>
+
+    <!-- Handle connector -->
+    <circle cx="84" cy="96" r="5" fill="#111111" stroke="none"/>
+
+    <!-- Add / plus -->
+    <path d="M 172 89 L 172 133"/>
+    <path d="M 150 111 L 194 111"/>
+  </g>
+</svg>

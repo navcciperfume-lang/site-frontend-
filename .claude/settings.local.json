@@ -1,0 +1,41 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:nuanced-millions-134543.framer.app)",
+      "PowerShell(npm run *)",
+      "PowerShell(Rename-Item *)",
+      "PowerShell(Get-Command *)",
+      "PowerShell(curl.exe -I http://localhost:5173/_ref-desktop-recording.mp4)",
+      "PowerShell(python -c \"import cv2; print\\(cv2.__version__\\)\" 2>&1)",
+      "PowerShell(python -m pip --version 2>&1)",
+      "PowerShell(python -m pip install --quiet opencv-python-headless 2>&1 | Select-Object -Last 20)",
+      "PowerShell(python \"C:\\\\Users\\\\adity\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\E--Downloads-new-navcci-main\\\\93d24670-e8c8-40f4-80cd-d325f070cfc6\\\\scratchpad\\\\extract_frames.py\")",
+      "PowerShell(curl.exe -sI \"https://framerusercontent.com/assets/iQQRxOYG80S159pyzSMm8zDSMeE.mp4\" | Select-Object -First 5)",
+      "PowerShell(python \"C:\\\\Users\\\\adity\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\E--Downloads-new-navcci-main\\\\93d24670-e8c8-40f4-80cd-d325f070cfc6\\\\scratchpad\\\\extract_fine.py\")",
+      "PowerShell(python \"C:\\\\Users\\\\adity\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\E--Downloads-new-navcci-main\\\\93d24670-e8c8-40f4-80cd-d325f070cfc6\\\\scratchpad\\\\crop_zoom.py\")",
+      "PowerShell(python \"C:\\\\Users\\\\adity\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\E--Downloads-new-navcci-main\\\\93d24670-e8c8-40f4-80cd-d325f070cfc6\\\\scratchpad\\\\crop_zoom2.py\")",
+      "PowerShell(python \"C:\\\\Users\\\\adity\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\E--Downloads-new-navcci-main\\\\93d24670-e8c8-40f4-80cd-d325f070cfc6\\\\scratchpad\\\\crop_zoom3.py\")",
+      "PowerShell(python \"C:\\\\Users\\\\adity\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\E--Downloads-new-navcci-main\\\\93d24670-e8c8-40f4-80cd-d325f070cfc6\\\\scratchpad\\\\measure.py\")",
+      "PowerShell(python \"C:\\\\Users\\\\adity\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\E--Downloads-new-navcci-main\\\\93d24670-e8c8-40f4-80cd-d325f070cfc6\\\\scratchpad\\\\measure2.py\")",
+      "PowerShell(python \"C:\\\\Users\\\\adity\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\E--Downloads-new-navcci-main\\\\93d24670-e8c8-40f4-80cd-d325f070cfc6\\\\scratchpad\\\\grid_overlay.py\")",
+      "PowerShell(python \"C:\\\\Users\\\\adity\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\E--Downloads-new-navcci-main\\\\93d24670-e8c8-40f4-80cd-d325f070cfc6\\\\scratchpad\\\\grid_overlay2.py\")",
+      "PowerShell(python \"C:\\\\Users\\\\adity\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\E--Downloads-new-navcci-main\\\\93d24670-e8c8-40f4-80cd-d325f070cfc6\\\\scratchpad\\\\extract_css_context.py\")",
+      "PowerShell(python \"C:\\\\Users\\\\adity\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\E--Downloads-new-navcci-main\\\\93d24670-e8c8-40f4-80cd-d325f070cfc6\\\\scratchpad\\\\extract_html_ctx.py\")",
+      "PowerShell(python \"C:\\\\Users\\\\adity\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\E--Downloads-new-navcci-main\\\\93d24670-e8c8-40f4-80cd-d325f070cfc6\\\\scratchpad\\\\reformat.py\")",
+      "PowerShell(python \"C:\\\\Users\\\\adity\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\E--Downloads-new-navcci-main\\\\93d24670-e8c8-40f4-80cd-d325f070cfc6\\\\scratchpad\\\\extract_html_ctx2.py\")",
+      "PowerShell(python \"C:\\\\Users\\\\adity\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\E--Downloads-new-navcci-main\\\\93d24670-e8c8-40f4-80cd-d325f070cfc6\\\\scratchpad\\\\convert_webp.py\")",
+      "PowerShell(Copy-Item *)",
+      "PowerShell(python \"C:\\\\Users\\\\adity\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\E--Downloads-new-navcci-main\\\\93d24670-e8c8-40f4-80cd-d325f070cfc6\\\\scratchpad\\\\extract_nav.py\")",
+      "WebFetch(domain:framer.university)",
+      "PowerShell(python \"C:\\\\Users\\\\adity\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\E--Downloads-new-navcci-main\\\\93d24670-e8c8-40f4-80cd-d325f070cfc6\\\\scratchpad\\\\extract_scent.py\")",
+      "PowerShell(python \"C:\\\\Users\\\\adity\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\E--Downloads-new-navcci-main\\\\93d24670-e8c8-40f4-80cd-d325f070cfc6\\\\scratchpad\\\\fix_logo.py\")",
+      "PowerShell(curl.exe -s -o NUL -w \"%{http_code} %{size_download}`n\" \"http://localhost:5173/images/note-vanilla-floral.webp\")",
+      "PowerShell(python \"C:\\\\Users\\\\adity\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\E--Downloads-new-navcci-main\\\\93d24670-e8c8-40f4-80cd-d325f070cfc6\\\\scratchpad\\\\analyze_cards.py\")",
+      "PowerShell(python \"C:\\\\Users\\\\adity\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\E--Downloads-new-navcci-main\\\\93d24670-e8c8-40f4-80cd-d325f070cfc6\\\\scratchpad\\\\reframe_cozyfox.py\")",
+      "PowerShell(python \"C:\\\\Users\\\\adity\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\E--Downloads-new-navcci-main\\\\93d24670-e8c8-40f4-80cd-d325f070cfc6\\\\scratchpad\\\\analyze_notes.py\")",
+      "PowerShell(python \"C:\\\\Users\\\\adity\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\E--Downloads-new-navcci-main\\\\93d24670-e8c8-40f4-80cd-d325f070cfc6\\\\scratchpad\\\\make_plates.py\")",
+      "PowerShell(python \"C:\\\\Users\\\\adity\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\E--Downloads-new-navcci-main\\\\93d24670-e8c8-40f4-80cd-d325f070cfc6\\\\scratchpad\\\\install_cozyfox.py\")",
+      "PowerShell(python \"C:\\\\Users\\\\adity\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\E--Downloads-new-navcci-main\\\\93d24670-e8c8-40f4-80cd-d325f070cfc6\\\\scratchpad\\\\contact_sheet.py\")"
+    ]
+  }
+}
