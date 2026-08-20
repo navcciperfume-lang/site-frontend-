@@ -7,7 +7,9 @@ export interface Product {
   originalPrice: number;
   discount: number;
   image: string;
+  images?: string[];
   slug: string;
+  scentFeel?: string;
 }
 
 /** One stage of the fragrance's development. `caption` is the short line shown
@@ -84,4 +86,15 @@ export interface ProductCardProps {
   product: Product;
   className?: string;
   showThirdCard?: boolean;
+}
+
+export interface CartItem {
+  id: string;
+  name: string;
+  category: string;
+  salePrice: number;
+  originalPrice: number;
+  image: string;
+  scentFeel?: string;
+  quantity: number;
 }

@@ -1,16 +1,27 @@
 ﻿import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { useSiteConfig } from '../../hooks/useSiteConfig';
+import { useProducts } from '../../hooks/useProducts';
+import { liftUp, liftUpSubtle, T, viewport } from '../../hooks/useScrollReveal';
 
 export function Categories() {
   const config = useSiteConfig();
+  const products = useProducts();
+
+  const categoryData = config.categories.map((cat) => {
+    const categoryProducts = products
+      .filter((p) => p.category.toUpperCase() === cat.name.toUpperCase())
+      .map((p) => ({ name: p.name, slug: p.slug }));
+    return { ...cat, products: categoryProducts };
+  });
 
   return (
     <motion.section
-      initial={{ opacity: 0.001 }}
-      whileInView={{ opacity: 1 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.4, type: 'spring', bounce: 0.2 }}
+      initial="hidden"
+      whileInView="visible"
+      viewport={viewport}
+      variants={liftUp}
+      transition={T.lift}
       style={{
         height: 'min-content',
         overflow: 'clip',
@@ -51,115 +62,35 @@ export function Categories() {
         </h2>
       </div>
 
-      {/* Category cards container */}
-      <div
-        style={{
-          height: 'min-content',
-          overflow: 'clip',
-          flexFlow: 'row',
-          justifyContent: 'center',
-          alignItems: 'center',
-          gap: 8,
-          width: '100%',
-          padding: 0,
-          display: 'flex',
-          position: 'relative',
-        }}
-      >
-        {config.categories.map((cat) => (
-          <a
+      {/* Horizontal editorial cards */}
+      <div className="cat-cards">
+        {categoryData.map((cat, i) => (
+          <motion.div
             key={cat.slug}
-            href={cat.href}
-            style={{
-              background: 'transparent',
-              borderBottomLeftRadius: 20,
-              borderBottomRightRadius: 20,
-              borderTopLeftRadius: 20,
-              borderTopRightRadius: 20,
-              flexFlow: 'column',
-              gap: 0,
-              width: 212,
-              height: 323,
-              padding: 0,
-              display: 'flex',
-              position: 'relative',
-              textDecoration: 'none',
-              color: 'inherit',
-              flexShrink: 0,
-              overflow: 'clip',
-            }}
+            initial="hidden"
+            whileInView="visible"
+            viewport={viewport}
+            variants={liftUpSubtle}
+            transition={{ ...T.gentle, delay: i * 0.1 }}
+            className="cat-card"
           >
-            {/* Inner card with background */}
-            <div
-              style={{
-                backgroundColor: 'rgb(239, 231, 223)',
-                borderBottomLeftRadius: 16,
-                borderBottomRightRadius: 16,
-                borderTopLeftRadius: 16,
-                borderTopRightRadius: 16,
-                flexFlow: 'column',
-                gap: 0,
-                width: '100%',
-                height: '100%',
-                padding: '0 0 12px',
-                display: 'flex',
-                position: 'relative',
-                overflow: 'clip',
-              }}
-            >
-              {/* Image container */}
-              <div
-                style={{
-                  flex: '1 0 0',
-                  overflow: 'clip',
-                  width: '100%',
-                  position: 'relative',
-                }}
-              >
-                <img
-                  src={cat.image}
-                  alt={cat.name}
-                  style={{
-                    display: 'block',
-                    width: '100%',
-                    height: '100%',
-                    borderRadius: 'inherit',
-                    objectPosition: 'center',
-                    objectFit: 'cover',
-                  }}
-                  loading="lazy"
-                />
-              </div>
+            {/* Image — left side */}
+            <Link to={cat.href} className="cat-card-img">
+              <img src={cat.image} alt={cat.name} loading="lazy" draggable={false} />
+            </Link>
 
-              {/* Text overlay */}
-              <div
-                style={{
-                  flex: 'none',
-                  width: '100%',
-                  height: 'auto',
-                  position: 'relative',
-                  display: 'flex',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  padding: '8px 8px 0',
-                }}
-              >
-                <p
-                  style={{
-                    fontFamily: '"Instrument Serif", serif',
-                    fontSize: 32,
-                    fontWeight: 400,
-                    lineHeight: '1em',
-                    textAlign: 'center',
-                    color: '#171713',
-                    margin: 0,
-                  }}
-                >
-                  {cat.name}
-                </p>
+            {/* Text — right side */}
+            <div className="cat-card-text">
+              <Link to={cat.href} className="cat-card-name">{cat.name}</Link>
+              <div className="cat-card-products">
+                {cat.products.map((p) => (
+                  <Link key={p.slug} to={`/product/${p.slug}`} className="cat-card-product">
+                    {p.name}
+                  </Link>
+                ))}
               </div>
             </div>
-          </a>
+          </motion.div>
         ))}
       </div>
 
@@ -195,6 +126,117 @@ export function Categories() {
           VIEW ALL FRAGRANCES
         </span>
       </Link>
+
+      <style>{`
+        .cat-cards {
+          display: flex;
+          flex-direction: row;
+          gap: 12px;
+          width: 100%;
+          max-width: 1200px;
+        }
+        .cat-card {
+          display: flex;
+          flex-direction: row;
+          flex: 1;
+          min-width: 0;
+          width: 100%;
+          height: 320px;
+          background-color: #efe8de;
+          text-decoration: none;
+          color: inherit;
+          overflow: hidden;
+        }
+        .cat-card-img {
+          width: 45%;
+          height: 100%;
+          flex-shrink: 0;
+          overflow: hidden;
+          display: block;
+        }
+        .cat-card-img img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          display: block;
+          transition: transform 0.5s ease;
+        }
+        .cat-card:hover .cat-card-img img {
+          transform: scale(1.04);
+        }
+        .cat-card-text {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          gap: 16px;
+          padding: 40px 48px;
+        }
+        .cat-card-name {
+          font-family: "Instrument Serif", serif;
+          font-size: 48px;
+          font-weight: 400;
+          line-height: 1em;
+          color: #171713;
+          text-decoration: none;
+          margin: 0;
+        }
+        .cat-card-name:hover {
+          color: #817767;
+        }
+        .cat-card-products {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+        }
+        .cat-card-product {
+          font-family: "Instrument Sans", sans-serif;
+          font-size: 13px;
+          font-weight: 500;
+          letter-spacing: 0.04em;
+          line-height: 1.4em;
+          color: #817767;
+          text-decoration: none;
+          text-transform: uppercase;
+          transition: color 0.3s ease;
+        }
+        .cat-card:hover .cat-card-product {
+          color: #171713;
+        }
+        @media (max-width: 809.98px) {
+          .cat-cards {
+            flex-direction: column;
+          }
+          .cat-card {
+            height: 260px;
+          }
+          .cat-card-text {
+            padding: 28px 32px;
+            gap: 12px;
+          }
+          .cat-card-name {
+            font-size: 44px;
+          }
+          .cat-card-product {
+            font-size: 12px;
+          }
+        }
+        @media (max-width: 540px) {
+          .cat-card {
+            height: 200px;
+          }
+          .cat-card-text {
+            padding: 20px 20px;
+            gap: 10px;
+          }
+          .cat-card-name {
+            font-size: 34px;
+          }
+          .cat-card-product {
+            font-size: 11px;
+          }
+        }
+      `}</style>
     </motion.section>
   );
 }

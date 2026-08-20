@@ -23,6 +23,7 @@ export const products: ProductDetail[] = [
     originalPrice: 200,
     discount: 40,
     image: '/images/cozy-fox.png',
+    images: ['/images/cozy-fox.png', '/images/cozy-fox-angled.png', '/images/cozy-fox-lifestyle.png'],
     slug: 'cozy-fox',
     scentFeel: 'Crisp · Fruity · Woody · Earthy',
     description:
@@ -60,11 +61,6 @@ export const products: ProductDetail[] = [
           'Opening\nPlum · Ozonic Accord · Grapefruit · Bergamot\n\nHeart\nToasted Hazelnut · Cedarwood · Cashmere Wood · Orange Blossom · Jasmine\n\nDry Down\nAmberwood · Patchouli · Oakmoss · Vetiver',
       },
       { title: 'How To Wear', content: HOW_TO_WEAR },
-    ],
-    images: [
-      '/images/cozy-fox.png',
-      '/images/cozy-fox-angled.png',
-      '/images/cozy-fox-lifestyle.png',
     ],
   },
   {

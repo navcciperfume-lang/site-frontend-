@@ -1,9 +1,15 @@
 ﻿import { useState, useEffect } from 'react';
+import { useCart } from '../../context/CartContext';
+import { useNavigate } from 'react-router-dom';
 
 interface StickyBuyBarProps {
+  id: string;
   name: string;
   salePrice: number;
   originalPrice: number;
+  image: string;
+  category: string;
+  scentFeel?: string;
 }
 
 const CartIcon = () => (
@@ -25,8 +31,10 @@ const ArrowRight = () => (
   </svg>
 );
 
-export function StickyBuyBar({ name, salePrice, originalPrice }: StickyBuyBarProps) {
+export function StickyBuyBar({ id, name, salePrice, originalPrice, image, category, scentFeel }: StickyBuyBarProps) {
   const [isVisible, setIsVisible] = useState(false);
+  const { addItem } = useCart();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -115,10 +123,12 @@ export function StickyBuyBar({ name, salePrice, originalPrice }: StickyBuyBarPro
         <div style={{ flexFlow: 'row', gap: 0, padding: '0 0 0 4px', display: 'flex' }}>
           {/* Add to Cart button */}
           <div
+            onClick={() => addItem({ id, name, salePrice, originalPrice, image, category, scentFeel })}
             style={{
               height: 48,
               position: 'relative',
               display: 'flex',
+              cursor: 'pointer',
             }}
           >
             <div
@@ -164,11 +174,16 @@ export function StickyBuyBar({ name, salePrice, originalPrice }: StickyBuyBarPro
 
           {/* Shop Now button */}
           <div
+            onClick={() => {
+              addItem({ id, name, salePrice, originalPrice, image, category, scentFeel }, { openDrawer: false });
+              navigate('/checkout');
+            }}
             style={{
               flex: 'none',
               width: 131,
               height: 40,
               position: 'relative',
+              cursor: 'pointer',
             }}
           >
             <div

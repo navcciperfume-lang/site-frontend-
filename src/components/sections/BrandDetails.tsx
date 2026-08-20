@@ -1,4 +1,5 @@
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
+import { viewport } from '../../hooks/useScrollReveal';
 
 interface BrandDetail {
   stat: string;
@@ -59,20 +60,43 @@ const details: BrandDetail[] = [
   },
 ];
 
+const leftPositions = new Set(['tl', 'bl']);
+
+const cardVariants = {
+  hidden: (position: string) => ({
+    opacity: 0,
+    x: leftPositions.has(position) ? -80 : 80,
+  }),
+  visible: {
+    opacity: 1,
+    x: 0,
+    transition: {
+      duration: 1.1,
+      ease: [0.25, 0.1, 0.25, 1],
+    },
+  },
+};
+
 export function BrandDetails() {
+  const prefersReducedMotion = useReducedMotion();
+
   return (
     <motion.section
       id="brand-details"
-      initial={{ opacity: 0.001 }}
-      whileInView={{ opacity: 1 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.4, type: 'spring', bounce: 0.2 }}
-      className="h-min overflow-clip flex-none justify-center gap-1 w-full relative grid grid-rows-[repeat(2,minmax(0,1fr))] grid-cols-[repeat(2,minmax(50px,1fr))]"
-      style={{ padding: '24px 128px' }}
+      initial={prefersReducedMotion ? false : 'hidden'}
+      whileInView="visible"
+      viewport={viewport}
+      className="brand-details-section"
+      style={{ padding: '24px 16px' }}
     >
       {details.map((detail) => (
-        <div
+        <motion.div
           key={detail.label}
+          custom={detail.position}
+          initial={prefersReducedMotion ? false : 'hidden'}
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.2 }}
+          variants={prefersReducedMotion ? undefined : cardVariants}
           className="bg-nav-dark h-[201px] w-full p-4 flex flex-col gap-1.5 relative overflow-hidden"
           style={{ borderRadius: detail.borderRadius, placeContent: detail.placeContent, alignItems: detail.alignItems }}
         >
@@ -88,8 +112,9 @@ export function BrandDetails() {
             className={`absolute w-[54px] h-[61px] ${detail.iconPos}`}
             style={{ filter: 'sepia(1) saturate(0.3) brightness(1.1) hue-rotate(-10deg)' }}
           />
-        </div>
+        </motion.div>
       ))}
+
     </motion.section>
   );
 }

@@ -1,37 +1,115 @@
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import type { Product } from '../../types';
+import { useCart } from '../../context/CartContext';
 
 interface ProductCardProps {
   product: Product;
 }
 
 const AddToBagIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="13.5 12.25 168 168" fill="none" style={{ width: 16, height: 16 }}>
-    <path d="M50 63.5H31L20 169.5H155L151 127" stroke="currentColor" strokeWidth="13" strokeLinejoin="miter" />
-    <path d="M31 63.5L117 64.0119" stroke="currentColor" strokeWidth="13" strokeLinecap="butt" strokeLinejoin="miter" />
-    <path d="M57.6045 65C56.7467 60.0896 56.8024 55.0215 57.7678 50.1384C58.7331 45.2553 60.5857 40.671 63.2001 36.6953C65.8146 32.7196 69.1301 29.4453 72.9224 27.0937C76.7147 24.7421 80.8955 23.368 85.1821 23.0643C89.4687 22.7607 93.7612 23.5345 97.7695 25.3335C101.778 27.1325 105.408 29.9147 108.416 33.4921C111.423 37.0695 113.737 41.3587 115.202 46.0697C116.666 50.7807 117.247 55.8036 116.904 60.7991" stroke="currentColor" strokeWidth="13" strokeLinecap="butt" strokeLinejoin="miter" />
-    <path d="M59 63.5V81" stroke="currentColor" strokeWidth="13" strokeLinecap="butt" strokeLinejoin="miter" />
-    <path d="M145 51V111M115 81H175" stroke="currentColor" strokeWidth="13" strokeLinecap="butt" strokeLinejoin="miter" />
-    <path d="M59 93.5C63.1421 93.5 66.5 90.1421 66.5 86C66.5 81.8579 63.1421 78.5 59 78.5C54.8579 78.5 51.5 81.8579 51.5 86C51.5 90.1421 54.8579 93.5 59 93.5Z" fill="currentColor" />
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 224" fill="none" style={{ width: 24, height: 24 }}>
+    <g stroke="currentColor" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M 61 94 L 50 197 C 49 203, 53 207, 59 207 L 165 207 C 171 207, 175 203, 174 197 L 169 162" />
+      <path d="M 62 94 C 63 88, 67 85, 73 85 L 151 85" />
+      <path d="M 84 85 L 84 72 C 84 56, 94 48, 108 48 C 123 48, 134 57, 135 72 L 135 78" />
+      <circle cx="84" cy="96" r="5" fill="currentColor" stroke="none" />
+      <path d="M 172 89 L 172 133" />
+      <path d="M 150 111 L 194 111" />
+    </g>
   </svg>
 );
 
-export function ProductCard({ product }: ProductCardProps) {
-  return (
-    <article className="pcard">
-      <Link to={`/product/${product.id}`} className="pcard-media" aria-label={product.name}>
-        <img src={product.image} alt={product.name} loading="lazy" draggable={false} />
-        {product.discount > 0 && <span className="pcard-badge">{product.discount}% OFF</span>}
-      </Link>
+const DURATION = 0.5;
+const EASE = [0.4, 0, 0.2, 1] as const;
 
-      <button
-        type="button"
-        className="pcard-bag"
-        onMouseDown={(e) => e.preventDefault()}
-        aria-label={`Add ${product.name} to bag`}
-      >
-        <AddToBagIcon />
-      </button>
+export function ProductCard({ product }: ProductCardProps) {
+  const allImages = product.images && product.images.length > 1 ? product.images : [product.image];
+  const hasSecondImage = allImages.length > 1;
+  const [isHovered, setIsHovered] = useState(false);
+  const { addItem } = useCart();
+  const navigate = useNavigate();
+
+  const handleAddToCart = () => {
+    addItem({ id: product.id, name: product.name, category: product.category, salePrice: product.salePrice, originalPrice: product.originalPrice, image: product.image, scentFeel: product.scentFeel });
+  };
+
+  const handleShopNow = () => {
+    addItem(
+      { id: product.id, name: product.name, category: product.category, salePrice: product.salePrice, originalPrice: product.originalPrice, image: product.image, scentFeel: product.scentFeel },
+      { openDrawer: false },
+    );
+    navigate('/checkout');
+  };
+
+  return (
+    <article
+      className="pcard"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
+      <Link to={`/product/${product.id}`} className="pcard-media" aria-label={product.name}>
+        {/* ── PRIMARY IMAGE ── 138×164 centered, slides out on hover */}
+        <motion.img
+          src={allImages[0]}
+          alt={product.name}
+          loading="lazy"
+          draggable={false}
+          animate={{ x: isHovered && hasSecondImage ? '-100%' : '0%' }}
+          transition={{ duration: DURATION, ease: EASE }}
+          style={{
+            position: 'absolute',
+            width: 189,
+            height: 264,
+            top: 'calc(50% - 132px)',
+            left: 'calc(50% - 94.5px)',
+            objectFit: 'contain',
+            objectPosition: 'center',
+            pointerEvents: 'none',
+            zIndex: 0,
+            willChange: 'transform',
+          }}
+        />
+
+        {/* ── SECONDARY IMAGE ── Enters from right on hover, fills entire container */}
+        {hasSecondImage && (
+          <motion.img
+            src={allImages[1]}
+            alt={product.name}
+            draggable={false}
+            initial={{ x: '100%' }}
+            animate={{ x: isHovered ? '0%' : '100%' }}
+            transition={{ duration: DURATION, ease: EASE }}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              objectPosition: 'center',
+              pointerEvents: 'none',
+              zIndex: 1,
+              willChange: 'transform',
+            }}
+          />
+        )}
+
+        <button
+          type="button"
+          className="pcard-bag"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            handleAddToCart();
+          }}
+          aria-label={`Add ${product.name} to bag`}
+        >
+          <span className="pcard-bag-text">ADD TO CART</span>
+          <AddToBagIcon />
+        </button>
+      </Link>
 
       <div className="pcard-info">
         <p className="pcard-category">{product.category}</p>
@@ -40,17 +118,24 @@ export function ProductCard({ product }: ProductCardProps) {
           <Link to={`/product/${product.id}`} className="pcard-name">
             {product.name}
           </Link>
-          <div className="pcard-prices">
-            <span className="pcard-was">${product.originalPrice}</span>
-            <span className="pcard-now">${product.salePrice}</span>
+          <div className="pcard-prices-badge">
+            <div className="pcard-prices">
+              <span className="pcard-was">${product.originalPrice}</span>
+              <span className="pcard-now">${product.salePrice}</span>
+            </div>
+            {product.discount > 0 && <span className="pcard-badge">{product.discount}% OFF</span>}
           </div>
         </div>
+
+        {product.scentFeel && (
+          <p className="pcard-scent">{product.scentFeel}</p>
+        )}
       </div>
 
       <div className="pcard-cta">
-        <Link to={`/product/${product.id}`} className="pcard-shop">
-          SHOP NOW
-        </Link>
+        <button type="button" className="pcard-shop" onClick={handleShopNow}>
+          SHOP NOW <svg className="pcard-shop-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="butt" strokeLinejoin="miter" style={{ width: 16, height: 16 }}><path d="M5 12H19M19 12L12 5M19 12L12 19" /></svg>
+        </button>
       </div>
     </article>
   );

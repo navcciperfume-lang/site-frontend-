@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 interface ProductImageCarouselProps {
   images: string[];
@@ -16,11 +17,16 @@ const ChevronRight = () => (
   </svg>
 );
 
+const DURATION = 0.5;
+const EASE = [0.4, 0, 0.2, 1] as const;
+
 export function ProductImageCarousel({ images }: ProductImageCarouselProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   // Desktop carousel index is tracked separately from the mobile scroll track
   const [slide, setSlide] = useState(0);
+  const [prevSlide, setPrevSlide] = useState<{ index: number; direction: 1 | -1 } | null>(null);
+  const [isAnimating, setIsAnimating] = useState(false);
 
   const updateActiveIndex = useCallback(() => {
     if (!scrollRef.current) return;
@@ -45,8 +51,16 @@ export function ProductImageCarousel({ images }: ProductImageCarouselProps) {
   };
 
   const hasMultiple = images.length > 1;
-  const go = (dir: number) =>
+  const go = (dir: 1 | -1) => {
+    if (isAnimating) return;
+    setPrevSlide({ index: slide, direction: dir });
     setSlide((i) => (i + dir + images.length) % images.length);
+    setIsAnimating(true);
+    setTimeout(() => {
+      setPrevSlide(null);
+      setIsAnimating(false);
+    }, DURATION * 1000 + 50);
+  };
 
   return (
     <div className="product-gallery">
@@ -64,7 +78,34 @@ export function ProductImageCarousel({ images }: ProductImageCarouselProps) {
           </button>
         )}
 
-        <img className="gallery-main" src={images[slide]} alt="" draggable={false} />
+        <div className="gallery-frame">
+          {/* ── OUTGOING IMAGE ── Slides out horizontally, pushed by the new one */}
+          <AnimatePresence>
+            {prevSlide && (
+              <motion.div
+                key={'out-' + prevSlide.index}
+                initial={{ x: '0%' }}
+                animate={{ x: prevSlide.direction === 1 ? '-100%' : '100%' }}
+                exit={{ x: prevSlide.direction === 1 ? '-100%' : '100%' }}
+                transition={{ duration: DURATION, ease: EASE }}
+                style={{ position: 'absolute', inset: 0, willChange: 'transform' }}
+              >
+                <img src={images[prevSlide.index]} alt="" draggable={false} />
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* ── INCOMING IMAGE ── Slides in from the side, pushes the viewport */}
+          <motion.div
+            key={'in-' + slide}
+            initial={prevSlide ? { x: prevSlide.direction === 1 ? '100%' : '-100%' } : { x: '0%' }}
+            animate={{ x: '0%' }}
+            transition={{ duration: DURATION, ease: EASE }}
+            style={{ position: 'absolute', inset: 0, willChange: 'transform' }}
+          >
+            <img src={images[slide]} alt="" draggable={false} />
+          </motion.div>
+        </div>
 
         {hasMultiple && (
           <button

@@ -11,6 +11,7 @@ export const siteConfig: SiteConfig = {
     { label: 'All Fragrances', href: '#bestsellers' },
     { label: 'For Her', href: '#bestsellers' },
     { label: 'For Him', href: '#bestsellers' },
+    { label: 'Unisex', href: '#bestsellers' },
   ],
   footerLinks: [
     { label: 'SHOP', href: '#bestsellers' },
@@ -29,10 +30,10 @@ export const siteConfig: SiteConfig = {
     { stat: 'Gift', label: 'SAMPLE IN EVERY ORDER', description: 'Discovery samples with every purchase' },
   ],
   categories: [
-    { name: 'For Her', slug: 'for-her', image: '/images/love-drop.png', href: '#bestsellers' },
-    { name: 'For Him', slug: 'for-him', image: '/images/musky-forest.png', href: '#bestsellers' },
+    { name: 'For Her', slug: 'for-her', image: '/images/love-drop.png', href: '/shop' },
+    { name: 'For Him', slug: 'for-him', image: '/images/musky-forest.png', href: '/shop' },
   ],
   emailPlaceholder: 'eMAIL ADDRESS',
-  emailCta: 'SHOP NOW',
+  emailCta: 'STAY UPDATED',
   copyright: '\u00A9 2026 NAVCCI. All rights reserved.',
 };

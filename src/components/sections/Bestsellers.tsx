@@ -1,6 +1,8 @@
-﻿import { Link } from 'react-router-dom';
+﻿import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import { useProducts } from '../../hooks/useProducts';
 import { ProductCard } from '../cards/ProductCard';
+import { liftUp, T, viewport } from '../../hooks/useScrollReveal';
 
 export function Bestsellers() {
   const products = useProducts();
@@ -24,7 +26,12 @@ export function Bestsellers() {
       }}
     >
       {/* Section label */}
-      <div
+      <motion.div
+        initial="hidden"
+        whileInView="visible"
+        viewport={viewport}
+        variants={liftUp}
+        transition={T.lift}
         style={{
           display: 'flex',
           flexDirection: 'row',
@@ -51,9 +58,9 @@ export function Bestsellers() {
             margin: 0,
           }}
         >
-          beSTSELLERS
+          BESTSELLERS
         </h2>
-      </div>
+      </motion.div>
 
       {/* Product grid */}
       <div
@@ -66,14 +73,24 @@ export function Bestsellers() {
           flex: 'none',
           justifyContent: 'center',
           alignItems: 'stretch',
-          gap: 8,
+          gap: 16,
           width: '100%',
           padding: '8px 16px 16px',
           position: 'relative',
         }}
       >
-        {displayProducts.map((product) => (
-          <ProductCard key={product.id} product={product} />
+        {displayProducts.map((product, i) => (
+          <motion.div
+            key={product.id}
+            initial="hidden"
+            whileInView="visible"
+            viewport={viewport}
+            variants={liftUp}
+            transition={{ ...T.gentle, delay: i * 0.08 }}
+            style={{ flex: '1 1 0', minWidth: 0 }}
+          >
+            <ProductCard product={product} />
+          </motion.div>
         ))}
       </div>
 
@@ -118,16 +135,22 @@ export function Bestsellers() {
             grid-template-rows: repeat(2, minmax(0, 1fr));
             grid-template-columns: repeat(2, minmax(50px, 1fr));
             grid-auto-rows: minmax(0, 1fr);
+            gap: 8px !important;
             align-items: unset;
             align-content: unset;
+            padding: 8px 0 16px !important;
           }
           .view-all-link {
             display: flex !important;
+            align-self: center !important;
+            white-space: nowrap !important;
           }
         }
         @media (min-width: 810px) {
           .view-all-link {
-            display: none !important;
+            display: flex !important;
+            align-self: center !important;
+            white-space: nowrap !important;
           }
         }
       `}</style>

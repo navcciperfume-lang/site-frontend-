@@ -1,5 +1,18 @@
 import { type ButtonProps } from '../../types';
 
+const variantStyles: Record<string, React.CSSProperties> = {
+  primary: { backgroundColor: '#171713', color: '#f4f1ea' },
+  secondary: { backgroundColor: 'transparent', color: '#171713', border: '1px solid rgba(23,23,19,0.2)' },
+  ghost: { backgroundColor: 'transparent', color: '#171713' },
+  gold: { backgroundColor: '#987000', color: '#f4f1ea' },
+};
+
+const sizeStyles: Record<string, React.CSSProperties> = {
+  sm: { fontSize: 13, padding: '10px 20px', borderRadius: 64, gap: 8 },
+  md: { fontSize: 13, padding: '12px 24px', borderRadius: 64, gap: 8 },
+  lg: { fontSize: 13, padding: '14px 32px', borderRadius: 64, gap: 10 },
+};
+
 export function Button({
   children,
   variant = 'primary',
@@ -12,52 +25,44 @@ export function Button({
   fullWidth = false,
   disabled = false,
 }: ButtonProps) {
-  const baseStyles =
-    'inline-flex items-center justify-center font-ui font-semibold uppercase transition-all duration-200 cursor-pointer select-none';
-
-  const variantStyles = {
-    primary: 'bg-navcci-fg text-navcci-cream hover:bg-navcci-fg/90 active:scale-[0.98]',
-    secondary:
-      'bg-transparent text-navcci-fg border border-navcci-fg/20 hover:bg-navcci-fg/5 active:scale-[0.98]',
-    ghost: 'bg-transparent text-navcci-fg hover:bg-navcci-fg/5 active:scale-[0.98]',
-    gold: 'bg-navcci-accent text-navcci-cream hover:bg-navcci-accent/90 active:scale-[0.98]',
+  const baseStyles: React.CSSProperties = {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    fontFamily: '"Instrument Sans", sans-serif',
+    fontWeight: 500,
+    letterSpacing: '0.03em',
+    textTransform: 'uppercase' as const,
+    cursor: disabled ? 'not-allowed' : 'pointer',
+    opacity: disabled ? 0.5 : 1,
+    width: fullWidth ? '100%' : undefined,
+    transition: 'background-color 0.2s ease, color 0.2s ease',
+    textDecoration: 'none',
+    border: 'none',
+    lineHeight: '1em',
+    whiteSpace: 'nowrap' as const,
+    ...variantStyles[variant],
+    ...sizeStyles[size],
   };
-
-  const sizeStyles = {
-    sm: 'text-button px-5 py-2.5 rounded-pill gap-2',
-    md: 'text-button px-6 py-3 rounded-pill gap-2',
-    lg: 'text-button px-8 py-3.5 rounded-pill gap-2.5',
-  };
-
-  const classes = [
-    baseStyles,
-    variantStyles[variant],
-    sizeStyles[size],
-    fullWidth ? 'w-full' : '',
-    disabled ? 'opacity-50 cursor-not-allowed pointer-events-none' : '',
-    className,
-  ]
-    .filter(Boolean)
-    .join(' ');
 
   const content = (
     <>
-      {icon && iconPosition === 'left' && <span className="shrink-0">{icon}</span>}
+      {icon && iconPosition === 'left' && <span style={{ flexShrink: 0 }}>{icon}</span>}
       {children}
-      {icon && iconPosition === 'right' && <span className="shrink-0">{icon}</span>}
+      {icon && iconPosition === 'right' && <span style={{ flexShrink: 0 }}>{icon}</span>}
     </>
   );
 
   if (href) {
     return (
-      <a href={href} className={classes}>
+      <a href={href} style={baseStyles} className={className}>
         {content}
       </a>
     );
   }
 
   return (
-    <button type="button" className={classes} onClick={onClick} disabled={disabled}>
+    <button type="button" style={baseStyles} onClick={onClick} disabled={disabled} className={className}>
       {content}
     </button>
   );

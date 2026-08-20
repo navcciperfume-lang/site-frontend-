@@ -1,19 +1,39 @@
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import { liftUp, liftUpSubtle, T, viewport } from '../../hooks/useScrollReveal';
+import { useCart } from '../../context/CartContext';
 
 const spottedProducts = [
-  { id: 'spotted-1', name: 'LOVE DROP', category: 'FOR HIM', salePrice: 120, originalPrice: 200, image: '/images/love-drop.png' },
-  { id: 'spotted-2', name: 'TEEN HUG', category: 'FOR HER', salePrice: 120, originalPrice: 200, image: '/images/teen-hug.png' },
-  { id: 'spotted-3', name: 'MUSKY FOREST', category: 'FOR HIM', salePrice: 120, originalPrice: 200, image: '/images/musky-forest.png' },
-  { id: 'spotted-4', name: 'XOOM LADY', category: 'FOR HER', salePrice: 120, originalPrice: 200, image: '/images/xoom-lady.png' },
+  { id: 'love-drop', name: 'LOVE DROP', category: 'FOR HER', salePrice: 120, originalPrice: 200, image: '/images/love-drop.png' },
+  { id: 'teen-hug', name: 'TEEN HUG', category: 'FOR HER', salePrice: 120, originalPrice: 200, image: '/images/teen-hug.png' },
+  { id: 'musky-forest', name: 'MUSKY FOREST', category: 'FOR HIM', salePrice: 120, originalPrice: 200, image: '/images/musky-forest.png' },
+  { id: 'xoom-lady', name: 'XOOM LADY', category: 'FOR HER', salePrice: 120, originalPrice: 200, image: '/images/xoom-lady.png' },
 ];
 
+const AddToBagIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 224" fill="none" style={{ width: 24, height: 24 }}>
+    <g stroke="currentColor" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M 61 94 L 50 197 C 49 203, 53 207, 59 207 L 165 207 C 171 207, 175 203, 174 197 L 169 162" />
+      <path d="M 62 94 C 63 88, 67 85, 73 85 L 151 85" />
+      <path d="M 84 85 L 84 72 C 84 56, 94 48, 108 48 C 123 48, 134 57, 135 72 L 135 78" />
+      <circle cx="84" cy="96" r="5" fill="currentColor" stroke="none" />
+      <path d="M 172 89 L 172 133" />
+      <path d="M 150 111 L 194 111" />
+    </g>
+  </svg>
+);
+
 export function SpottedOnStars() {
+  const { addItem } = useCart();
+
   return (
     <motion.section
-      initial={{ opacity: 0.001 }}
-      whileInView={{ opacity: 1 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.4, type: 'spring', bounce: 0.2 }}
+      className="spotted-section"
+      initial="hidden"
+      whileInView="visible"
+      viewport={viewport}
+      variants={liftUp}
+      transition={T.lift}
       style={{
         height: 'min-content',
         overflow: 'clip',
@@ -27,54 +47,228 @@ export function SpottedOnStars() {
       }}
     >
       {/* Section label */}
-      <div className="flex w-full justify-center items-center gap-4">
-        <h2 className="font-instrument-sans text-lg font-medium tracking-[0.14em] leading-none text-nav-dark uppercase m-0">
+      <div style={{ display: 'flex', width: '100%', justifyContent: 'center', alignItems: 'center', gap: 16 }}>
+        <h2 style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 18, fontWeight: 500, letterSpacing: '0.14em', lineHeight: '1em', color: '#171713', textTransform: 'uppercase', margin: 0 }}>
           Spotted On The Stars
         </h2>
       </div>
 
       {/* Subtitle */}
-      <span className="font-instrument-sans text-[13px] tracking-[0.14em] leading-[1.5em] text-center text-nav-warm uppercase">
+      <span style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 13, letterSpacing: '0.14em', lineHeight: '1.5em', textAlign: 'center', color: '#817767', textTransform: 'uppercase' }}>
         CHECK WHAT THE STARS ARE TALKING ABOUT OUR FRAGRANCES.
       </span>
 
       {/* Scrollable cards */}
-      <div className="hide-scrollbar h-min overflow-auto flex-none flex-row items-center justify-center gap-4 w-full p-0 flex">
-        {spottedProducts.map((product) => (
-          <div
+      <div className="hide-scrollbar spotted-scroll" style={{ height: 'min-content', overflow: 'auto', flex: 'none', display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 16, width: '100%', padding: 0 }}>
+        {spottedProducts.map((product, i) => (
+          <motion.div
             key={product.id}
-            className="h-[450px] w-min gap-4 p-0 shrink-0 flex flex-col"
+            initial="hidden"
+            whileInView="visible"
+            viewport={viewport}
+            variants={liftUpSubtle}
+            transition={{ ...T.quick, delay: i * 0.08 }}
+            style={{ flexShrink: 0 }}
           >
+            <Link
+              to={`/product/${product.id}`}
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 4,
+                padding: 0,
+                textDecoration: 'none',
+                flexShrink: 0,
+              }}
+            >
             {/* Video area */}
-            <div className="w-[270px] flex-[1_0_0] h-px bg-white rounded-[24px] overflow-hidden relative p-0 gap-1.5 flex flex-col">
+            <div className="spotted-video-area">
               <video
                 autoPlay
                 muted
                 loop
                 playsInline
-                className="w-full h-full object-cover"
+                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
               >
                 <source src="https://framerusercontent.com/assets/mLRh8urVB7NFwkLvOTnFqAQjjog.mp4" type="video/mp4" />
               </video>
             </div>
 
-            {/* Same bottom block as the product cards */}
-            <div className="spotted-foot">
-              <img src={product.image} alt="" loading="lazy" draggable={false} />
-              <div className="pcard-info">
-                <p className="pcard-category">{product.category}</p>
-                <div className="pcard-row">
-                  <span className="pcard-name">{product.name}</span>
-                  <div className="pcard-prices">
-                    <span className="pcard-was">${product.originalPrice}</span>
-                    <span className="pcard-now">${product.salePrice}</span>
-                  </div>
+            {/* Product card — horizontal: image | info | cart */}
+            <div className="spotted-card">
+              {/* Product image */}
+              <div className="spotted-card-img">
+                <img src={product.image} alt={product.name} loading="lazy" draggable={false} />
+              </div>
+
+              {/* Product info */}
+              <div className="spotted-card-info">
+                <span className="spotted-card-category">{product.category}</span>
+                <span className="spotted-card-name">{product.name}</span>
+                <div className="spotted-card-prices">
+                  <span className="spotted-card-sale">${product.salePrice}</span>
+                  <span className="spotted-card-original">${product.originalPrice}</span>
                 </div>
               </div>
+
+              {/* Add to cart button — exact pcard-bag from ProductCard */}
+              <button
+                type="button"
+                className="pcard-bag spotted-bag"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  addItem({ id: product.id, name: product.name, category: product.category, salePrice: product.salePrice, originalPrice: product.originalPrice, image: product.image });
+                }}
+                aria-label={`Add ${product.name} to bag`}
+              >
+                <span className="pcard-bag-text">ADD TO CART</span>
+                <AddToBagIcon />
+              </button>
             </div>
-          </div>
+          </Link>
+          </motion.div>
         ))}
       </div>
+
+      <style>{`
+        .spotted-video-area {
+          width: 270px;
+          height: 320px;
+          flex: none;
+          border-radius: 24px;
+          overflow: hidden;
+          position: relative;
+        }
+        .spotted-card {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          width: 270px;
+          background-color: #fafafa;
+          padding: 8px;
+          box-sizing: border-box;
+          border-radius: 12px;
+          transition: background-color 0.2s ease;
+          cursor: pointer;
+          position: relative;
+        }
+        .spotted-card:hover {
+          background-color: #f4f1ea;
+        }
+        .spotted-card-img {
+          width: 56px;
+          height: 56px;
+          flex-shrink: 0;
+          border-radius: 8px;
+          overflow: hidden;
+          background-color: #efe8de;
+        }
+        .spotted-card-img img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          object-position: center;
+          display: block;
+        }
+        .spotted-card-info {
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+          min-width: 0;
+          flex: 1;
+        }
+        .spotted-card-category {
+          font-family: "Instrument Sans", sans-serif;
+          font-size: 10px;
+          font-weight: 500;
+          letter-spacing: 0.1em;
+          line-height: 1em;
+          color: #817767;
+          text-transform: uppercase;
+        }
+        .spotted-card-name {
+          font-family: "Instrument Sans", sans-serif;
+          font-size: 14px;
+          font-weight: 600;
+          letter-spacing: 0.04em;
+          line-height: 1.2em;
+          color: #171713;
+        }
+        .spotted-card-prices {
+          display: flex;
+          align-items: baseline;
+          gap: 6px;
+        }
+        .spotted-card-sale {
+          font-family: "Instrument Sans", sans-serif;
+          font-size: 14px;
+          font-weight: 600;
+          color: #171713;
+        }
+        .spotted-card-original {
+          font-family: "Instrument Sans", sans-serif;
+          font-size: 12px;
+          color: #817767;
+          text-decoration: line-through;
+        }
+        .spotted-bag {
+          position: relative;
+          background-color: #EFE8DE;
+          color: #171713;
+          flex-shrink: 0;
+        }
+        .spotted-bag:hover {
+          background-color: #EFE8DE;
+        }
+        .spotted-card:has(.spotted-bag:hover) .spotted-card-info {
+          opacity: 0;
+          transition: opacity 0.3s ease;
+        }
+        .spotted-card-info {
+          transition: opacity 0.3s ease;
+        }
+        .spotted-bag:focus-visible {
+          outline: 2px solid #987000;
+          outline-offset: 2px;
+        }
+        @media (max-width: 809.98px) {
+          .spotted-section {
+            padding: 24px 0 !important;
+          }
+          .spotted-scroll {
+            overflow-x: auto !important;
+            overflow-y: hidden !important;
+            flex-wrap: nowrap !important;
+            justify-content: flex-start !important;
+            padding: 0 16px !important;
+            gap: 12px !important;
+          }
+          .spotted-video-area {
+            width: 220px;
+            height: 280px;
+          }
+          .spotted-card {
+            width: 220px;
+            gap: 8px;
+            padding: 6px;
+          }
+          .spotted-card-img {
+            width: 44px;
+            height: 44px;
+          }
+          .spotted-card-name {
+            font-size: 12px;
+          }
+          .spotted-card-sale {
+            font-size: 12px;
+          }
+          .spotted-card-original {
+            font-size: 10px;
+          }
+        }
+      `}</style>
     </motion.section>
   );
 }

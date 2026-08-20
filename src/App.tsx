@@ -1,24 +1,41 @@
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation, useNavigationType } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect } from 'react';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
+import { NewsletterAndInstagram } from './components/sections/NewsletterAndInstagram';
+import { CartDrawer } from './components/layout/CartDrawer';
+import { CartProvider } from './context/CartContext';
 import { HeroCarousel } from './components/sections/HeroCarousel';
 import { Bestsellers } from './components/sections/Bestsellers';
 import { PromoBanner } from './components/sections/PromoBanner';
 import { SpottedOnStars } from './components/sections/SpottedOnStars';
 import { BrandDetails } from './components/sections/BrandDetails';
 import { Categories } from './components/sections/Categories';
-import { EmailSignup } from './components/sections/EmailSignup';
 import { ProductDetail } from './pages/ProductDetail';
 import { Shop } from './pages/Shop';
+import { Login } from './pages/Login';
+import { Register } from './pages/Register';
+import { Account } from './pages/Account';
+import { Privacy } from './pages/Privacy';
+import { Refund } from './pages/Refund';
+import { About } from './pages/About';
+import { Faq } from './pages/Faq';
+import { Contact } from './pages/Contact';
+import { Checkout } from './pages/Checkout';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
+  const navigationType = useNavigationType();
 
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+    // Only force a top scroll on forward navigation (PUSH/REPLACE). On
+    // back/forward (POP) navigation, leave it to the browser so the user
+    // returns to the exact scroll position they left the previous page at.
+    if (navigationType !== 'POP') {
+      window.scrollTo(0, 0);
+    }
+  }, [pathname, navigationType]);
 
   return null;
 }
@@ -38,7 +55,7 @@ function HomePage() {
         <SpottedOnStars />
         <BrandDetails />
         <Categories />
-        <EmailSignup />
+        <NewsletterAndInstagram />
         <Footer />
         <style>{`
           .home-container {
@@ -76,6 +93,15 @@ function AnimatedRoutes() {
         <Route path="/" element={<HomePage />} />
         <Route path="/shop" element={<motion.div {...fade}><Shop /></motion.div>} />
         <Route path="/product/:id" element={<motion.div {...fade}><ProductDetail /></motion.div>} />
+        <Route path="/login" element={<motion.div {...fade}><Login /></motion.div>} />
+        <Route path="/register" element={<motion.div {...fade}><Register /></motion.div>} />
+        <Route path="/account" element={<motion.div {...fade}><Account /></motion.div>} />
+        <Route path="/privacy" element={<motion.div {...fade}><Privacy /></motion.div>} />
+        <Route path="/refund" element={<motion.div {...fade}><Refund /></motion.div>} />
+        <Route path="/about" element={<motion.div {...fade}><About /></motion.div>} />
+        <Route path="/faq" element={<motion.div {...fade}><Faq /></motion.div>} />
+        <Route path="/contact" element={<motion.div {...fade}><Contact /></motion.div>} />
+        <Route path="/checkout" element={<motion.div {...fade}><Checkout /></motion.div>} />
       </Routes>
     </AnimatePresence>
   );
@@ -84,10 +110,13 @@ function AnimatedRoutes() {
 function App() {
   return (
     <BrowserRouter>
-      <ScrollToTop />
-      {/* Single navbar for the whole site */}
-      <Navbar />
-      <AnimatedRoutes />
+      <CartProvider>
+        <ScrollToTop />
+        {/* Single navbar for the whole site */}
+        <Navbar />
+        <CartDrawer />
+        <AnimatedRoutes />
+      </CartProvider>
     </BrowserRouter>
   );
 }
