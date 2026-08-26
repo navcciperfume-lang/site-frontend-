@@ -1,6 +1,10 @@
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
 import { Footer } from '../components/layout/Footer';
 import { NewsletterAndInstagram } from '../components/sections/NewsletterAndInstagram';
+
+const WP_API = 'http://navcci.local/wp-json/navcci/v1';
 
 const sectionAnim = {
   initial: { opacity: 0, y: 20 } as const,
@@ -29,12 +33,47 @@ const sectionStyle: React.CSSProperties = {
   marginBottom: 40,
 };
 
+interface PolicySection {
+  heading: string;
+  body: string;
+}
+
+const DEFAULT_SECTIONS: PolicySection[] = [
+  { heading: '1. Eligibility for Returns', body: 'We want you to love your fragrance. If you are not completely satisfied with your purchase, you may be eligible for a return within 30 days of delivery.' },
+  { heading: '2. Return Process', body: 'To initiate a return, please contact our customer care team with your order number and reason for return.' },
+  { heading: '3. Refund Processing', body: 'Once your return is received and inspected, your refund will be processed within 5-10 business days.' },
+  { heading: '4. Exchanges', body: 'We offer exchanges for products of equal or lesser value within 30 days of purchase.' },
+  { heading: '5. Damaged or Defective Products', body: 'If you receive a damaged or defective product, please contact us immediately with photographs of the damage.' },
+  { heading: '6. Non-Refundable Items', body: 'Gift cards, sample sets, and promotional items purchased at a discount are considered final sale.' },
+  { heading: '7. Contact for Returns', body: 'For any questions about returns or refunds, please reach out to our customer care team.' },
+];
+
 export function Refund() {
+  const navigate = useNavigate();
+  const [title, setTitle] = useState('Refund Policy');
+  const [lastUpdated, setLastUpdated] = useState('January 2026');
+  const [sections, setSections] = useState<PolicySection[]>(DEFAULT_SECTIONS);
+  const [email, setEmail] = useState('support@navcci.com');
+
+  useEffect(() => {
+    fetch(`${WP_API}/refund`)
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        if (d) {
+          if (d.title) setTitle(d.title);
+          if (d.lastUpdated) setLastUpdated(d.lastUpdated);
+          if (d.sections?.length > 0) setSections(d.sections);
+          if (d.contactEmail) setEmail(d.contactEmail);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   return (
     <div
       style={{
         minHeight: '100vh',
-        backgroundColor: '#fafafa',
+        backgroundColor: '#f4f1ea',
         paddingTop: 120,
         display: 'flex',
         flexDirection: 'column',
@@ -49,18 +88,32 @@ export function Refund() {
           padding: '0 24px 80px',
         }}
       >
-        <h1
-          style={{
-            fontFamily: '"Instrument Serif", serif',
-            fontSize: 48,
-            fontWeight: 400,
-            lineHeight: '1em',
-            color: '#171713',
-            margin: '0 0 16px',
-          }}
-        >
-          Refund Policy
-        </h1>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 16 }}>
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(23,23,19,0.08)', transition: 'color 0.2s ease' }}
+            onMouseEnter={(e) => { e.currentTarget.style.color = 'rgba(23,23,19,0.25)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.color = 'rgba(23,23,19,0.08)'; }}
+            aria-label="Go back"
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="butt" strokeLinejoin="miter">
+              <path d="M19 12H5M12 19L5 12L12 5" />
+            </svg>
+          </button>
+          <h1
+            style={{
+              fontFamily: '"Instrument Serif", serif',
+              fontSize: 48,
+              fontWeight: 400,
+              lineHeight: '1em',
+              color: '#171713',
+              margin: 0,
+            }}
+          >
+            {title}
+          </h1>
+        </div>
 
         <p
           style={{
@@ -70,56 +123,21 @@ export function Refund() {
             marginBottom: 48,
           }}
         >
-          Last updated: January 2026
+          Last updated: {lastUpdated}
         </p>
 
-        <motion.div {...sectionAnim} style={sectionStyle}>
-          <h2 style={headingStyle}>1. Eligibility for Returns</h2>
-          <p style={bodyStyle}>
-            We want you to love your fragrance. If you are not completely satisfied with your purchase, you may be eligible for a return within 30 days of delivery. To be eligible, the product must be unused, in its original packaging, and in the same condition that you received it. Opened or partially used products may be eligible under our satisfaction guarantee.
-          </p>
-        </motion.div>
+        {sections.map((section) => (
+          <motion.div key={section.heading} {...sectionAnim} style={sectionStyle}>
+            <h2 style={headingStyle}>{section.heading}</h2>
+            <p style={bodyStyle}>{section.body}</p>
+          </motion.div>
+        ))}
 
         <motion.div {...sectionAnim} style={sectionStyle}>
-          <h2 style={headingStyle}>2. Return Process</h2>
+          <h2 style={headingStyle}>Contact</h2>
           <p style={bodyStyle}>
-            To initiate a return, please contact our customer care team with your order number and reason for return. We will provide you with a return authorization and shipping instructions. Please do not send products back without first obtaining a return authorization, as this may delay processing. Return shipping costs are the responsibility of the customer unless the item was damaged or defective.
-          </p>
-        </motion.div>
-
-        <motion.div {...sectionAnim} style={sectionStyle}>
-          <h2 style={headingStyle}>3. Refund Processing</h2>
-          <p style={bodyStyle}>
-            Once your return is received and inspected, we will send you an email to notify you that we have received your returned item. If approved, your refund will be processed and a credit will automatically be applied to your original method of payment within 5-10 business days. Please note that shipping costs are non-refundable.
-          </p>
-        </motion.div>
-
-        <motion.div {...sectionAnim} style={sectionStyle}>
-          <h2 style={headingStyle}>4. Exchanges</h2>
-          <p style={bodyStyle}>
-            We offer exchanges for products of equal or lesser value within 30 days of purchase. If you would like to exchange for a different fragrance, please contact us to arrange the exchange. If the replacement product is of lesser value, the difference will be refunded to your original payment method. If it is of greater value, you will be charged the difference.
-          </p>
-        </motion.div>
-
-        <motion.div {...sectionAnim} style={sectionStyle}>
-          <h2 style={headingStyle}>5. Damaged or Defective Products</h2>
-          <p style={bodyStyle}>
-            If you receive a damaged or defective product, please contact us immediately with photographs of the damage. We will arrange for a replacement or full refund at no additional cost to you. Damaged items must be reported within 7 days of delivery for expedited resolution.
-          </p>
-        </motion.div>
-
-        <motion.div {...sectionAnim} style={sectionStyle}>
-          <h2 style={headingStyle}>6. Non-Refundable Items</h2>
-          <p style={bodyStyle}>
-            Gift cards, sample sets, and promotional items purchased at a discount are considered final sale and cannot be returned or refunded. Personalized or custom-engraved products are also non-refundable unless they arrive damaged or defective.
-          </p>
-        </motion.div>
-
-        <motion.div {...sectionAnim} style={sectionStyle}>
-          <h2 style={headingStyle}>7. Contact for Returns</h2>
-          <p style={bodyStyle}>
-            For any questions about returns or refunds, please reach out to our customer care team at{' '}
-            <span style={{ color: '#987000' }}>support@navcci.com</span>. We are committed to ensuring your satisfaction and will do our best to resolve any concerns promptly.
+            For any questions, please reach out to our customer care team at{' '}
+            <span style={{ color: '#987000' }}>{email}</span>.
           </p>
         </motion.div>
 

@@ -18,7 +18,7 @@ const FILTERS: { id: Filter; label: string }[] = [
 ];
 
 export function Shop() {
-  const products = useProducts();
+  const { products } = useProducts();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialFilter = (searchParams.get('category') as Filter) || 'all';
   const [filter, setFilter] = useState<Filter>(initialFilter);
@@ -98,7 +98,7 @@ export function Shop() {
     if (!el) return;
     const update = () => {
       const nav = document.querySelector('.nav-container') as HTMLElement | null;
-      if (nav) el.style.top = nav.offsetHeight + 'px';
+      el.style.top = '0px';
     };
     update();
     window.addEventListener('resize', update, { passive: true });

@@ -1,16 +1,19 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Footer } from '../components/layout/Footer';
 import { NewsletterAndInstagram } from '../components/sections/NewsletterAndInstagram';
+import { loginUser } from '../services/auth';
 
 export function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(false);
-  const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+  const [errors, setErrors] = useState<{ email?: string; password?: string; general?: string }>({});
   const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
   const validate = () => {
     const next: typeof errors = {};
@@ -25,12 +28,21 @@ export function Login() {
     return next;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const errs = validate();
     setErrors(errs);
     if (Object.keys(errs).length === 0) {
-      setSubmitted(true);
+      setLoading(true);
+      try {
+        await loginUser(email, password);
+        setSubmitted(true);
+        setTimeout(() => navigate('/account'), 1500);
+      } catch (err) {
+        setErrors({ general: err instanceof Error ? err.message : 'Login failed. Please check your credentials.' });
+      } finally {
+        setLoading(false);
+      }
     }
   };
 
@@ -75,7 +87,7 @@ export function Login() {
       style={{
         minHeight: '100vh',
         width: '100%',
-        backgroundColor: '#fafafa',
+        backgroundColor: '#f4f1ea',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
@@ -121,6 +133,22 @@ export function Login() {
         >
           Sign in to your NAVCCI account
         </p>
+
+        {errors.general && (
+          <div style={{
+            width: '100%',
+            padding: '12px 16px',
+            backgroundColor: '#fef2f2',
+            border: '1px solid #fecaca',
+            borderRadius: 12,
+            marginBottom: 20,
+            fontFamily: '"Instrument Sans", sans-serif',
+            fontSize: 13,
+            color: '#c0392b',
+          }}>
+            {errors.general}
+          </div>
+        )}
 
         {submitted ? (
           <motion.div
@@ -312,10 +340,11 @@ export function Login() {
             {/* Submit */}
             <button
               type="submit"
+              disabled={loading}
               style={{
                 width: '100%',
                 padding: '14px 24px',
-                backgroundColor: '#171713',
+                backgroundColor: loading ? '#817767' : '#171713',
                 color: '#f4f1ea',
                 fontFamily: '"Instrument Sans", sans-serif',
                 fontSize: 13,
@@ -324,17 +353,18 @@ export function Login() {
                 textTransform: 'uppercase',
                 border: 'none',
                 borderRadius: 64,
-                cursor: 'pointer',
+                cursor: loading ? 'not-allowed' : 'pointer',
                 transition: 'background-color 0.2s ease',
+                opacity: loading ? 0.7 : 1,
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = '#2a2a24';
+                if (!loading) e.currentTarget.style.backgroundColor = '#2a2a24';
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = '#171713';
+                if (!loading) e.currentTarget.style.backgroundColor = '#171713';
               }}
             >
-              Sign In
+              {loading ? 'Signing In...' : 'Sign In'}
             </button>
           </form>
         )}

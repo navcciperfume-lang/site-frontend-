@@ -1,5 +1,5 @@
 ﻿import { useCart } from '../../context/CartContext';
-import { useNavigate } from 'react-router-dom';
+import { useToast } from '../../context/ToastContext';
 
 interface BuyBoxProps {
   id: string;
@@ -42,15 +42,16 @@ export function BuyBox({
   scentFeel,
 }: BuyBoxProps) {
   const { addItem } = useCart();
-  const navigate = useNavigate();
+  const { addToast } = useToast();
 
   const handleAddToCart = () => {
-    addItem({ id, name, category, salePrice, originalPrice, image, scentFeel });
+    addItem({ id, name, category, salePrice, originalPrice, image, scentFeel }, { openDrawer: false });
+    addToast('Your product has been added to cart!', 'success', image);
   };
 
   const handleShopNow = () => {
-    addItem({ id, name, category, salePrice, originalPrice, image, scentFeel }, { openDrawer: false });
-    navigate('/checkout');
+    addItem({ id, name, category, salePrice, originalPrice, image, scentFeel });
+    addToast('Your product has been added to cart!', 'success', image);
   };
 
   return (
@@ -131,13 +132,13 @@ export function BuyBox({
               margin: 0,
             }}
           >
-            ${originalPrice}
+            MRP ${originalPrice}
           </p>
-          <div style={{ backgroundColor: '#987000', padding: '3px 8px' }}>
-            <p style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 13, fontWeight: 600, letterSpacing: '0.3px', color: '#171713', margin: 0 }}>
-              {discount}% OFF
+          {discount > 0 && (
+            <p style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 13, fontWeight: 600, color: '#228B22', margin: 0, letterSpacing: '0.04em' }}>
+              ${originalPrice - salePrice} OFF
             </p>
-          </div>
+          )}
         </div>
       </div>
 

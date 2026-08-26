@@ -134,7 +134,14 @@ export function Navbar({ forceDark }: NavbarProps = {}) {
     : 'rgba(250, 250, 250, 0)';
 
   return (
-    <div className="nav-container">
+    <>
+    <div
+      className="nav-container"
+      style={{
+        transition: 'transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
+        transform: (isCompact && !menuOpen) || menuOpen ? 'translateY(-100%)' : 'translateY(0)',
+      }}
+    >
       <div className="nav-wrapper" style={{ backgroundColor: wrapperBg }}>
         <div
           className="nav-inner"
@@ -196,9 +203,10 @@ export function Navbar({ forceDark }: NavbarProps = {}) {
           </div>
         </div>
       </div>
+      </div>
 
-      {/* Fullscreen navigation menu */}
+      {/* Fullscreen navigation menu — rendered outside nav-container to avoid overflow:clip */}
       <FullscreenMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
-    </div>
+    </>
   );
 }

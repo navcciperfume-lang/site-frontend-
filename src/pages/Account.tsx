@@ -1,8 +1,11 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Footer } from '../components/layout/Footer';
 import { NewsletterAndInstagram } from '../components/sections/NewsletterAndInstagram';
+import { getStoredUser, logoutUser, isLoggedIn } from '../services/auth';
+import { getOrders } from '../services/orders';
+import type { WcOrder } from '../types/woocommerce';
 
 type Tab = 'profile' | 'orders' | 'addresses';
 
@@ -15,10 +18,43 @@ const TABS: { id: Tab; label: string }[] = [
 export function Account() {
   const [activeTab, setActiveTab] = useState<Tab>('profile');
   const [profile, setProfile] = useState({
-    name: 'Alexandra Fontaine',
-    email: 'alexandra@navcci.com',
-    phone: '+1 (555) 234-8901',
+    name: '',
+    email: '',
+    phone: '',
   });
+  const [orders, setOrders] = useState<WcOrder[]>([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!isLoggedIn()) {
+      navigate('/login');
+      return;
+    }
+    const user = getStoredUser();
+    if (user) {
+      setProfile({
+        name: user.name || '',
+        email: user.email || '',
+        phone: '',
+      });
+    }
+  }, [navigate]);
+
+  useEffect(() => {
+    if (activeTab === 'orders' && isLoggedIn()) {
+      setOrdersLoading(true);
+      getOrders({ perPage: 20 })
+        .then((res) => setOrders(res.orders))
+        .catch(() => setOrders([]))
+        .finally(() => setOrdersLoading(false));
+    }
+  }, [activeTab]);
+
+  const handleLogout = () => {
+    logoutUser();
+    navigate('/login');
+  };
 
   const inputStyle: React.CSSProperties = {
     width: '100%',
@@ -49,7 +85,7 @@ export function Account() {
       style={{
         minHeight: '100vh',
         width: '100%',
-        backgroundColor: '#fafafa',
+        backgroundColor: '#f4f1ea',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
@@ -198,60 +234,106 @@ export function Account() {
           )}
 
           {activeTab === 'orders' && (
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                padding: '64px 0',
-                textAlign: 'center',
-              }}
-            >
-              <svg
-                width="56"
-                height="56"
-                viewBox="0 0 56 56"
-                fill="none"
-                style={{ marginBottom: 20, opacity: 0.4 }}
-              >
-                <rect x="8" y="12" width="40" height="36" rx="4" stroke="#817767" strokeWidth="1.5" fill="none" />
-                <path d="M18 8v8M38 8v8" stroke="#817767" strokeWidth="1.5" strokeLinecap="round" />
-                <path d="M8 22h40" stroke="#817767" strokeWidth="1.5" />
-              </svg>
-              <p
-                style={{
-                  fontFamily: '"Instrument Sans", sans-serif',
-                  fontSize: 15,
-                  color: '#655e53',
-                  margin: 0,
-                }}
-              >
-                You haven't placed any orders yet
-              </p>
-              <Link
-                to="/shop"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  marginTop: 24,
-                  padding: '14px 32px',
-                  backgroundColor: '#987000',
-                  color: '#f4f1ea',
-                  fontFamily: '"Instrument Sans", sans-serif',
-                  fontSize: 13,
-                  fontWeight: 500,
-                  letterSpacing: '0.03em',
-                  textTransform: 'uppercase',
-                  textDecoration: 'none',
-                  border: 'none',
-                  borderRadius: 64,
-                  cursor: 'pointer',
-                  transition: 'background-color 0.2s ease',
-                }}
-              >
-                Start Shopping
-              </Link>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              {ordersLoading ? (
+                <div style={{ textAlign: 'center', padding: '48px 0', color: '#817767' }}>
+                  Loading orders...
+                </div>
+              ) : orders.length === 0 ? (
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    padding: '64px 0',
+                    textAlign: 'center',
+                  }}
+                >
+                  <svg
+                    width="56"
+                    height="56"
+                    viewBox="0 0 56 56"
+                    fill="none"
+                    style={{ marginBottom: 20, opacity: 0.4 }}
+                  >
+                    <rect x="8" y="12" width="40" height="36" rx="4" stroke="#817767" strokeWidth="1.5" fill="none" />
+                    <path d="M18 8v8M38 8v8" stroke="#817767" strokeWidth="1.5" strokeLinecap="round" />
+                    <path d="M8 22h40" stroke="#817767" strokeWidth="1.5" />
+                  </svg>
+                  <p
+                    style={{
+                      fontFamily: '"Instrument Sans", sans-serif',
+                      fontSize: 15,
+                      color: '#655e53',
+                      margin: 0,
+                    }}
+                  >
+                    You haven't placed any orders yet
+                  </p>
+                  <Link
+                    to="/shop"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      marginTop: 24,
+                      padding: '14px 32px',
+                      backgroundColor: '#987000',
+                      color: '#f4f1ea',
+                      fontFamily: '"Instrument Sans", sans-serif',
+                      fontSize: 13,
+                      fontWeight: 500,
+                      letterSpacing: '0.03em',
+                      textTransform: 'uppercase',
+                      textDecoration: 'none',
+                      border: 'none',
+                      borderRadius: 64,
+                      cursor: 'pointer',
+                      transition: 'background-color 0.2s ease',
+                    }}
+                  >
+                    Start Shopping
+                  </Link>
+                </div>
+              ) : (
+                orders.map((order) => (
+                  <div
+                    key={order.id}
+                    style={{
+                      backgroundColor: '#fafafa',
+                      borderRadius: 12,
+                      padding: 20,
+                      border: '1px solid rgba(23,23,19,0.08)',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+                      <span style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 14, fontWeight: 500, color: '#171713' }}>
+                        Order #{order.number}
+                      </span>
+                      <span style={{
+                        fontFamily: '"Instrument Sans", sans-serif',
+                        fontSize: 12,
+                        padding: '4px 10px',
+                        borderRadius: 20,
+                        backgroundColor: order.status === 'completed' ? '#e8f5e9' : order.status === 'processing' ? '#fff3e0' : '#f5f5f5',
+                        color: order.status === 'completed' ? '#2e7d32' : order.status === 'processing' ? '#e65100' : '#666',
+                        textTransform: 'capitalize',
+                      }}>
+                        {order.status}
+                      </span>
+                    </div>
+                    <div style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 13, color: '#655e53', marginBottom: 8 }}>
+                      {new Date(order.date_created).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+                    </div>
+                    <div style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 13, color: '#655e53' }}>
+                      {order.line_items?.length} item{order.line_items?.length !== 1 ? 's' : ''}
+                    </div>
+                    <div style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 15, fontWeight: 500, color: '#171713', marginTop: 8 }}>
+                      ${order.total}
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
           )}
 
@@ -337,8 +419,9 @@ export function Account() {
             marginTop: 48,
           }}
         >
-          <Link
-            to="/login"
+          <button
+            type="button"
+            onClick={handleLogout}
             style={{
               fontFamily: '"Instrument Sans", sans-serif',
               fontSize: 13,
@@ -347,6 +430,10 @@ export function Account() {
               color: '#817767',
               textDecoration: 'none',
               transition: 'color 0.2s ease',
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              padding: 0,
             }}
             onMouseEnter={(e) => {
               e.currentTarget.style.color = '#c0392b';
@@ -356,7 +443,7 @@ export function Account() {
             }}
           >
             Logout
-          </Link>
+          </button>
         </div>
       </motion.div>
 

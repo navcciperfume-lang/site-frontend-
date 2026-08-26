@@ -1,20 +1,23 @@
-import { motion } from 'framer-motion';
+import { useRef, useState, useEffect } from 'react';
+import { motion, useInView } from 'framer-motion';
 import { ProductCard } from '../cards/ProductCard';
 import type { Product } from '../../types';
-import { liftUp, liftUpSubtle, T, viewport } from '../../hooks/useScrollReveal';
+import { liftUp, liftUpSubtle, T } from '../../hooks/useScrollReveal';
 
 interface YouMayAlsoLikeProps {
   products: Product[];
 }
 
 export function YouMayAlsoLike({ products }: YouMayAlsoLikeProps) {
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const isInView = useInView(sectionRef, { once: true, amount: 0.15 });
+
   return (
-    <div className="you-may-also-like-section" style={{ paddingTop: 24 }}>
+    <div ref={sectionRef} className="you-may-also-like-section" style={{ paddingTop: 24 }}>
       <motion.h2
         className="you-may-also-like-heading"
         initial="hidden"
-        whileInView="visible"
-        viewport={viewport}
+        animate={isInView ? 'visible' : 'hidden'}
         variants={liftUp}
         transition={T.lift}
       >
@@ -26,8 +29,7 @@ export function YouMayAlsoLike({ products }: YouMayAlsoLikeProps) {
           <motion.div
             key={product.id}
             initial="hidden"
-            whileInView="visible"
-            viewport={viewport}
+            animate={isInView ? 'visible' : 'hidden'}
             variants={liftUpSubtle}
             transition={{ ...T.gentle, delay: i * 0.08 }}
           >

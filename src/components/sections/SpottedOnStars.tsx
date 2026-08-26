@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { liftUp, liftUpSubtle, T, viewport } from '../../hooks/useScrollReveal';
 import { useCart } from '../../context/CartContext';
+import { useToast } from '../../context/ToastContext';
 
 const spottedProducts = [
   { id: 'love-drop', name: 'LOVE DROP', category: 'FOR HER', salePrice: 120, originalPrice: 200, image: '/images/love-drop.png' },
@@ -25,6 +26,7 @@ const AddToBagIcon = () => (
 
 export function SpottedOnStars() {
   const { addItem } = useCart();
+  const { addToast } = useToast();
 
   return (
     <motion.section
@@ -119,7 +121,8 @@ export function SpottedOnStars() {
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  addItem({ id: product.id, name: product.name, category: product.category, salePrice: product.salePrice, originalPrice: product.originalPrice, image: product.image });
+                  addItem({ id: product.id, name: product.name, category: product.category, salePrice: product.salePrice, originalPrice: product.originalPrice, image: product.image }, { openDrawer: false });
+                  addToast('Your product has been added to cart!', 'success', product.image);
                 }}
                 aria-label={`Add ${product.name} to bag`}
               >
@@ -146,7 +149,7 @@ export function SpottedOnStars() {
           align-items: center;
           gap: 12px;
           width: 270px;
-          background-color: #fafafa;
+          background-color: #efe8de;
           padding: 8px;
           box-sizing: border-box;
           border-radius: 12px;
@@ -155,7 +158,7 @@ export function SpottedOnStars() {
           position: relative;
         }
         .spotted-card:hover {
-          background-color: #f4f1ea;
+          background-color: #efe8de;
         }
         .spotted-card-img {
           width: 56px;
@@ -178,6 +181,7 @@ export function SpottedOnStars() {
           gap: 2px;
           min-width: 0;
           flex: 1;
+          width: fit-content;
         }
         .spotted-card-category {
           font-family: "Instrument Sans", sans-serif;
@@ -187,6 +191,7 @@ export function SpottedOnStars() {
           line-height: 1em;
           color: #817767;
           text-transform: uppercase;
+          width: fit-content;
         }
         .spotted-card-name {
           font-family: "Instrument Sans", sans-serif;
@@ -195,11 +200,13 @@ export function SpottedOnStars() {
           letter-spacing: 0.04em;
           line-height: 1.2em;
           color: #171713;
+          width: fit-content;
         }
         .spotted-card-prices {
           display: flex;
           align-items: baseline;
           gap: 6px;
+          width: fit-content;
         }
         .spotted-card-sale {
           font-family: "Instrument Sans", sans-serif;
@@ -215,12 +222,17 @@ export function SpottedOnStars() {
         }
         .spotted-bag {
           position: relative;
-          background-color: #EFE8DE;
-          color: #171713;
+          top: -4px;
+          background-color: #fafafa;
+          border: none;
+          color: #987000;
           flex-shrink: 0;
         }
         .spotted-bag:hover {
-          background-color: #EFE8DE;
+          background-color: #f4f1ea;
+        }
+        .spotted-card:hover .spotted-card-prices {
+          background-color: #f4f1ea;
         }
         .spotted-card:has(.spotted-bag:hover) .spotted-card-info {
           opacity: 0;

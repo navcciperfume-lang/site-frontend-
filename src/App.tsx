@@ -6,6 +6,9 @@ import { Footer } from './components/layout/Footer';
 import { NewsletterAndInstagram } from './components/sections/NewsletterAndInstagram';
 import { CartDrawer } from './components/layout/CartDrawer';
 import { CartProvider } from './context/CartContext';
+import { ProductProvider } from './context/ProductContext';
+import { ToastProvider } from './context/ToastContext';
+import { ToastContainer } from './components/ui/ToastContainer';
 import { HeroCarousel } from './components/sections/HeroCarousel';
 import { Bestsellers } from './components/sections/Bestsellers';
 import { PromoBanner } from './components/sections/PromoBanner';
@@ -110,13 +113,18 @@ function AnimatedRoutes() {
 function App() {
   return (
     <BrowserRouter>
+      <ProductProvider>
       <CartProvider>
-        <ScrollToTop />
-        {/* Single navbar for the whole site */}
-        <Navbar />
-        <CartDrawer />
-        <AnimatedRoutes />
+        <ToastProvider>
+          <ScrollToTop />
+          {/* Single navbar for the whole site */}
+          <Navbar />
+          <CartDrawer />
+          <ToastContainer />
+          <AnimatedRoutes />
+        </ToastProvider>
       </CartProvider>
+      </ProductProvider>
     </BrowserRouter>
   );
 }

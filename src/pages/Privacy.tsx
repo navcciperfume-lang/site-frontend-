@@ -1,6 +1,10 @@
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
 import { Footer } from '../components/layout/Footer';
 import { NewsletterAndInstagram } from '../components/sections/NewsletterAndInstagram';
+
+const WP_API = 'http://navcci.local/wp-json/navcci/v1';
 
 const sectionAnim = {
   initial: { opacity: 0, y: 20 } as const,
@@ -29,12 +33,48 @@ const sectionStyle: React.CSSProperties = {
   marginBottom: 40,
 };
 
+interface PolicySection {
+  heading: string;
+  body: string;
+}
+
+const DEFAULT_SECTIONS: PolicySection[] = [
+  { heading: '1. Information We Collect', body: 'We collect information you provide directly to us, such as when you create an account, make a purchase, subscribe to our newsletter, or contact us.' },
+  { heading: '2. How We Use Your Information', body: 'We use the information we collect to process transactions, send order confirmations and updates, respond to your comments and questions, provide customer support.' },
+  { heading: '3. Sharing Your Information', body: 'We do not sell your personal information. We may share your data with trusted third-party service providers who assist us in operating our website.' },
+  { heading: '4. Cookies and Tracking', body: 'Our site uses cookies to distinguish you from other users. Cookies help us provide you with a better experience.' },
+  { heading: '5. Data Security', body: 'We implement a variety of commercially reasonable security measures to maintain the safety of your personal information.' },
+  { heading: '6. Your Rights', body: 'Depending on your location, you may have certain rights regarding your personal information, including the right to access, correct, delete, or port your data.' },
+  { heading: '7. Changes to This Policy', body: 'We may update this privacy policy from time to time. We will notify you of any changes by posting the new policy on this page.' },
+  { heading: '8. Contact Us', body: 'If you have any questions about this privacy policy or our practices, please contact us.' },
+];
+
 export function Privacy() {
+  const navigate = useNavigate();
+  const [title, setTitle] = useState('Privacy Policy');
+  const [lastUpdated, setLastUpdated] = useState('January 2026');
+  const [sections, setSections] = useState<PolicySection[]>(DEFAULT_SECTIONS);
+  const [email, setEmail] = useState('privacy@navcci.com');
+
+  useEffect(() => {
+    fetch(`${WP_API}/privacy`)
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        if (d) {
+          if (d.title) setTitle(d.title);
+          if (d.lastUpdated) setLastUpdated(d.lastUpdated);
+          if (d.sections?.length > 0) setSections(d.sections);
+          if (d.contactEmail) setEmail(d.contactEmail);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   return (
     <div
       style={{
         minHeight: '100vh',
-        backgroundColor: '#fafafa',
+        backgroundColor: '#f4f1ea',
         paddingTop: 120,
         display: 'flex',
         flexDirection: 'column',
@@ -49,18 +89,32 @@ export function Privacy() {
           padding: '0 24px 80px',
         }}
       >
-        <h1
-          style={{
-            fontFamily: '"Instrument Serif", serif',
-            fontSize: 48,
-            fontWeight: 400,
-            lineHeight: '1em',
-            color: '#171713',
-            margin: '0 0 16px',
-          }}
-        >
-          Privacy Policy
-        </h1>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 16 }}>
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(23,23,19,0.08)', transition: 'color 0.2s ease' }}
+            onMouseEnter={(e) => { e.currentTarget.style.color = 'rgba(23,23,19,0.25)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.color = 'rgba(23,23,19,0.08)'; }}
+            aria-label="Go back"
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="butt" strokeLinejoin="miter">
+              <path d="M19 12H5M12 19L5 12L12 5" />
+            </svg>
+          </button>
+          <h1
+            style={{
+              fontFamily: '"Instrument Serif", serif',
+              fontSize: 48,
+              fontWeight: 400,
+              lineHeight: '1em',
+              color: '#171713',
+              margin: 0,
+            }}
+          >
+            {title}
+          </h1>
+        </div>
 
         <p
           style={{
@@ -70,66 +124,21 @@ export function Privacy() {
             marginBottom: 48,
           }}
         >
-          Last updated: January 2026
+          Last updated: {lastUpdated}
         </p>
 
-        <motion.div {...sectionAnim} style={sectionStyle}>
-          <h2 style={headingStyle}>1. Information We Collect</h2>
-          <p style={bodyStyle}>
-            We collect information you provide directly to us, such as when you create an account, make a purchase, subscribe to our newsletter, or contact us. This may include your name, email address, shipping address, payment information, and communication preferences.
-          </p>
-          <p style={{ ...bodyStyle, marginTop: 12 }}>
-            We automatically collect certain information about your device and usage, including your IP address, browser type, operating system, referring URLs, pages viewed, and the dates and times of your visits. We also use cookies and similar tracking technologies to enhance your experience.
-          </p>
-        </motion.div>
+        {sections.map((section, i) => (
+          <motion.div key={section.heading} {...sectionAnim} style={sectionStyle}>
+            <h2 style={headingStyle}>{section.heading}</h2>
+            <p style={bodyStyle}>{section.body}</p>
+          </motion.div>
+        ))}
 
         <motion.div {...sectionAnim} style={sectionStyle}>
-          <h2 style={headingStyle}>2. How We Use Your Information</h2>
+          <h2 style={headingStyle}>Contact</h2>
           <p style={bodyStyle}>
-            We use the information we collect to process transactions, send order confirmations and updates, respond to your comments and questions, provide customer support, send promotional communications (with your consent), improve our website and services, and detect and prevent fraud.
-          </p>
-        </motion.div>
-
-        <motion.div {...sectionAnim} style={sectionStyle}>
-          <h2 style={headingStyle}>3. Sharing Your Information</h2>
-          <p style={bodyStyle}>
-            We do not sell your personal information. We may share your data with trusted third-party service providers who assist us in operating our website, conducting our business, or servicing you, provided those parties agree to keep this information confidential. We may also release your information when we believe release is appropriate to comply with the law, enforce our site policies, or protect ours or others rights, property, or safety.
-          </p>
-        </motion.div>
-
-        <motion.div {...sectionAnim} style={sectionStyle}>
-          <h2 style={headingStyle}>4. Cookies and Tracking</h2>
-          <p style={bodyStyle}>
-            Our site uses cookies to distinguish you from other users. Cookies help us provide you with a better experience and allow certain features of our site to function properly. You can set your browser to refuse all or some cookies, but this may affect your ability to access certain parts of our website. We may also use analytics tools to help us understand how visitors interact with our site.
-          </p>
-        </motion.div>
-
-        <motion.div {...sectionAnim} style={sectionStyle}>
-          <h2 style={headingStyle}>5. Data Security</h2>
-          <p style={bodyStyle}>
-            We implement a variety of commercially reasonable security measures to maintain the safety of your personal information. Your personal data is stored in secured networks and is only accessible by a limited number of authorized personnel who have special access rights. However, no method of transmission over the Internet or electronic storage is completely secure, and we cannot guarantee absolute security.
-          </p>
-        </motion.div>
-
-        <motion.div {...sectionAnim} style={sectionStyle}>
-          <h2 style={headingStyle}>6. Your Rights</h2>
-          <p style={bodyStyle}>
-            Depending on your location, you may have certain rights regarding your personal information, including the right to access, correct, delete, or port your data. You may also opt out of receiving promotional communications from us at any time by following the unsubscribe instructions in our emails or contacting us directly. We will respond to your request within a reasonable timeframe.
-          </p>
-        </motion.div>
-
-        <motion.div {...sectionAnim} style={sectionStyle}>
-          <h2 style={headingStyle}>7. Changes to This Policy</h2>
-          <p style={bodyStyle}>
-            We may update this privacy policy from time to time. We will notify you of any changes by posting the new policy on this page and updating the "Last updated" date. We encourage you to review this policy periodically. Your continued use of the site after any changes constitutes your acceptance of the new policy.
-          </p>
-        </motion.div>
-
-        <motion.div {...sectionAnim} style={sectionStyle}>
-          <h2 style={headingStyle}>8. Contact Us</h2>
-          <p style={bodyStyle}>
-            If you have any questions about this privacy policy or our practices, please contact us at{' '}
-            <span style={{ color: '#987000' }}>privacy@navcci.com</span>.
+            If you have any questions, please contact us at{' '}
+            <span style={{ color: '#987000' }}>{email}</span>.
           </p>
         </motion.div>
 

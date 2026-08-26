@@ -1,49 +1,25 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
 import { Footer } from '../components/layout/Footer';
 import { NewsletterAndInstagram } from '../components/sections/NewsletterAndInstagram';
 
-const faqItems = [
-  {
-    title: 'What makes NAVCCI fragrances different?',
-    content: 'NAVCCI fragrances are crafted by master perfumers using the finest natural and synthetic ingredients sourced from around the world. Each scent is designed to evoke emotion and leave a lasting impression, blending artistry with meticulous formulation.',
-  },
-  {
-    title: 'How long do NAVCCI fragrances last?',
-    content: 'Our Eau de Parfum concentrations typically last 8–12 hours on skin, with noticeable projection for the first 4–6 hours. Longevity varies based on skin type, weather, and application. For best results, apply to pulse points.',
-  },
-  {
-    title: 'Are NAVCCI fragrances unisex?',
-    content: 'Yes — all NAVCCI fragrances are designed to be gender-inclusive. Our compositions are balanced to complement any wearer, regardless of gender.',
-  },
-  {
-    title: 'What does EDP (Eau de Parfum) concentration mean?',
-    content: 'Eau de Parfum contains a higher concentration of fragrance oils — typically 15–20% — compared to Eau de Toilette (5–15%). This means richer scent, stronger projection, and longer-lasting wear throughout the day.',
-  },
-  {
-    title: 'Do you offer samples or discovery sets?',
-    content: 'Yes. We offer a Discovery Set featuring 2ml samples of our full collection, so you can experience each fragrance before committing to a full bottle. Samples ship free within the US.',
-  },
-  {
-    title: 'What are your shipping options and delivery times?',
-    content: 'Standard shipping (3–5 business days) is free on US orders over $100. Express shipping (1–2 business days) is available for a flat fee. International shipping is available to select countries and typically takes 7–14 business days.',
-  },
-  {
-    title: 'What is your return and exchange policy?',
-    content: 'We accept returns within 30 days of purchase for unopened, unused products in original packaging. Opened fragrances can be exchanged for store credit. Contact our support team to initiate a return.',
-  },
-  {
-    title: 'How should I store my fragrances?',
-    content: 'Store your fragrances in a cool, dry place away from direct sunlight and heat sources. The bathroom counter is not ideal — temperature fluctuations can degrade the scent over time. A bedroom drawer or closet is perfect.',
-  },
-  {
-    title: 'Are your fragrances cruelty-free?',
-    content: 'Absolutely. NAVCCI is committed to ethical practices. We never test on animals, and all our ingredients are sourced from suppliers who share our commitment to cruelty-free standards.',
-  },
-  {
-    title: 'Can I find NAVCCI fragrances in physical stores?',
-    content: 'Currently, NAVCCI is available exclusively through our online store and select authorized retail partners. We are expanding our retail presence — sign up for our newsletter to be the first to know when we launch in a store near you.',
-  },
+interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+const DEFAULT_ITEMS: FaqItem[] = [
+  { question: 'What makes NAVCCI fragrances different?', answer: 'NAVCCI fragrances are crafted by master perfumers using the finest natural and synthetic ingredients sourced from around the world.' },
+  { question: 'How long do NAVCCI fragrances last?', answer: 'Our Eau de Parfum concentrations typically last 8–12 hours on skin.' },
+  { question: 'Are NAVCCI fragrances unisex?', answer: 'Yes — all NAVCCI fragrances are designed to be gender-inclusive.' },
+  { question: 'What does EDP (Eau de Parfum) concentration mean?', answer: 'Eau de Parfum contains a higher concentration of fragrance oils — typically 15–20%.' },
+  { question: 'Do you offer samples or discovery sets?', answer: 'Yes. We offer a Discovery Set featuring 2ml samples of our full collection.' },
+  { question: 'What are your shipping options and delivery times?', answer: 'Standard shipping (3–5 business days) is free on US orders over $100.' },
+  { question: 'What is your return and exchange policy?', answer: 'We accept returns within 30 days of purchase for unopened, unused products.' },
+  { question: 'How should I store my fragrances?', answer: 'Store your fragrances in a cool, dry place away from direct sunlight and heat sources.' },
+  { question: 'Are your fragrances cruelty-free?', answer: 'Absolutely. NAVCCI is committed to ethical practices. We never test on animals.' },
+  { question: 'Can I find NAVCCI fragrances in physical stores?', answer: 'Currently, NAVCCI is available exclusively through our online store.' },
 ];
 
 const ChevronIcon = ({ isOpen }: { isOpen: boolean }) => (
@@ -68,7 +44,26 @@ const ChevronIcon = ({ isOpen }: { isOpen: boolean }) => (
 );
 
 export function Faq() {
+  const navigate = useNavigate();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [items, setItems] = useState<FaqItem[]>(DEFAULT_ITEMS);
+  const [heading, setHeading] = useState('Frequently Asked Questions');
+  const [subtitle, setSubtitle] = useState('Everything you need to know about our fragrances, orders, and policies.');
+
+  useEffect(() => {
+    fetch('http://navcci.local/wp-json/navcci/v1/faq')
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        if (d) {
+          if (d.heading) setHeading(d.heading);
+          if (d.subtitle) setSubtitle(d.subtitle);
+          if (d.items?.length > 0) {
+            setItems(d.items.map((i: any) => ({ question: i.question, answer: i.answer })));
+          }
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   return (
     <motion.div
@@ -79,13 +74,12 @@ export function Faq() {
       style={{
         minHeight: '100vh',
         width: '100%',
-        backgroundColor: '#fafafa',
+        backgroundColor: '#f4f1ea',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
       }}
     >
-      {/* Page Content */}
       <div
         style={{
           width: '100%',
@@ -96,7 +90,6 @@ export function Faq() {
           alignItems: 'center',
         }}
       >
-        {/* Heading Section */}
         <motion.section
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -108,18 +101,32 @@ export function Faq() {
             maxWidth: 640,
           }}
         >
-          <h1
-            style={{
-              fontFamily: '"Instrument Serif", serif',
-              fontSize: 48,
-              fontWeight: 400,
-              lineHeight: '1.1em',
-              color: '#171713',
-              margin: '0 0 20px',
-            }}
-          >
-            Frequently Asked Questions
-          </h1>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16, marginBottom: 20 }}>
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(23,23,19,0.08)', transition: 'color 0.2s ease' }}
+              onMouseEnter={(e) => { e.currentTarget.style.color = 'rgba(23,23,19,0.25)'; }}
+              onMouseLeave={(e) => { e.currentTarget.style.color = 'rgba(23,23,19,0.08)'; }}
+              aria-label="Go back"
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="butt" strokeLinejoin="miter">
+                <path d="M19 12H5M12 19L5 12L12 5" />
+              </svg>
+            </button>
+            <h1
+              style={{
+                fontFamily: '"Instrument Serif", serif',
+                fontSize: 48,
+                fontWeight: 400,
+                lineHeight: '1.1em',
+                color: '#171713',
+                margin: 0,
+              }}
+            >
+              {heading}
+            </h1>
+          </div>
           <p
             style={{
               fontFamily: '"Instrument Sans", sans-serif',
@@ -130,11 +137,10 @@ export function Faq() {
               margin: 0,
             }}
           >
-            Everything you need to know about our fragrances, orders, and policies.
+            {subtitle}
           </p>
         </motion.section>
 
-        {/* Accordion */}
         <motion.section
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -154,12 +160,12 @@ export function Faq() {
               flexDirection: 'column',
             }}
           >
-            {faqItems.map((item, index) => (
+            {items.map((item, index) => (
               <div
-                key={item.title}
+                key={item.question}
                 style={{
                   width: '100%',
-                  borderBottom: index < faqItems.length - 1 ? '1px solid #655e53' : 'none',
+                  borderBottom: index < items.length - 1 ? '1px solid #655e53' : 'none',
                   display: 'flex',
                   flexDirection: 'column',
                 }}
@@ -201,7 +207,7 @@ export function Faq() {
                         margin: 0,
                       }}
                     >
-                      {item.title}
+                      {item.question}
                     </p>
                   </div>
                   <ChevronIcon isOpen={openIndex === index} />
@@ -229,7 +235,7 @@ export function Faq() {
                             whiteSpace: 'pre-line',
                           }}
                         >
-                          {item.content}
+                          {item.answer}
                         </p>
                       </div>
                     </motion.div>

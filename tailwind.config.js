@@ -23,6 +23,8 @@ export default {
         'nav-mid-gray': '#696969',
       },
       fontFamily: {
+        'sans': ['"Instrument Sans"', 'sans-serif'],
+        'serif': ['"Instrument Serif"', 'serif'],
         'instrument-sans': ['"Instrument Sans"', 'sans-serif'],
         'instrument-serif': ['"Instrument Serif"', 'serif'],
         'manrope': ['"Manrope"', 'sans-serif'],

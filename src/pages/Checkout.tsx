@@ -2,6 +2,8 @@ import { useState, useEffect, useRef, useLayoutEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
 import { useCart } from '../context/CartContext';
+import { createOrder } from '../services/orders';
+import { isLoggedIn } from '../services/auth';
 
 type Step = 'cart' | 'checkout' | 'payment';
 
@@ -46,10 +48,13 @@ function Input({ label, placeholder, type = 'text', required = false, colSpan = 
 }
 
 export function Checkout() {
-  const { items, totalPrice, removeItem, updateQuantity, openCart } = useCart();
+  const { items, totalPrice, removeItem, updateQuantity, openCart, clearCart } = useCart();
   const [step, setStep] = useState<Step>('checkout');
   const [delivery, setDelivery] = useState<'standard' | 'express'>('standard');
   const [paymentMethod, setPaymentMethod] = useState<'card' | 'upi' | 'netbanking' | 'wallet'>('card');
+  const [orderLoading, setOrderLoading] = useState(false);
+  const [orderSuccess, setOrderSuccess] = useState(false);
+  const [orderError, setOrderError] = useState<string | null>(null);
   const navigate = useNavigate();
   const heroRef = useRef<HTMLElement>(null);
   const filtersRef = useRef<HTMLElement>(null);
@@ -95,8 +100,38 @@ export function Checkout() {
     [restBorderScale, isMobile || prefersReducedMotion ? restBorderScale : 1],
   );
 
-  const handleProceed = () => {
-    if (step === 'checkout') setStep('payment');
+  const handleProceed = async () => {
+    if (step === 'checkout') {
+      setStep('payment');
+      return;
+    }
+
+    if (step === 'payment') {
+      setOrderLoading(true);
+      setOrderError(null);
+      try {
+        await createOrder({
+          billing: {
+            first_name: 'Customer',
+            last_name: '',
+            address_1: '123 Default Address',
+            city: 'Mumbai',
+            state: 'Maharashtra',
+            postcode: '400001',
+            country: 'IN',
+            email: 'customer@example.com',
+            phone: '+91 000 000 0000',
+          },
+          payment_method: paymentMethod === 'card' ? 'razorpay' : 'cod',
+        });
+        setOrderSuccess(true);
+        clearCart();
+      } catch (err) {
+        setOrderError(err instanceof Error ? err.message : 'Failed to place order. Please try again.');
+      } finally {
+        setOrderLoading(false);
+      }
+    }
   };
 
   const subtotal = totalPrice;
@@ -155,6 +190,21 @@ export function Checkout() {
           <section className="checkout-section">
             <h2 className="checkout-section-title">CONTACT INFORMATION</h2>
             <p className="checkout-section-sub">ENTER YOUR DETAILS TO RECEIVE ORDER UPDATES.</p>
+            <button
+              type="button"
+              onClick={handleBack}
+              style={{
+                background: 'none', border: 'none', padding: 0, cursor: 'pointer',
+                fontFamily: '"Instrument Sans", sans-serif', fontSize: 12, fontWeight: 500,
+                letterSpacing: '0.03em', color: '#987000', textDecoration: 'underline',
+                textUnderlineOffset: 3, marginBottom: 20, display: 'block',
+                transition: 'opacity 0.2s ease',
+              }}
+              onMouseEnter={(e) => { e.currentTarget.style.opacity = '0.7'; }}
+              onMouseLeave={(e) => { e.currentTarget.style.opacity = '1'; }}
+            >
+              &larr; Back to my details
+            </button>
             <div className="checkout-field-row">
               <Input label="FULL NAME" placeholder="Your full name" required />
               <Input label="EMAIL ADDRESS" placeholder="you@example.com" type="email" required />
@@ -316,12 +366,73 @@ export function Checkout() {
                 <div className="checkout-divider" />
 
                 {/* CTA */}
-                <button type="button" className="checkout-cta" onClick={handleProceed}>
-                  <span>PROCEED TO PAYMENT</span>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="butt" strokeLinejoin="miter">
-                    <path d="M5 12H19M19 12L12 5M19 12L12 19" />
-                  </svg>
-                </button>
+                {orderSuccess ? (
+                  <div style={{
+                    textAlign: 'center',
+                    padding: '24px 16px',
+                    backgroundColor: '#e8f5e9',
+                    borderRadius: 12,
+                    marginBottom: 16,
+                  }}>
+                    <svg width="48" height="48" viewBox="0 0 48 48" fill="none" style={{ marginBottom: 12 }}>
+                      <circle cx="24" cy="24" r="24" fill="#987000" />
+                      <path d="M15 24L21 30L33 18" stroke="#f4f1ea" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    <p style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 15, fontWeight: 600, color: '#171713', margin: 0 }}>
+                      Order Placed Successfully!
+                    </p>
+                    <p style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 13, color: '#655e53', marginTop: 8 }}>
+                      Thank you for your purchase.
+                    </p>
+                    <Link to="/account" style={{
+                      display: 'inline-block',
+                      marginTop: 16,
+                      padding: '12px 24px',
+                      backgroundColor: '#987000',
+                      color: '#f4f1ea',
+                      fontFamily: '"Instrument Sans", sans-serif',
+                      fontSize: 13,
+                      fontWeight: 500,
+                      textDecoration: 'none',
+                      borderRadius: 64,
+                    }}>
+                      View Orders
+                    </Link>
+                  </div>
+                ) : (
+                  <button type="button" className="checkout-cta" onClick={handleProceed} disabled={orderLoading}>
+                    <span>{orderLoading ? 'PLACING ORDER...' : step === 'checkout' ? 'PROCEED TO PAYMENT' : 'PLACE ORDER'}</span>
+                    {!orderLoading && (
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="butt" strokeLinejoin="miter">
+                        <path d="M5 12H19M19 12L12 5M19 12L12 19" />
+                      </svg>
+                    )}
+                  </button>
+                )}
+
+                {orderError && (
+                  <p style={{
+                    fontFamily: '"Instrument Sans", sans-serif',
+                    fontSize: 13,
+                    color: '#c0392b',
+                    textAlign: 'center',
+                    marginTop: 12,
+                  }}>
+                    {orderError}
+                  </p>
+                )}
+
+                {!isLoggedIn() && !orderSuccess && (
+                  <p style={{
+                    fontFamily: '"Instrument Sans", sans-serif',
+                    fontSize: 12,
+                    color: '#817767',
+                    textAlign: 'center',
+                    marginTop: 8,
+                  }}>
+                    <Link to="/login" style={{ color: '#987000', textDecoration: 'none' }}>Sign in</Link> for order tracking
+                  </p>
+                )}
               </>
             )}
 

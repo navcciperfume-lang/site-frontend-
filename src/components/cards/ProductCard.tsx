@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { Product } from '../../types';
 import { useCart } from '../../context/CartContext';
+import { useToast } from '../../context/ToastContext';
 
 interface ProductCardProps {
   product: Product;
@@ -29,18 +30,18 @@ export function ProductCard({ product }: ProductCardProps) {
   const hasSecondImage = allImages.length > 1;
   const [isHovered, setIsHovered] = useState(false);
   const { addItem } = useCart();
-  const navigate = useNavigate();
+  const { addToast } = useToast();
 
   const handleAddToCart = () => {
-    addItem({ id: product.id, name: product.name, category: product.category, salePrice: product.salePrice, originalPrice: product.originalPrice, image: product.image, scentFeel: product.scentFeel });
+    addItem({ id: product.id, name: product.name, category: product.category, salePrice: product.salePrice, originalPrice: product.originalPrice, image: product.image, scentFeel: product.scentFeel }, { openDrawer: false });
+    addToast('Your product has been added to cart!', 'success', product.image);
   };
 
   const handleShopNow = () => {
     addItem(
       { id: product.id, name: product.name, category: product.category, salePrice: product.salePrice, originalPrice: product.originalPrice, image: product.image, scentFeel: product.scentFeel },
-      { openDrawer: false },
     );
-    navigate('/checkout');
+    addToast('Your product has been added to cart!', 'success', product.image);
   };
 
   return (
@@ -49,7 +50,7 @@ export function ProductCard({ product }: ProductCardProps) {
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      <Link to={`/product/${product.id}`} className="pcard-media" aria-label={product.name}>
+      <Link to={`/product/${product.slug || product.id}`} className="pcard-media" aria-label={product.name}>
         {/* ── PRIMARY IMAGE ── 138×164 centered, slides out on hover */}
         <motion.img
           src={allImages[0]}
@@ -111,25 +112,25 @@ export function ProductCard({ product }: ProductCardProps) {
         </button>
       </Link>
 
+      {product.scentFeel && (
+        <p className="pcard-scent">{product.scentFeel}</p>
+      )}
+
       <div className="pcard-info">
         <p className="pcard-category">{product.category}</p>
 
         <div className="pcard-row">
-          <Link to={`/product/${product.id}`} className="pcard-name">
+          <Link to={`/product/${product.slug || product.id}`} className="pcard-name">
             {product.name}
           </Link>
           <div className="pcard-prices-badge">
-            <div className="pcard-prices">
-              <span className="pcard-was">${product.originalPrice}</span>
+            <div className="pcard-prices-top">
               <span className="pcard-now">${product.salePrice}</span>
+              <span className="pcard-was">MRP <span className="pcard-was-price">${product.originalPrice}</span></span>
             </div>
-            {product.discount > 0 && <span className="pcard-badge">{product.discount}% OFF</span>}
+            {product.discount > 0 && <span className="pcard-badge">${product.originalPrice - product.salePrice} OFF</span>}
           </div>
         </div>
-
-        {product.scentFeel && (
-          <p className="pcard-scent">{product.scentFeel}</p>
-        )}
       </div>
 
       <div className="pcard-cta">

@@ -26,3 +26,8 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+
+# Duplicate Windows copy artifacts
+*(2)*
+new-navcci-main/
+.claude/

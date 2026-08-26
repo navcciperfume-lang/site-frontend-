@@ -1,14 +1,23 @@
-import { products } from '../data/products';
-import type { Product, ProductDetail } from '../types';
+import { useProductStore } from '../context/ProductContext';
+import type { Product } from '../types';
 
-export function useProducts(): ProductDetail[] {
-  return products;
+export function useProducts() {
+  const { products, loading, error, refetch } = useProductStore();
+  return { products, loading, error, refetch };
 }
 
-export function useProductsByCategory(category: Product['category']): ProductDetail[] {
-  return products.filter((p) => p.category === category);
+export function useProductsByCategory(category: Product['category']) {
+  const { products, loading, error, refetch } = useProductStore();
+  return {
+    products: products.filter((p) => p.category === category),
+    loading,
+    error,
+    refetch,
+  };
 }
 
-export function useProduct(slug: string): ProductDetail | undefined {
-  return products.find((p) => p.slug === slug);
+export function useProduct(slug: string) {
+  const { products, loading, error } = useProductStore();
+  const product = products.find((p) => p.slug === slug || p.id === slug);
+  return { product, loading, error };
 }

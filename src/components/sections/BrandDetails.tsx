@@ -1,63 +1,34 @@
 import { motion, useReducedMotion } from 'framer-motion';
+import { useState, useEffect } from 'react';
 import { viewport } from '../../hooks/useScrollReveal';
 
-interface BrandDetail {
+interface BrandDetailItem {
   stat: string;
   label: string;
+  image: string;
+}
+
+interface BrandDetail extends BrandDetailItem {
   position: 'tl' | 'tr' | 'bl' | 'br';
   iconPos: string;
-  logoPart: string;
   borderRadius: string;
   placeContent: string;
   alignItems: string;
   textAlign: string;
 }
 
-const details: BrandDetail[] = [
-  {
-    stat: '04',
-    label: 'OLFACTORY\nFAMILIES',
-    position: 'tl',
-    iconPos: 'bottom-0 right-0',
-    logoPart: '/images/TOPLEFTLOGOPART-1.png',
-    borderRadius: '16px 16px 0 16px',
-    placeContent: 'flex-start',
-    alignItems: 'flex-start',
-    textAlign: 'left',
-  },
-  {
-    stat: '30%',
-    label: 'EDP\nCONCENTRATION',
-    position: 'tr',
-    iconPos: 'bottom-0 left-0',
-    logoPart: '/images/TOPRIGHTLOGOPART-1.png',
-    borderRadius: '16px 16px 16px 0',
-    placeContent: 'flex-start',
-    alignItems: 'flex-end',
-    textAlign: 'right',
-  },
-  {
-    stat: 'Rare',
-    label: 'BATCHES,\nBY DESIGN',
-    position: 'bl',
-    iconPos: 'top-0 right-0',
-    logoPart: '/images/BOTTOMLEFTLOGOPART-1.png',
-    borderRadius: '16px 0 16px 16px',
-    placeContent: 'flex-start flex-end',
-    alignItems: 'flex-start',
-    textAlign: 'left',
-  },
-  {
-    stat: 'Gift',
-    label: 'SAMPLE IN\nEVERY ORDER',
-    position: 'br',
-    iconPos: 'top-0 left-0',
-    logoPart: '/images/BOTTOMRIGHTLOGOPART-1.png',
-    borderRadius: '0 16px 16px 16px',
-    placeContent: 'flex-start flex-end',
-    alignItems: 'flex-end',
-    textAlign: 'right',
-  },
+const POSITIONS = [
+  { position: 'tl' as const, iconPos: 'bottom-0 right-0', borderRadius: '16px 16px 0 16px', placeContent: 'flex-start', alignItems: 'flex-start', textAlign: 'left' },
+  { position: 'tr' as const, iconPos: 'bottom-0 left-0', borderRadius: '16px 16px 16px 0', placeContent: 'flex-start', alignItems: 'flex-end', textAlign: 'right' },
+  { position: 'bl' as const, iconPos: 'top-0 right-0', borderRadius: '16px 0 16px 16px', placeContent: 'flex-start flex-end', alignItems: 'flex-start', textAlign: 'left' },
+  { position: 'br' as const, iconPos: 'top-0 left-0', borderRadius: '0 16px 16px 16px', placeContent: 'flex-start flex-end', alignItems: 'flex-end', textAlign: 'right' },
+];
+
+const DEFAULT_DETAILS: BrandDetailItem[] = [
+  { stat: '04', label: 'OLFACTORY\nFAMILIES', image: '/images/TOPLEFTLOGOPART-1.png' },
+  { stat: '30%', label: 'EDP\nCONCENTRATION', image: '/images/TOPRIGHTLOGOPART-1.png' },
+  { stat: 'Rare', label: 'BATCHES,\nBY DESIGN', image: '/images/BOTTOMLEFTLOGOPART-1.png' },
+  { stat: 'Gift', label: 'SAMPLE IN\nEVERY ORDER', image: '/images/BOTTOMRIGHTLOGOPART-1.png' },
 ];
 
 const leftPositions = new Set(['tl', 'bl']);
@@ -79,6 +50,21 @@ const cardVariants = {
 
 export function BrandDetails() {
   const prefersReducedMotion = useReducedMotion();
+  const [items, setItems] = useState<BrandDetailItem[]>(DEFAULT_DETAILS);
+
+  useEffect(() => {
+    fetch('http://navcci.local/wp-json/navcci/v1/brand-details')
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        if (d?.length > 0) setItems(d);
+      })
+      .catch(() => {});
+  }, []);
+
+  const details: BrandDetail[] = items.map((item, i) => ({
+    ...item,
+    ...POSITIONS[i % POSITIONS.length],
+  }));
 
   return (
     <motion.section
@@ -107,7 +93,7 @@ export function BrandDetails() {
             {detail.label}
           </span>
           <img
-            src={detail.logoPart}
+            src={detail.image}
             alt=""
             className={`absolute w-[54px] h-[61px] ${detail.iconPos}`}
             style={{ filter: 'sepia(1) saturate(0.3) brightness(1.1) hue-rotate(-10deg)' }}

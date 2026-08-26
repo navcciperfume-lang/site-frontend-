@@ -1,16 +1,40 @@
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { useRef } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { liftUp, T, viewport } from '../../hooks/useScrollReveal';
 
-const instagramImages = [
-  { src: '/images/love-drop.png', alt: 'NAVCCI Love Drop' },
-  { src: '/images/teen-hug.png', alt: 'NAVCCI Teen Hug' },
-  { src: '/images/musky-forest.png', alt: 'NAVCCI Musky Forest' },
-  { src: '/images/xoom-lady.png', alt: 'NAVCCI Xoom Lady' },
+interface InstagramImage {
+  image: string;
+  alt: string;
+  link_url: string;
+}
+
+const DEFAULT_IMAGES: InstagramImage[] = [
+  { image: '/images/love-drop.png', alt: 'NAVCCI Love Drop', link_url: 'https://instagram.com/navcci.perfume' },
+  { image: '/images/teen-hug.png', alt: 'NAVCCI Teen Hug', link_url: 'https://instagram.com/navcci.perfume' },
+  { image: '/images/musky-forest.png', alt: 'NAVCCI Musky Forest', link_url: 'https://instagram.com/navcci.perfume' },
+  { image: '/images/xoom-lady.png', alt: 'NAVCCI Xoom Lady', link_url: 'https://instagram.com/navcci.perfume' },
 ];
 
 export function InstagramSection() {
   const sectionRef = useRef<HTMLElement>(null);
+  const [images, setImages] = useState<InstagramImage[]>(DEFAULT_IMAGES);
+  const [handle, setHandle] = useState('@navcci.perfume');
+  const [url, setUrl] = useState('https://instagram.com/navcci.perfume');
+  const [established, setEstablished] = useState('House Established 1760');
+
+  useEffect(() => {
+    fetch('http://navcci.local/wp-json/navcci/v1/instagram')
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        if (d) {
+          if (d.handle) setHandle(d.handle);
+          if (d.url) setUrl(d.url);
+          if (d.established) setEstablished(d.established);
+          if (d.images?.length > 0) setImages(d.images);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -30,9 +54,9 @@ export function InstagramSection() {
         transition={T.lift}
       >
         <div className="ig-text">
-          <span className="ig-established">House Established 1760</span>
+          <span className="ig-established">{established}</span>
           <a
-            href="https://instagram.com/navcci.perfume"
+            href={url}
             target="_blank"
             rel="noopener noreferrer"
             className="ig-handle"
@@ -42,21 +66,21 @@ export function InstagramSection() {
               <circle cx="12" cy="12" r="5" />
               <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
             </svg>
-            @navcci.perfume
+            {handle}
           </a>
         </div>
 
         <div className="ig-images">
           <div className="ig-gallery-track">
-            {instagramImages.map((img, i) => (
+            {images.map((img, i) => (
               <a
-                key={img.src}
-                href="https://instagram.com/navcci.perfume"
+                key={img.image + i}
+                href={img.link_url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="ig-img-link"
               >
-                <img src={img.src} alt={img.alt} loading="lazy" draggable={false} />
+                <img src={img.image} alt={img.alt} loading="lazy" draggable={false} />
               </a>
             ))}
           </div>

@@ -13,8 +13,8 @@ import { NewsletterAndInstagram } from '../components/sections/NewsletterAndInst
 
 export function ProductDetail() {
   const { id } = useParams();
-  const products = useProducts();
-  const product = products.find((p) => p.id === id) ?? products[0];
+  const { products } = useProducts();
+  const product = products.find((p) => p.slug === id || p.id === id) ?? products[0];
   const navigate = useNavigate();
 
   const imageRef = useRef<HTMLDivElement>(null);
@@ -166,6 +166,7 @@ export function ProductDetail() {
             notesDescription={product.notesDescription}
             productName={product.name}
             posterImage={product.images[1] ?? product.image}
+            navHeight={navHeight}
           />
         </div>
       </div>

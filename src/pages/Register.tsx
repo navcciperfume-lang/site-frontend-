@@ -1,8 +1,9 @@
 import { useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Footer } from '../components/layout/Footer';
 import { NewsletterAndInstagram } from '../components/sections/NewsletterAndInstagram';
+import { registerUser } from '../services/auth';
 
 type Strength = 'weak' | 'medium' | 'strong';
 
@@ -41,6 +42,8 @@ export function Register() {
   const [agree, setAgree] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
   const strength = useMemo(() => getPasswordStrength(password), [password]);
 
@@ -66,12 +69,26 @@ export function Register() {
     return next;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const errs = validate();
     setErrors(errs);
     if (Object.keys(errs).length === 0) {
-      setSubmitted(true);
+      setLoading(true);
+      try {
+        await registerUser({
+          username: email.split('@')[0],
+          email,
+          password,
+          first_name: name,
+        });
+        setSubmitted(true);
+        setTimeout(() => navigate('/login'), 2000);
+      } catch (err) {
+        setErrors({ general: err instanceof Error ? err.message : 'Registration failed. Please try again.' });
+      } finally {
+        setLoading(false);
+      }
     }
   };
 
@@ -115,7 +132,7 @@ export function Register() {
       style={{
         minHeight: '100vh',
         width: '100%',
-        backgroundColor: '#fafafa',
+        backgroundColor: '#f4f1ea',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
@@ -161,6 +178,22 @@ export function Register() {
         >
           Join the world of NAVCCI
         </p>
+
+        {errors.general && (
+          <div style={{
+            width: '100%',
+            padding: '12px 16px',
+            backgroundColor: '#fef2f2',
+            border: '1px solid #fecaca',
+            borderRadius: 12,
+            marginBottom: 20,
+            fontFamily: '"Instrument Sans", sans-serif',
+            fontSize: 13,
+            color: '#c0392b',
+          }}>
+            {errors.general}
+          </div>
+        )}
 
         {submitted ? (
           <motion.div
@@ -470,10 +503,11 @@ export function Register() {
             {/* Submit */}
             <button
               type="submit"
+              disabled={loading}
               style={{
                 width: '100%',
                 padding: '14px 24px',
-                backgroundColor: '#987000',
+                backgroundColor: loading ? '#817767' : '#987000',
                 color: '#f4f1ea',
                 fontFamily: '"Instrument Sans", sans-serif',
                 fontSize: 13,
@@ -482,17 +516,18 @@ export function Register() {
                 textTransform: 'uppercase',
                 border: 'none',
                 borderRadius: 64,
-                cursor: 'pointer',
+                cursor: loading ? 'not-allowed' : 'pointer',
                 transition: 'background-color 0.2s ease',
+                opacity: loading ? 0.7 : 1,
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = '#7a5a00';
+                if (!loading) e.currentTarget.style.backgroundColor = '#7a5a00';
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = '#987000';
+                if (!loading) e.currentTarget.style.backgroundColor = '#987000';
               }}
             >
-              Create Account
+              {loading ? 'Creating Account...' : 'Create Account'}
             </button>
           </form>
         )}

@@ -1,6 +1,6 @@
 ﻿import { useState, useEffect } from 'react';
 import { useCart } from '../../context/CartContext';
-import { useNavigate } from 'react-router-dom';
+import { useToast } from '../../context/ToastContext';
 
 interface StickyBuyBarProps {
   id: string;
@@ -34,7 +34,7 @@ const ArrowRight = () => (
 export function StickyBuyBar({ id, name, salePrice, originalPrice, image, category, scentFeel }: StickyBuyBarProps) {
   const [isVisible, setIsVisible] = useState(false);
   const { addItem } = useCart();
-  const navigate = useNavigate();
+  const { addToast } = useToast();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -59,7 +59,7 @@ export function StickyBuyBar({ id, name, salePrice, originalPrice, image, catego
           transform: 'translateX(-50%)',
           height: 91,
           zIndex: 4,
-          backgroundColor: '#fafafa',
+          backgroundColor: '#f4f1ea',
           flexFlow: 'row',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -123,7 +123,10 @@ export function StickyBuyBar({ id, name, salePrice, originalPrice, image, catego
         <div style={{ flexFlow: 'row', gap: 0, padding: '0 0 0 4px', display: 'flex' }}>
           {/* Add to Cart button */}
           <div
-            onClick={() => addItem({ id, name, salePrice, originalPrice, image, category, scentFeel })}
+            onClick={() => {
+              addItem({ id, name, salePrice, originalPrice, image, category, scentFeel }, { openDrawer: false });
+              addToast('Your product has been added to cart!', 'success', image);
+            }}
             style={{
               height: 48,
               position: 'relative',
@@ -175,8 +178,8 @@ export function StickyBuyBar({ id, name, salePrice, originalPrice, image, catego
           {/* Shop Now button */}
           <div
             onClick={() => {
-              addItem({ id, name, salePrice, originalPrice, image, category, scentFeel }, { openDrawer: false });
-              navigate('/checkout');
+              addItem({ id, name, salePrice, originalPrice, image, category, scentFeel });
+              addToast('Your product has been added to cart!', 'success', image);
             }}
             style={{
               flex: 'none',

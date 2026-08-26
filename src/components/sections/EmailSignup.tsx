@@ -1,13 +1,37 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useSiteConfig } from '../../hooks/useSiteConfig';
 import { liftUp, T, viewport } from '../../hooks/useScrollReveal';
+
+interface SignupData {
+  title: string;
+  description: string;
+  placeholder: string;
+  ctaText: string;
+  successMsg: string;
+}
+
+const DEFAULT_DATA: SignupData = {
+  title: 'One Email Worth Opening',
+  description: 'Occasional updates about new fragrances, exclusive launches, and thoughtful offers. Nothing unnecessary.',
+  placeholder: 'eMAIL ADDRESS',
+  ctaText: 'STAY UPDATED',
+  successMsg: "Thank you! You'll hear from us soon.",
+};
 
 export function EmailSignup() {
   const config = useSiteConfig();
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
+  const [data, setData] = useState<SignupData>(DEFAULT_DATA);
+
+  useEffect(() => {
+    fetch('http://navcci.local/wp-json/navcci/v1/email-signup')
+      .then(r => r.ok ? r.json() : null)
+      .then(d => d && setData(d))
+      .catch(() => {});
+  }, []);
 
   const validateEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
@@ -50,7 +74,6 @@ export function EmailSignup() {
         position: 'relative',
       }}
     >
-      {/* Heading */}
       <h3
         style={{
           fontFamily: '"Instrument Serif", serif',
@@ -62,10 +85,9 @@ export function EmailSignup() {
           margin: 0,
         }}
       >
-        One Email Worth Opening
+        {data.title}
       </h3>
 
-      {/* Description */}
       <span
         style={{
           fontFamily: '"Instrument Sans", sans-serif',
@@ -79,17 +101,16 @@ export function EmailSignup() {
           maxWidth: '100%',
         }}
       >
-        Occasional updates about new fragrances, exclusive launches, and thoughtful offers. Nothing unnecessary.
+        {data.description}
       </span>
 
-      {/* Form */}
       <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 358, maxWidth: '100%', margin: 0, padding: 0 }}>
         <div style={{ display: 'flex', gap: 16, width: '100%' }}>
           <input
             type="email"
             value={email}
             onChange={(e) => { setEmail(e.target.value); if (status === 'error') setStatus('idle'); }}
-            placeholder="eMAIL ADDRESS"
+            placeholder={data.placeholder}
             disabled={status === 'loading' || status === 'success'}
             style={{
               fontFamily: '"Manrope", sans-serif',
@@ -142,7 +163,7 @@ export function EmailSignup() {
                 whiteSpace: 'nowrap',
               }}
             >
-              {status === 'loading' ? 'SENDING...' : status === 'success' ? 'SENT!' : config.emailCta}
+              {status === 'loading' ? 'SENDING...' : status === 'success' ? 'SENT!' : data.ctaText}
             </span>
             {status !== 'loading' && status !== 'success' && (
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style={{ flexShrink: 0 }}>
@@ -158,7 +179,7 @@ export function EmailSignup() {
         )}
         {status === 'success' && (
           <span style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 12, color: '#2e7d32', letterSpacing: '0.02em' }}>
-            Thank you! You&apos;ll hear from us soon.
+            {data.successMsg}
           </span>
         )}
       </form>
