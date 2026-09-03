@@ -8,7 +8,7 @@ export default {
     extend: {
       colors: {
         'nav-bg': '#fafafa',
-        'nav-dark': '#171713',
+        'nav-dark': '#1a1a1a',
         'nav-cream': '#f4f1ea',
         'nav-sand': '#cec3b4',
         'nav-muted': '#655e53',

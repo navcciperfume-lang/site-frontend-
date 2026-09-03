@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { Footer } from '../components/layout/Footer';
+import { InnerPageNavigation } from '../components/layout/InnerPageNavigation';
 import { NewsletterAndInstagram } from '../components/sections/NewsletterAndInstagram';
 
 const WP_API = 'http://navcci.local/wp-json/navcci/v1';
@@ -17,7 +18,7 @@ const headingStyle: React.CSSProperties = {
   fontFamily: '"Instrument Sans", sans-serif',
   fontSize: 16,
   fontWeight: 600,
-  color: '#171713',
+  color: 'var(--page-text-primary)',
   marginBottom: 12,
 };
 
@@ -74,53 +75,29 @@ export function Privacy() {
     <div
       style={{
         minHeight: '100vh',
-        backgroundColor: '#f4f1ea',
-        paddingTop: 120,
+        backgroundColor: 'var(--page-bg)',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
+        transition: 'background-color var(--theme-transition)',
       }}
     >
+      <InnerPageNavigation title={title} backTo="/" />
+
       <motion.div
         {...sectionAnim}
         style={{
           maxWidth: 800,
           width: '100%',
-          padding: '0 24px 80px',
+          padding: '48px 24px 80px',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 16 }}>
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
-            style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(23,23,19,0.08)', transition: 'color 0.2s ease' }}
-            onMouseEnter={(e) => { e.currentTarget.style.color = 'rgba(23,23,19,0.25)'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.color = 'rgba(23,23,19,0.08)'; }}
-            aria-label="Go back"
-          >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="butt" strokeLinejoin="miter">
-              <path d="M19 12H5M12 19L5 12L12 5" />
-            </svg>
-          </button>
-          <h1
-            style={{
-              fontFamily: '"Instrument Serif", serif',
-              fontSize: 48,
-              fontWeight: 400,
-              lineHeight: '1em',
-              color: '#171713',
-              margin: 0,
-            }}
-          >
-            {title}
-          </h1>
-        </div>
 
         <p
           style={{
             fontFamily: '"Instrument Sans", sans-serif',
             fontSize: 13,
-            color: '#817767',
+            color: 'var(--page-text-secondary)',
             marginBottom: 48,
           }}
         >

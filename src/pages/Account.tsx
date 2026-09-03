@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Footer } from '../components/layout/Footer';
+import { InnerPageNavigation } from '../components/layout/InnerPageNavigation';
 import { NewsletterAndInstagram } from '../components/sections/NewsletterAndInstagram';
 import { getStoredUser, logoutUser, isLoggedIn } from '../services/auth';
 import { getOrders } from '../services/orders';
@@ -61,7 +62,7 @@ export function Account() {
     padding: '14px 16px',
     fontFamily: '"Manrope", sans-serif',
     fontSize: 14,
-    color: '#171713',
+    color: 'var(--page-text-primary)',
     backgroundColor: '#fafafa',
     border: '1px solid rgba(23,23,19,0.12)',
     borderRadius: 12,
@@ -85,12 +86,14 @@ export function Account() {
       style={{
         minHeight: '100vh',
         width: '100%',
-        backgroundColor: '#f4f1ea',
+        backgroundColor: 'var(--page-bg)',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
+        transition: 'background-color var(--theme-transition)',
       }}
     >
+      <InnerPageNavigation title="ACCOUNT" backTo="/" />
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -98,7 +101,7 @@ export function Account() {
         style={{
           width: '100%',
           maxWidth: 720,
-          padding: '120px 16px 80px',
+          padding: '0 16px 80px',
           boxSizing: 'border-box',
         }}
       >
@@ -108,7 +111,7 @@ export function Account() {
             fontFamily: '"Instrument Serif", serif',
             fontSize: 32,
             fontWeight: 400,
-            color: '#171713',
+            color: 'var(--page-text-primary)',
             margin: 0,
             marginBottom: 40,
           }}
@@ -134,7 +137,7 @@ export function Account() {
                 fontFamily: '"Instrument Sans", sans-serif',
                 fontSize: 14,
                 fontWeight: activeTab === tab.id ? 500 : 400,
-                color: activeTab === tab.id ? '#171713' : '#817767',
+                color: activeTab === tab.id ? '#1a1a1a' : '#817767',
                 backgroundColor: 'transparent',
                 border: 'none',
                 borderBottom: activeTab === tab.id ? '2px solid #987000' : '2px solid transparent',
@@ -208,7 +211,7 @@ export function Account() {
                   type="button"
                   style={{
                     padding: '14px 32px',
-                    backgroundColor: '#171713',
+                    backgroundColor: '#1a1a1a',
                     color: '#f4f1ea',
                     fontFamily: '"Instrument Sans", sans-serif',
                     fontSize: 13,
@@ -224,7 +227,7 @@ export function Account() {
                     e.currentTarget.style.backgroundColor = '#2a2a24';
                   }}
                   onMouseLeave={(e) => {
-                    e.currentTarget.style.backgroundColor = '#171713';
+                    e.currentTarget.style.backgroundColor = '#1a1a1a';
                   }}
                 >
                   Save Changes
@@ -307,7 +310,7 @@ export function Account() {
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                      <span style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 14, fontWeight: 500, color: '#171713' }}>
+                      <span style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 14, fontWeight: 500, color: '#1a1a1a' }}>
                         Order #{order.number}
                       </span>
                       <span style={{
@@ -328,7 +331,7 @@ export function Account() {
                     <div style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 13, color: '#655e53' }}>
                       {order.line_items?.length} item{order.line_items?.length !== 1 ? 's' : ''}
                     </div>
-                    <div style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 15, fontWeight: 500, color: '#171713', marginTop: 8 }}>
+                    <div style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 15, fontWeight: 500, color: 'var(--page-text-primary)', marginTop: 8 }}>
                       ${order.total}
                     </div>
                   </div>
@@ -382,7 +385,7 @@ export function Account() {
                   marginTop: 24,
                   padding: '14px 32px',
                   backgroundColor: 'transparent',
-                  color: '#171713',
+                  color: 'var(--page-text-primary)',
                   fontFamily: '"Instrument Sans", sans-serif',
                   fontSize: 13,
                   fontWeight: 500,
@@ -394,12 +397,12 @@ export function Account() {
                   transition: 'background-color 0.2s ease, color 0.2s ease',
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = '#171713';
+                  e.currentTarget.style.backgroundColor = '#1a1a1a';
                   e.currentTarget.style.color = '#f4f1ea';
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.backgroundColor = 'transparent';
-                  e.currentTarget.style.color = '#171713';
+                  e.currentTarget.style.color = '#1a1a1a';
                 }}
               >
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">

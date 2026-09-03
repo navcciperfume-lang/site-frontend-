@@ -11,7 +11,7 @@ const NOTE_IMAGE = {
 };
 
 const HOW_TO_WEAR =
-  'Apply to pulse points — wrists, neck, behind the ears — while your skin is still slightly damp from the shower; it holds the scent far longer. For a softer trail, mist once into the air and walk through it. Never rub your wrists together: it crushes the top notes and skips you straight to the dry down.';
+  'Apply to pulse points — wrists, neck, behind the ears — while skin is still slightly damp. It holds the scent much longer. For a softer trail, mist once into the air and walk through it. Never rub your wrists together — it crushes the top notes and skips you straight to the dry down.';
 
 export const products: ProductDetail[] = [
   {
@@ -252,8 +252,6 @@ export const products: ProductDetail[] = [
     images: ['/images/teen-hug.png'],
   },
   {
-    /* NOTE: Just Be You is not in the supplied notes table. Copy below is
-       intentionally minimal — replace once its note breakdown is provided. */
     id: 'just-be-you',
     name: 'JUST BE YOU',
     category: 'UNISEX',
@@ -263,12 +261,39 @@ export const products: ProductDetail[] = [
     discount: 40,
     image: '/images/just-be-you.png',
     slug: 'just-be-you',
-    scentFeel: 'Unisex · Everyday',
+    scentFeel: 'Unisex · Everyday · Clean · Versatile',
     description:
-      'Our unisex everyday scent. The full note breakdown for Just Be You is being finalised and will be published here shortly.',
-    notesDescription: 'Note breakdown coming soon.',
-    notes: [],
-    accordions: [{ title: 'How To Wear', content: HOW_TO_WEAR }],
+      'A clean, everyday fragrance designed to work with whatever mood you bring. It opens fresh and light, then settles into something warmer and more personal as the day goes on. Versatile enough for the office, the evening, or anywhere in between.',
+    notesDescription: 'A balanced composition designed for everyday wear — fresh on top, warm at the base.',
+    notes: [
+      {
+        title: 'Opening',
+        caption: 'Fresh & clean',
+        detail: 'Bergamot · Green Accord · Light Citrus',
+        image: NOTE_IMAGE.citrus,
+      },
+      {
+        title: 'Heart',
+        caption: 'Soft & balanced',
+        detail: 'White Florals · Mild Spice',
+        image: NOTE_IMAGE.floral,
+      },
+      {
+        title: 'Dry Down',
+        caption: 'Warm & personal',
+        detail: 'Musk · Cedarwood · Light Amber',
+        image: NOTE_IMAGE.wood,
+      },
+    ],
+    accordions: [
+      { title: 'Scent Character', content: 'A clean, fresh opening that warms into something soft and personal. Designed for everyday wear.' },
+      {
+        title: 'Fragrance Notes',
+        content:
+          'Opening\nBergamot · Green Accord · Light Citrus\n\nHeart\nWhite Florals · Mild Spice\n\nDry Down\nMusk · Cedarwood · Light Amber',
+      },
+      { title: 'How To Wear', content: HOW_TO_WEAR },
+    ],
     images: ['/images/just-be-you.png'],
   },
 ];

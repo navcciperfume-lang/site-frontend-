@@ -1,9 +1,9 @@
 import { type ButtonProps } from '../../types';
 
 const variantStyles: Record<string, React.CSSProperties> = {
-  primary: { backgroundColor: '#171713', color: '#f4f1ea' },
-  secondary: { backgroundColor: 'transparent', color: '#171713', border: '1px solid rgba(23,23,19,0.2)' },
-  ghost: { backgroundColor: 'transparent', color: '#171713' },
+  primary: { backgroundColor: '#1a1a1a', color: '#f4f1ea' },
+  secondary: { backgroundColor: 'transparent', color: '#1a1a1a', border: '1px solid rgba(23,23,19,0.2)' },
+  ghost: { backgroundColor: 'transparent', color: '#1a1a1a' },
   gold: { backgroundColor: '#987000', color: '#f4f1ea' },
 };
 

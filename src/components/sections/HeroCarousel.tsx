@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { motion, AnimatePresence, useScroll, useTransform, useSpring } from 'framer-motion';
 import { API_CONFIG } from '../../config';
 
@@ -9,10 +10,10 @@ interface Slide {
 }
 
 const DEFAULT_SLIDES: Slide[] = [
-  { image: '/images/cozy-fox-lifestyle.png', heading: 'Private Luxury', sub: 'Fragrances crafted for the discerning few' },
-  { image: '/images/love-drop.png', heading: 'Rare by Nature', sub: 'Sourced from the world\'s finest ingredients' },
-  { image: '/images/musky-forest.png', heading: 'Your Signature', sub: 'Discover the scent that defines you' },
-  { image: '/images/xoom-lady.png', heading: 'Timeless Elegance', sub: 'Where art meets olfactory mastery' },
+  { image: '/images/cozy-fox-lifestyle.png', heading: 'Private Luxury', sub: 'Fragrances crafted in small batches, never mass-produced' },
+  { image: '/images/love-drop.png', heading: 'Discover Your Scent', sub: 'Six distinct fragrances — find the one that feels like you' },
+  { image: '/images/musky-forest.png', heading: '8–12 Hour Wear', sub: 'Eau de Parfum concentration for all-day longevity' },
+  { image: '/images/xoom-lady.png', heading: 'Complimentary Sample', sub: 'Try before you commit — a sample in every order' },
 ];
 
 function fixUrl(url: string): string {
@@ -22,13 +23,13 @@ function fixUrl(url: string): string {
 
 const LeftArrow = () => (
   <svg display="block" role="presentation" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style={{ width: 32, height: 32 }}>
-    <path d="M 6 12 L 0 6 L 6 0" fill="transparent" height="12px" strokeLinecap="butt" strokeLinejoin="miter" strokeWidth="2.5" stroke="#171713" transform="translate(9 6)" width="6px" />
+    <path d="M 6 12 L 0 6 L 6 0" fill="transparent" height="12px" strokeLinecap="butt" strokeLinejoin="miter" strokeWidth="2.5" stroke="#1a1a1a" transform="translate(9 6)" width="6px" />
   </svg>
 );
 
 const RightArrow = () => (
   <svg display="block" role="presentation" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style={{ width: 32, height: 32 }}>
-    <path d="M 0 12 L 6 6 L 0 0" fill="transparent" height="12px" strokeLinecap="butt" strokeLinejoin="miter" strokeWidth="2.5" stroke="#171713" transform="translate(9 6)" width="6px" />
+    <path d="M 0 12 L 6 6 L 0 0" fill="transparent" height="12px" strokeLinecap="butt" strokeLinejoin="miter" strokeWidth="2.5" stroke="#1a1a1a" transform="translate(9 6)" width="6px" />
   </svg>
 );
 
@@ -100,12 +101,12 @@ export function HeroCarousel() {
   }, [current, next]);
 
   return (
-    <div style={{ width: '100%', height: '90vh', position: 'relative' }}>
+    <div style={{ width: '100%', height: '100vh', position: 'relative' }}>
       <div
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         style={{
-          backgroundColor: '#171713',
+          backgroundColor: '#1a1a1a',
           height: '100%',
           width: '100%',
           overflow: 'hidden',
@@ -194,6 +195,36 @@ export function HeroCarousel() {
             <p style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 13, fontWeight: 400, letterSpacing: '0.1em', lineHeight: '1.2em', color: 'rgba(244,241,234,0.85)', margin: 0, textTransform: 'uppercase', textShadow: '0 1px 8px rgba(0,0,0,0.4)' }}>
               {slides[current]?.sub}
             </p>
+            <Link
+              to="/shop"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 10,
+                marginTop: 16,
+                padding: '12px 28px',
+                fontFamily: '"Instrument Sans", sans-serif',
+                fontSize: 12,
+                fontWeight: 600,
+                letterSpacing: '0.12em',
+                textTransform: 'uppercase' as const,
+                color: '#000',
+                backgroundColor: '#D4AF37',
+                border: 'none',
+                borderRadius: 0,
+                textDecoration: 'none',
+                width: 'fit-content',
+                transition: 'background-color 0.2s ease, transform 0.15s ease',
+              }}
+              onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#c4a030'; e.currentTarget.style.transform = 'translateY(-1px)'; }}
+              onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#D4AF37'; e.currentTarget.style.transform = 'translateY(0)'; }}
+              onMouseDown={(e) => { e.currentTarget.style.transform = 'translateY(1px) scale(0.98)'; }}
+            >
+              SHOP NOW
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </Link>
           </motion.div>
         </AnimatePresence>
 
@@ -206,7 +237,21 @@ export function HeroCarousel() {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'absolute', top: '50%', right: 16, transform: 'translateY(-50%)', cursor: 'pointer', zIndex: 10, overflow: 'visible' }} onClick={next} role="button" tabIndex={0} aria-label="Next slide">
           <RightArrow />
         </div>
+
+        {/* Scroll-down indicator */}
+        <div style={{ position: 'absolute', bottom: 40, left: '50%', transform: 'translateX(-50%)', zIndex: 10, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, opacity: 0.7, animation: 'hero-scroll-bounce 2s ease-in-out infinite' }}>
+          <span style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 10, fontWeight: 500, letterSpacing: '0.15em', textTransform: 'uppercase', color: '#f4f1ea' }}>SCROLL</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f4f1ea" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 5v14M19 12l-7 7-7-7" />
+          </svg>
+        </div>
       </div>
+      <style>{`
+        @keyframes hero-scroll-bounce {
+          0%, 100% { transform: translateX(-50%) translateY(0); }
+          50% { transform: translateX(-50%) translateY(6px); }
+        }
+      `}</style>
     </div>
   );
 }

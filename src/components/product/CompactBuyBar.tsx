@@ -1,6 +1,6 @@
 import { useCart } from '../../context/CartContext';
 import { useToast } from '../../context/ToastContext';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 
 interface CompactBuyBarProps {
   id: string;
@@ -27,14 +27,9 @@ const CompactAddToBagIcon = () => (
   </svg>
 );
 
-const DesktopAddToBagIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="13.5 12.25 168 168" fill="none" style={{ width: 24, height: 24 }}>
-    <path d="M50 63.5H31L20 169.5H155L151 127" stroke="currentColor" strokeWidth="13" strokeLinejoin="miter" />
-    <path d="M31 63.5L117 64.0119" stroke="currentColor" strokeWidth="13" strokeLinecap="butt" strokeLinejoin="miter" />
-    <path d="M57.6045 65C56.7467 60.0896 56.8024 55.0215 57.7678 50.1384C58.7331 45.2553 60.5857 40.671 63.2001 36.6953C65.8146 32.7196 69.1301 29.4453 72.9224 27.0937C76.7147 24.7421 80.8955 23.368 85.1821 23.0643C89.4687 22.7607 93.7612 23.5345 97.7695 25.3335C101.778 27.1325 105.408 29.9147 108.416 33.4921C111.423 37.0695 113.737 41.3587 115.202 46.0697C116.666 50.7807 117.247 55.8036 116.904 60.7991" stroke="currentColor" strokeWidth="13" strokeLinecap="butt" strokeLinejoin="miter" />
-    <path d="M59 63.5V81" stroke="currentColor" strokeWidth="13" strokeLinecap="butt" strokeLinejoin="miter" />
-    <path d="M145 51V111M115 81H175" stroke="currentColor" strokeWidth="13" strokeLinecap="butt" strokeLinejoin="miter" />
-    <path d="M59 93.5C63.1421 93.5 66.5 90.1421 66.5 86C66.5 81.8579 63.1421 78.5 59 78.5C54.8579 78.5 51.5 81.8579 51.5 86C51.5 90.1421 54.8579 93.5 59 93.5Z" fill="currentColor" />
+const CompactCheckIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+    <path d="M5 13l4 4L19 7" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 
@@ -61,6 +56,7 @@ export function CompactBuyBar({
   const { addToast } = useToast();
   const [isMobile, setIsMobile] = useState(false);
   const [navVisible, setNavVisible] = useState(false);
+  const [justAdded, setJustAdded] = useState(false);
 
   useEffect(() => {
     const check = () => setIsMobile(window.innerWidth <= 640);
@@ -73,8 +69,6 @@ export function CompactBuyBar({
     let lastY = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
-      const navEl = document.querySelector('.nav-container') as HTMLElement | null;
-      const navHeight = navEl ? navEl.offsetHeight : 80;
       if (y <= 12) {
         setNavVisible(false);
       } else if (y < lastY) {
@@ -91,15 +85,18 @@ export function CompactBuyBar({
 
   const navTop = isMobile ? 0 : (navVisible ? navHeight : 0);
 
-  const handleAddToCart = () => {
+  const handleAddToCart = useCallback(() => {
+    if (justAdded) return;
     addItem({ id, name, category, salePrice, originalPrice, image, scentFeel }, { openDrawer: false });
-    addToast('Your product has been added to cart!', 'success', image);
-  };
+    addToast(`${name} added to bag`, 'success', image, true);
+    setJustAdded(true);
+    setTimeout(() => setJustAdded(false), 1800);
+  }, [justAdded, id, name, category, salePrice, originalPrice, image, scentFeel, addItem, addToast]);
 
-  const handleShopNow = () => {
-    addItem({ id, name, category, salePrice, originalPrice, image, scentFeel });
-    addToast('Your product has been added to cart!', 'success', image);
-  };
+  const handleShopNow = useCallback(() => {
+    addItem({ id, name, category, salePrice, originalPrice, image, scentFeel }, { openDrawer: true });
+    addToast(`${name} added to bag`, 'success', image, true);
+  }, [id, name, category, salePrice, originalPrice, image, scentFeel, addItem, addToast]);
 
   return (
     <div
@@ -153,11 +150,20 @@ export function CompactBuyBar({
           <button
             type="button"
             onClick={handleAddToCart}
-            className="pcard-bag"
-            aria-label="Add to cart"
+            className={`pcard-bag${justAdded ? ' pcard-bag--success' : ''}`}
+            aria-label={justAdded ? `${name} added to bag` : 'Add to cart'}
           >
-            <CompactAddToBagIcon />
-            <span className="pcard-bag-text">ADD TO CART</span>
+            {justAdded ? (
+              <>
+                <CompactCheckIcon />
+                <span className="pcard-bag-text">ADDED</span>
+              </>
+            ) : (
+              <>
+                <CompactAddToBagIcon />
+                <span className="pcard-bag-text">ADD TO CART</span>
+              </>
+            )}
           </button>
         </div>
       </div>

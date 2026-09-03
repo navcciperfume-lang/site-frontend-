@@ -33,7 +33,7 @@ export function YouMayAlsoLike({ products }: YouMayAlsoLikeProps) {
             variants={liftUpSubtle}
             transition={{ ...T.gentle, delay: i * 0.08 }}
           >
-            <ProductCard product={product} />
+            <ProductCard product={product} variant="shop-now" />
           </motion.div>
         ))}
       </div>

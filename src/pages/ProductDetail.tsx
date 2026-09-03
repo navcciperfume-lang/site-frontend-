@@ -10,12 +10,24 @@ import { BuyBox } from '../components/product/BuyBox';
 import { CompactBuyBar } from '../components/product/CompactBuyBar';
 import { Footer } from '../components/layout/Footer';
 import { NewsletterAndInstagram } from '../components/sections/NewsletterAndInstagram';
+import { SEO } from '../components/ui/SEO';
+import { useAdaptiveProductColor } from '../hooks/useAdaptiveProductColor';
 
 export function ProductDetail() {
   const { id } = useParams();
   const { products } = useProducts();
-  const product = products.find((p) => p.slug === id || p.id === id) ?? products[0];
+  const product = products.find((p) => p.slug === id || p.id === id);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (products.length > 0 && !product) {
+      navigate('/shop', { replace: true });
+    }
+  }, [product, products.length, navigate]);
+
+  // Adaptive atmosphere color derived from the primary product image
+  const primaryImage = product?.images?.[0] ?? product?.image;
+  const { atmosphereColor, isReady: atmosphereReady } = useAdaptiveProductColor(primaryImage);
 
   const imageRef = useRef<HTMLDivElement>(null);
   const heroGridRef = useRef<HTMLDivElement>(null);
@@ -74,6 +86,14 @@ export function ProductDetail() {
 
   const reducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* Override body background so the atmosphere gradient blends seamlessly
+     without the default #fafafa showing through on mobile. */
+  useEffect(() => {
+    const prev = document.body.style.backgroundColor;
+    document.body.style.backgroundColor = 'transparent';
+    return () => { document.body.style.backgroundColor = prev; };
+  }, []);
+
   /* ── Show bar: mobile = past hero grid, desktop = NotesBreakdown range ── */
   useEffect(() => {
     const update = () => {
@@ -107,8 +127,51 @@ export function ProductDetail() {
     };
   }, [isMobile]);
 
+  if (!product) return null;
+
   return (
-    <div className="min-h-screen w-full bg-nav-bg overflow-clip flex flex-col relative">
+    <div className="min-h-screen w-full overflow-clip flex flex-col relative" style={{ backgroundColor: 'transparent' }}>
+      <SEO
+        title={product.name}
+        description={product.description || `${product.name} — ${product.scentFeel || 'luxury fragrance'} by NAVCCI`}
+        image={product.image}
+        type="product"
+      />
+      {/* Structured Data: Product */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'Product',
+            name: product.name,
+            description: product.description,
+            image: product.image,
+            brand: { '@type': 'Brand', name: 'NAVCCI' },
+            offers: {
+              '@type': 'Offer',
+              price: product.salePrice,
+              priceCurrency: 'USD',
+              availability: 'https://schema.org/InStock',
+              url: typeof window !== 'undefined' ? window.location.href : '',
+            },
+            category: product.category,
+          }),
+        }}
+      />
+      {/* ── Adaptive atmosphere layer ── */}
+      {/* Sits behind the entire page hero. Color is extracted from the product
+          image, heavily softened, and fades in after image analysis completes.
+          The product photography itself is never tinted — this is purely the
+          background environment reacting to the product's character. */}
+      <div
+        className="pd-atmosphere"
+        style={{
+          opacity: atmosphereReady && atmosphereColor ? 1 : 0,
+          '--pd-atmo-color': atmosphereColor ?? 'transparent',
+        } as React.CSSProperties}
+        aria-hidden="true"
+      />
 
       <div className="pd-scope">
         {/* Hero grid — normal document flow, no sticky wrapper */}
@@ -129,6 +192,7 @@ export function ProductDetail() {
                 discount={product.discount}
                 image={product.image}
                 scentFeel={product.scentFeel}
+                showShopNow
               />
             </div>
 

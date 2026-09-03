@@ -378,7 +378,7 @@ export function Checkout() {
                       <circle cx="24" cy="24" r="24" fill="#987000" />
                       <path d="M15 24L21 30L33 18" stroke="#f4f1ea" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
-                    <p style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 15, fontWeight: 600, color: '#171713', margin: 0 }}>
+                    <p style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 15, fontWeight: 600, color: '#1a1a1a', margin: 0 }}>
                       Order Placed Successfully!
                     </p>
                     <p style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 13, color: '#655e53', marginTop: 8 }}>

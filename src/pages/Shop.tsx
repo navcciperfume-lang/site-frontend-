@@ -3,9 +3,9 @@ import { useSearchParams, useNavigate } from 'react-router-dom';
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
 import { useProducts } from '../hooks/useProducts';
 import { ProductCard } from '../components/cards/ProductCard';
-import { SpottedOnStars } from '../components/sections/SpottedOnStars';
 import { Footer } from '../components/layout/Footer';
 import { NewsletterAndInstagram } from '../components/sections/NewsletterAndInstagram';
+import { SEO } from '../components/ui/SEO';
 import type { Product } from '../types';
 
 type Filter = 'all' | Product['category'];
@@ -28,9 +28,8 @@ export function Shop() {
   const filtersRef = useRef<HTMLElement>(null);
   const filtersTrackRef = useRef<HTMLDivElement>(null);
   const filtersGroupRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
 
-  // Scroll-linked animations (tied to hero height)
-  // Disabled on mobile (<810px) — filters are centered via CSS
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
@@ -38,13 +37,9 @@ export function Shop() {
 
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 810;
 
-  // SHOP title slides left out of viewport (desktop only)
   const titleX = useTransform(scrollYProgress, [0, 0.6], [0, isMobile || prefersReducedMotion ? 0 : -1500]);
   const titleOpacity = useTransform(scrollYProgress, [0, 0.4], [1, isMobile || prefersReducedMotion ? 1 : 0]);
 
-  // Category submenu: measured so it can rest flush-right (border only under
-  // it) and slide left into the centered position, growing its border to
-  // the full content width, as the user scrolls the hero away.
   const [filterMetrics, setFilterMetrics] = useState({ trackWidth: 0, groupWidth: 0 });
   useLayoutEffect(() => {
     const update = () => {
@@ -85,6 +80,12 @@ export function Shop() {
     } else {
       setSearchParams({ category: f });
     }
+    requestAnimationFrame(() => {
+      if (filtersRef.current) {
+        const filtersTop = filtersRef.current.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({ top: filtersTop, behavior: 'smooth' });
+      }
+    });
   };
 
   const visible = useMemo(
@@ -92,30 +93,13 @@ export function Shop() {
     [products, filter],
   );
 
-  // Sticky: dynamic top for navbar
-  useEffect(() => {
-    const el = filtersRef.current;
-    if (!el) return;
-    const update = () => {
-      const nav = document.querySelector('.nav-container') as HTMLElement | null;
-      el.style.top = '0px';
-    };
-    update();
-    window.addEventListener('resize', update, { passive: true });
-    window.addEventListener('scroll', update, { passive: true });
-    return () => {
-      window.removeEventListener('resize', update);
-      window.removeEventListener('scroll', update);
-    };
-  }, []);
-
   const handleBack = () => {
     navigate('/');
   };
 
   return (
     <div className="shop-page">
-      {/* Hero — SHOP title only, no filters here */}
+      <SEO title="Shop" description="Browse the full NAVCCI fragrance collection. Find your signature scent from our curated range of luxury perfumes." />
       <header className="shop-hero" ref={heroRef}>
         <motion.div
           className="shop-hero-left"
@@ -131,8 +115,6 @@ export function Shop() {
         <div className="shop-hero-divider" />
       </header>
 
-      {/* Sticky category submenu — right-aligned at rest, slides to center
-          and its border grows to full width as the hero scrolls away */}
       <nav ref={filtersRef} className="shop-sticky-filters" aria-label="Filter fragrances">
         <div className="shop-sticky-filters-track" ref={filtersTrackRef}>
           <motion.div className="shop-sticky-filters-inner" ref={filtersGroupRef} style={{ x: filtersX }}>
@@ -154,24 +136,31 @@ export function Shop() {
         </div>
       </nav>
 
-      {visible.length > 0 ? (
-        <div className="shop-grid">
-          {visible.map((p, i) => (
-            <motion.div
-              key={p.id}
-              initial={prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.5, delay: i * 0.06, ease: [0.25, 0.1, 0.25, 1] }}
-              style={{ height: '100%' }}
-            >
-              <ProductCard product={p} />
-            </motion.div>
-          ))}
-        </div>
-      ) : (
-        <p className="shop-empty">Nothing in this category yet.</p>
-      )}
+      <div ref={gridRef}>
+        {visible.length > 0 ? (
+          <>
+            <p style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 12, fontWeight: 500, letterSpacing: '0.08em', color: 'var(--page-text-secondary, #655e53)', textAlign: 'center', padding: '20px 0 0', margin: 0 }}>
+              {visible.length} {visible.length === 1 ? 'FRAGRANCE' : 'FRAGRANCES'}
+            </p>
+            <div className="shop-grid">
+            {visible.map((p, i) => (
+              <motion.div
+                key={p.id}
+                initial={prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.5, delay: i * 0.06, ease: [0.25, 0.1, 0.25, 1] }}
+                style={{ height: '100%' }}
+              >
+                <ProductCard product={p} />
+              </motion.div>
+            ))}
+            </div>
+          </>
+        ) : (
+          <p className="shop-empty">Nothing in this category yet. Check back soon — we're always working on something new.</p>
+        )}
+      </div>
 
       <NewsletterAndInstagram />
       <Footer />

@@ -137,7 +137,7 @@ export function ProductImageCarousel({ images }: ProductImageCarouselProps) {
                 key={img}
                 onClick={() => scrollToIndex(index)}
                 style={{
-                  backgroundColor: index === activeIndex ? '#171713' : 'rgba(23, 23, 19, 0.25)',
+                  backgroundColor: index === activeIndex ? '#1a1a1a' : 'rgba(23, 23, 19, 0.25)',
                 }}
                 aria-label={`Go to image ${index + 1}`}
               />

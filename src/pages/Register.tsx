@@ -2,7 +2,9 @@ import { useState, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Footer } from '../components/layout/Footer';
+import { InnerPageNavigation } from '../components/layout/InnerPageNavigation';
 import { NewsletterAndInstagram } from '../components/sections/NewsletterAndInstagram';
+import { SEO } from '../components/ui/SEO';
 import { registerUser } from '../services/auth';
 
 type Strength = 'weak' | 'medium' | 'strong';
@@ -101,7 +103,7 @@ export function Register() {
     padding: '14px 16px',
     fontFamily: '"Manrope", sans-serif',
     fontSize: 14,
-    color: '#171713',
+    color: 'var(--page-text-primary)',
     backgroundColor: '#fafafa',
     border: '1px solid rgba(23,23,19,0.12)',
     borderRadius: 12,
@@ -132,12 +134,15 @@ export function Register() {
       style={{
         minHeight: '100vh',
         width: '100%',
-        backgroundColor: '#f4f1ea',
+        backgroundColor: 'var(--page-bg)',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
+        transition: 'background-color var(--theme-transition)',
       }}
     >
+      <SEO title="Register" description="Create your NAVCCI account to access exclusive offers and track your orders." />
+      <InnerPageNavigation title="REGISTER" backTo="/" />
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -145,7 +150,7 @@ export function Register() {
         style={{
           width: '100%',
           maxWidth: 440,
-          padding: '120px 16px 80px',
+          padding: '0 16px 80px',
           boxSizing: 'border-box',
           display: 'flex',
           flexDirection: 'column',
@@ -158,7 +163,7 @@ export function Register() {
             fontFamily: '"Instrument Serif", serif',
             fontSize: 32,
             fontWeight: 400,
-            color: '#171713',
+            color: 'var(--page-text-primary)',
             margin: 0,
             textAlign: 'center',
           }}
@@ -228,7 +233,7 @@ export function Register() {
                 fontFamily: '"Instrument Sans", sans-serif',
                 fontSize: 15,
                 fontWeight: 600,
-                color: '#171713',
+                color: 'var(--page-text-primary)',
                 margin: 0,
               }}
             >

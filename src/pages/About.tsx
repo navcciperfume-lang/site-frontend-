@@ -1,7 +1,9 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Footer } from '../components/layout/Footer';
+import { InnerPageNavigation } from '../components/layout/InnerPageNavigation';
 import { NewsletterAndInstagram } from '../components/sections/NewsletterAndInstagram';
+import { SEO } from '../components/ui/SEO';
 
 const sectionAnim = {
   initial: { opacity: 0, y: 20 } as const,
@@ -12,53 +14,36 @@ const sectionAnim = {
 
 export function About() {
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#f4f1ea', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-      {/* Hero */}
-      <motion.section
-        {...sectionAnim}
-        style={{ padding: '120px 24px 64px', width: '100%', maxWidth: 1280, textAlign: 'center' }}
-      >
-        <p style={{
-          fontFamily: '"Instrument Sans", sans-serif', fontSize: 13, fontWeight: 500,
-          letterSpacing: '0.12em', lineHeight: '1.2em', color: '#a1968a',
-          textTransform: 'uppercase', margin: '0 0 16px',
-        }}>
-          A few words
-        </p>
-        <h1 style={{
-          fontFamily: '"Instrument Serif", serif', fontSize: 48, fontWeight: 400,
-          lineHeight: '1em', color: '#171713', margin: 0,
-        }}>
-          About us
-        </h1>
-      </motion.section>
+    <div style={{ minHeight: '100vh', backgroundColor: 'var(--page-bg)', display: 'flex', flexDirection: 'column', alignItems: 'center', transition: 'background-color var(--theme-transition)' }}>
+      <SEO title="About Us" description="Learn about NAVCCI — private luxury fragrances crafted with rare ingredients and exceptional attention to detail." />
+      <InnerPageNavigation title="ABOUT US" backTo="/" variant="editorial" />
 
       {/* Who We Are */}
       <motion.section
         {...sectionAnim}
-        style={{ maxWidth: 800, width: '100%', padding: '0 24px 64px' }}
+        style={{ maxWidth: 800, width: '100%', padding: '48px 24px 64px' }}
       >
         <p style={{
-          fontFamily: '"Instrument Sans", sans-serif', fontSize: 13, fontWeight: 500,
-          letterSpacing: '0.12em', textTransform: 'uppercase', color: '#a1968a',
+          fontFamily: '"Instrument Sans", sans-serif', fontSize: 11, fontWeight: 500,
+          letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--page-text-secondary)',
           margin: '0 0 20px',
         }}>
           who we are
         </p>
         <p style={{
-          fontFamily: '"Instrument Sans", sans-serif', fontSize: 15, color: '#655e53',
+          fontFamily: '"Instrument Sans", sans-serif', fontSize: 15, color: 'var(--page-text)',
           lineHeight: 1.8, margin: 0,
         }}>
           Welcome to NAVCCI, where we believe that a fragrance is more than just a scent — it's a silent language, a memory in a bottle, and the final touch to your unique identity.
         </p>
         <p style={{
-          fontFamily: '"Instrument Sans", sans-serif', fontSize: 15, color: '#655e53',
+          fontFamily: '"Instrument Sans", sans-serif', fontSize: 15, color: 'var(--page-text)',
           lineHeight: 1.8, margin: '16px 0 0',
         }}>
           We are a team of scent enthusiasts, artisans, and dreamers based in <strong>Kamla Nagar, Agra</strong>. Driven by a passion for olfactory excellence, we curate and craft perfumes that bridge the gap between timeless elegance and modern audacity.
         </p>
         <p style={{
-          fontFamily: '"Instrument Sans", sans-serif', fontSize: 15, color: '#655e53',
+          fontFamily: '"Instrument Sans", sans-serif', fontSize: 15, color: 'var(--page-text)',
           lineHeight: 1.8, margin: '16px 0 0',
         }}>
           At NAVCCI, we don't just sell bottles; we provide the invisible accessory that defines your presence before you even speak.
@@ -88,26 +73,26 @@ export function About() {
           {/* Text */}
           <div>
             <p style={{
-              fontFamily: '"Instrument Sans", sans-serif', fontSize: 13, fontWeight: 500,
-              letterSpacing: '0.12em', textTransform: 'uppercase', color: '#a1968a',
+              fontFamily: '"Instrument Sans", sans-serif', fontSize: 11, fontWeight: 500,
+              letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--page-text-secondary)',
               margin: '0 0 12px',
             }}>
               Since 2022
             </p>
             <h2 style={{
-              fontFamily: '"Instrument Serif", serif', fontSize: 36, fontWeight: 400,
-              lineHeight: '1.1em', color: '#171713', margin: '0 0 20px',
+              fontFamily: '"Instrument Serif", serif', fontSize: 32, fontWeight: 400,
+              lineHeight: '1.1em', color: 'var(--page-text-primary)', margin: '0 0 20px',
             }}>
               Our Journey
             </h2>
             <p style={{
-              fontFamily: '"Instrument Sans", sans-serif', fontSize: 15, color: '#655e53',
+              fontFamily: '"Instrument Sans", sans-serif', fontSize: 15, color: 'var(--page-text)',
               lineHeight: 1.8, margin: 0,
             }}>
               What started in <strong>2022</strong> as a small passion project in a sun-drenched studio has grown into a destination for fragrance lovers worldwide. Our founder spent years traveling the globe — from the jasmine fields of Grasse to the spice markets of Marrakech — obsessed with the way a single note can transport a person across time and space.
             </p>
             <p style={{
-              fontFamily: '"Instrument Sans", sans-serif', fontSize: 15, color: '#655e53',
+              fontFamily: '"Instrument Sans", sans-serif', fontSize: 15, color: 'var(--page-text)',
               lineHeight: 1.8, margin: '16px 0 0',
             }}>
               That obsession became our foundation. We launched our first collection with just three scents, focusing on <strong>quality over quantity</strong>, and we've remained true to that 'slow-perfumery' ethos ever since.
@@ -127,26 +112,26 @@ export function About() {
           {/* Text */}
           <div>
             <p style={{
-              fontFamily: '"Instrument Sans", sans-serif', fontSize: 13, fontWeight: 500,
-              letterSpacing: '0.12em', textTransform: 'uppercase', color: '#a1968a',
+              fontFamily: '"Instrument Sans", sans-serif', fontSize: 11, fontWeight: 500,
+              letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--page-text-secondary)',
               margin: '0 0 12px',
             }}>
               we are visionaries
             </p>
             <h2 style={{
-              fontFamily: '"Instrument Serif", serif', fontSize: 36, fontWeight: 400,
-              lineHeight: '1.1em', color: '#171713', margin: '0 0 20px',
+              fontFamily: '"Instrument Serif", serif', fontSize: 32, fontWeight: 400,
+              lineHeight: '1.1em', color: 'var(--page-text-primary)', margin: '0 0 20px',
             }}>
               Mission
             </h2>
             <p style={{
-              fontFamily: '"Instrument Sans", sans-serif', fontSize: 15, color: '#655e53',
+              fontFamily: '"Instrument Sans", sans-serif', fontSize: 15, color: 'var(--page-text)',
               lineHeight: 1.8, margin: 0,
             }}>
               <strong>Our mission is simple:</strong> To make luxury scent accessible without compromising on soul. We believe that high-end perfumery shouldn't be gated behind exorbitant price tags or intimidating boutiques.
             </p>
             <p style={{
-              fontFamily: '"Instrument Sans", sans-serif', fontSize: 15, color: '#655e53',
+              fontFamily: '"Instrument Sans", sans-serif', fontSize: 15, color: 'var(--page-text)',
               lineHeight: 1.8, margin: '16px 0 0',
             }}>
               By sourcing the finest raw ingredients and prioritizing sustainable practices, we aim to bring you <strong>evocative, long-lasting fragrances</strong> that feel like they were made just for you.
@@ -174,7 +159,7 @@ export function About() {
       >
         <h2 style={{
           fontFamily: '"Instrument Serif", serif', fontSize: 36, fontWeight: 400,
-          lineHeight: '1.1em', color: '#171713', margin: '0 0 24px',
+          lineHeight: '1.1em', color: 'var(--page-text-primary)', margin: '0 0 24px',
         }}>
           Discover Your Signature
         </h2>
@@ -182,10 +167,10 @@ export function About() {
           to="/shop"
           style={{
             display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-            backgroundColor: '#171713', color: '#f4f1ea',
-            fontFamily: '"Instrument Sans", sans-serif', fontSize: 13, fontWeight: 500,
-            letterSpacing: '0.03em', textTransform: 'uppercase', textDecoration: 'none',
-            padding: '16px 32px', borderRadius: 4, transition: 'opacity 0.2s',
+            backgroundColor: '#1a1a1a', color: '#f4f1ea',
+            fontFamily: '"Instrument Sans", sans-serif', fontSize: 12, fontWeight: 500,
+            letterSpacing: '0.06em', textTransform: 'uppercase', textDecoration: 'none',
+            padding: '14px 28px', borderRadius: 0, transition: 'opacity 0.18s',
           }}
           onMouseEnter={(e) => { (e.currentTarget as HTMLAnchorElement).style.opacity = '0.85'; }}
           onMouseLeave={(e) => { (e.currentTarget as HTMLAnchorElement).style.opacity = '1'; }}

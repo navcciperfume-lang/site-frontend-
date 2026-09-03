@@ -13,10 +13,10 @@ interface SignupData {
 
 const DEFAULT_DATA: SignupData = {
   title: 'One Email Worth Opening',
-  description: 'Occasional updates about new fragrances, exclusive launches, and thoughtful offers. Nothing unnecessary.',
+  description: 'New fragrances, exclusive offers, and the occasional note from behind the bench. Only when we have something worth sharing.',
   placeholder: 'eMAIL ADDRESS',
   ctaText: 'STAY UPDATED',
-  successMsg: "Thank you! You'll hear from us soon.",
+  successMsg: "You're on the list. We'll be in touch.",
 };
 
 export function EmailSignup() {
@@ -69,7 +69,7 @@ export function EmailSignup() {
         gap: 24,
         width: '100%',
         padding: '96px 16px 112px',
-        backgroundColor: '#f4f1ea',
+        backgroundColor: 'var(--page-bg)',
         display: 'flex',
         position: 'relative',
       }}
@@ -81,8 +81,9 @@ export function EmailSignup() {
           fontWeight: 400,
           lineHeight: '1em',
           textAlign: 'center',
-          color: '#000',
+          color: 'var(--page-text-primary)',
           margin: 0,
+          transition: 'color var(--theme-transition)',
         }}
       >
         {data.title}
@@ -95,10 +96,11 @@ export function EmailSignup() {
           letterSpacing: '0.07em',
           lineHeight: '1.2em',
           textAlign: 'center',
-          color: '#655e53',
+          color: 'var(--page-text-secondary)',
           textTransform: 'uppercase',
           width: 560,
           maxWidth: '100%',
+          transition: 'color var(--theme-transition)',
         }}
       >
         {data.description}
@@ -118,25 +120,26 @@ export function EmailSignup() {
               fontWeight: 600,
               letterSpacing: '0.03em',
               lineHeight: '1em',
-              backgroundColor: '#fff',
+              backgroundColor: 'var(--page-bg)',
               borderRadius: 4,
-              border: status === 'error' ? '1px solid #c0392b' : '1px solid rgba(23, 23, 19, 0.14)',
+              border: status === 'error' ? '1px solid #c0392b' : '1px solid var(--page-border)',
               height: 48,
               flex: '1 0 0',
               minWidth: 0,
               paddingLeft: 20,
               paddingRight: 20,
-              color: '#171713',
+              color: 'var(--page-text-primary)',
               textTransform: 'uppercase',
               outline: 'none',
               opacity: (status === 'loading' || status === 'success') ? 0.6 : 1,
+              transition: 'background-color var(--theme-transition), border-color var(--theme-transition), color var(--theme-transition)',
             }}
           />
           <button
             type="submit"
             disabled={status === 'loading' || status === 'success'}
             style={{
-              backgroundColor: '#171713',
+              backgroundColor: 'var(--page-text-primary)',
               borderRadius: 4,
               height: 48,
               minWidth: 131,
@@ -150,6 +153,7 @@ export function EmailSignup() {
               cursor: (status === 'loading' || status === 'success') ? 'default' : 'pointer',
               flexShrink: 0,
               opacity: (status === 'loading' || status === 'success') ? 0.6 : 1,
+              transition: 'background-color var(--theme-transition), opacity 0.2s ease',
             }}
           >
             <span
@@ -158,7 +162,7 @@ export function EmailSignup() {
                 fontSize: 13,
                 fontWeight: 500,
                 lineHeight: '1em',
-                color: '#f4f1ea',
+                color: 'var(--page-bg)',
                 textTransform: 'uppercase',
                 whiteSpace: 'nowrap',
               }}
@@ -167,7 +171,7 @@ export function EmailSignup() {
             </span>
             {status !== 'loading' && status !== 'success' && (
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style={{ flexShrink: 0 }}>
-                <path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="#eeece6" strokeWidth="2.5" strokeLinecap="butt" strokeLinejoin="miter" />
+                <path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="var(--page-bg)" strokeWidth="2.5" strokeLinecap="butt" strokeLinejoin="miter" />
               </svg>
             )}
           </button>

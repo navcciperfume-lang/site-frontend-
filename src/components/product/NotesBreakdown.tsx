@@ -123,7 +123,7 @@ export function NotesBreakdown({ notes, notesDescription, productName, posterIma
               </div>
               <div className="scent-carousel-controllers">
                 <button type="button" onClick={handlePrev} className="scent-carousel-arrow" aria-label="Previous note">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#171713" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fafafa" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="15 18 9 12 15 6" />
                   </svg>
                 </button>
@@ -131,7 +131,7 @@ export function NotesBreakdown({ notes, notesDescription, productName, posterIma
                   {String(activeIdx + 1).padStart(2, '0')} / {String(notes.length).padStart(2, '0')}
                 </span>
                 <button type="button" onClick={handleNext} className="scent-carousel-arrow" aria-label="Next note">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#171713" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fafafa" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="9 18 15 12 9 6" />
                   </svg>
                 </button>

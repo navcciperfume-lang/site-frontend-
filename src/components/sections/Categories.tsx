@@ -10,7 +10,7 @@ export function Categories() {
 
   const categoryData = config.categories.map((cat) => {
     const categoryProducts = products
-      .filter((p) => p.category.toUpperCase() === cat.name.toUpperCase())
+      .filter((p) => p.category.toUpperCase() === cat.name.toUpperCase() || p.category.toUpperCase() === 'UNISEX')
       .map((p) => ({ name: p.name, slug: p.slug }));
     return { ...cat, products: categoryProducts };
   });
@@ -53,9 +53,10 @@ export function Categories() {
             fontWeight: 500,
             letterSpacing: '0.14em',
             lineHeight: '1em',
-            color: '#171713',
+            color: 'var(--page-text-primary)',
             textTransform: 'uppercase',
             margin: 0,
+            transition: 'color var(--theme-transition)',
           }}
         >
           CATEGORIES
@@ -94,22 +95,10 @@ export function Categories() {
         ))}
       </div>
 
-      {/* VIEW ALL FRAGRANCES link */}
+      {/* VIEW ALL FRAGRANCES link — underline shrinks right-to-left on hover */}
       <Link
         to="/shop"
-        style={{
-          borderBottom: '1px solid #171713',
-          backgroundColor: 'transparent',
-          height: 'min-content',
-          flexFlow: 'row',
-          alignItems: 'center',
-          gap: 4,
-          width: 'min-content',
-          padding: '0 0 2px',
-          display: 'flex',
-          position: 'relative',
-          textDecoration: 'none',
-        }}
+        className="cat-view-all-link"
       >
         <span
           style={{
@@ -118,9 +107,10 @@ export function Categories() {
             fontWeight: 500,
             letterSpacing: '0.14em',
             lineHeight: '1em',
-            color: '#171713',
+            color: 'var(--page-text-primary)',
             backgroundColor: 'transparent',
             whiteSpace: 'nowrap',
+            transition: 'color var(--theme-transition)',
           }}
         >
           VIEW ALL FRAGRANCES
@@ -128,6 +118,30 @@ export function Categories() {
       </Link>
 
       <style>{`
+        .cat-view-all-link {
+          display: inline-flex;
+          align-items: center;
+          position: relative;
+          text-decoration: none;
+          padding: 0 0 2px;
+          border-bottom: 1px solid var(--page-text-primary);
+          transition: border-color var(--theme-transition);
+        }
+        .cat-view-all-link::after {
+          content: '';
+          position: absolute;
+          bottom: -1px;
+          left: 0;
+          width: 100%;
+          height: 1px;
+          background-color: var(--page-text-primary, #1a1a1a);
+          transform-origin: left;
+          transform: scaleX(1);
+          transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .cat-view-all-link:hover::after {
+          transform: scaleX(0);
+        }
         .cat-cards {
           display: flex;
           flex-direction: row;
@@ -177,7 +191,7 @@ export function Categories() {
           font-size: 48px;
           font-weight: 400;
           line-height: 1em;
-          color: #171713;
+          color: #1a1a1a;
           text-decoration: none;
           margin: 0;
         }
@@ -199,9 +213,27 @@ export function Categories() {
           text-decoration: none;
           text-transform: uppercase;
           transition: color 0.3s ease;
+          position: relative;
+          display: inline-block;
+          width: fit-content;
         }
-        .cat-card:hover .cat-card-product {
-          color: #171713;
+        .cat-card-product::after {
+          content: '';
+          position: absolute;
+          bottom: -1px;
+          left: 0;
+          width: 100%;
+          height: 1px;
+          background-color: #1a1a1a;
+          transform: scaleX(0);
+          transform-origin: left;
+          transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .cat-card-product:hover {
+          color: #1a1a1a;
+        }
+        .cat-card-product:hover::after {
+          transform: scaleX(1);
         }
         @media (max-width: 809.98px) {
           .cat-cards {

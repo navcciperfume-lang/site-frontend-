@@ -69,7 +69,7 @@ export function CartDrawer() {
               />
             </svg>
             <h3 className="cart-empty-heading">YOUR CART IS EMPTY</h3>
-            <p className="cart-empty-text">Discover a fragrance made for your story.</p>
+            <p className="cart-empty-text">Find a fragrance that feels like you. A complimentary sample in every order.</p>
             <Link to="/shop" className="cart-empty-cta" onClick={closeCart}>
               EXPLORE FRAGRANCES
             </Link>
@@ -97,7 +97,9 @@ export function CartDrawer() {
                           type="button"
                           className="cart-qty-btn"
                           onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                          disabled={item.quantity <= 1}
                           aria-label="Decrease quantity"
+                          style={item.quantity <= 1 ? { opacity: 0.3, cursor: 'not-allowed' } : undefined}
                         >
                           −
                         </button>
@@ -140,6 +142,9 @@ export function CartDrawer() {
                 <span>SHIPPING</span>
                 <span>FREE</span>
               </div>
+              <p style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 11, color: 'var(--page-text-secondary, #817767)', margin: '4px 0 0', letterSpacing: '0.02em', lineHeight: '1.5em' }}>
+                Estimated delivery: 5–7 business days
+              </p>
               <div className="cart-divider" />
               <div className="cart-summary-row cart-summary-total">
                 <span>TOTAL</span>

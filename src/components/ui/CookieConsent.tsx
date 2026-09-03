@@ -29,7 +29,7 @@ export function CookieConsent() {
         left: 0,
         right: 0,
         zIndex: 9999,
-        backgroundColor: '#171713',
+        backgroundColor: '#1a1a1a',
         color: '#f4f1ea',
         padding: '20px 24px',
         fontFamily: '"Instrument Sans", sans-serif',
@@ -48,7 +48,7 @@ export function CookieConsent() {
         onClick={accept}
         style={{
           backgroundColor: '#f4f1ea',
-          color: '#171713',
+          color: '#1a1a1a',
           border: 'none',
           padding: '10px 24px',
           fontFamily: '"Instrument Sans", sans-serif',

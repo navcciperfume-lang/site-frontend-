@@ -1,12 +1,18 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, MotionValue } from 'framer-motion';
 import type { Product } from '../../types';
 import { useCart } from '../../context/CartContext';
 import { useToast } from '../../context/ToastContext';
 
 interface ProductCardProps {
   product: Product;
+  /** 'default' = VIEW PRODUCT link + ADD TO CART icon; 'shop-now' = SHOP NOW button that adds to cart + opens drawer */
+  variant?: 'default' | 'shop-now';
+  /** MotionValue for image X parallax (from Bestsellers carousel) */
+  imgParallaxX?: MotionValue<number>;
+  /** MotionValue for image Y parallax (from Bestsellers carousel) */
+  imgParallaxY?: MotionValue<number>;
 }
 
 const AddToBagIcon = () => (
@@ -22,27 +28,39 @@ const AddToBagIcon = () => (
   </svg>
 );
 
+const CheckIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" style={{ width: 24, height: 24 }}>
+    <path d="M5 13l4 4L19 7" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
 const DURATION = 0.5;
 const EASE = [0.4, 0, 0.2, 1] as const;
 
-export function ProductCard({ product }: ProductCardProps) {
+export function ProductCard({ product, variant = 'default', imgParallaxX, imgParallaxY }: ProductCardProps) {
   const allImages = product.images && product.images.length > 1 ? product.images : [product.image];
   const hasSecondImage = allImages.length > 1;
   const [isHovered, setIsHovered] = useState(false);
+  const [justAdded, setJustAdded] = useState(false);
   const { addItem } = useCart();
   const { addToast } = useToast();
 
-  const handleAddToCart = () => {
+  const handleAddToCart = useCallback(() => {
+    if (justAdded) return;
     addItem({ id: product.id, name: product.name, category: product.category, salePrice: product.salePrice, originalPrice: product.originalPrice, image: product.image, scentFeel: product.scentFeel }, { openDrawer: false });
-    addToast('Your product has been added to cart!', 'success', product.image);
-  };
+    addToast(`${product.name} added to bag`, 'success', product.image, true);
+    setJustAdded(true);
+    setTimeout(() => setJustAdded(false), 1800);
+  }, [justAdded, product, addItem, addToast]);
 
-  const handleShopNow = () => {
+  const handleShopNow = useCallback(() => {
     addItem(
       { id: product.id, name: product.name, category: product.category, salePrice: product.salePrice, originalPrice: product.originalPrice, image: product.image, scentFeel: product.scentFeel },
     );
-    addToast('Your product has been added to cart!', 'success', product.image);
-  };
+    addToast(`${product.name} added to bag`, 'success', product.image, true);
+    setJustAdded(true);
+    setTimeout(() => setJustAdded(false), 1800);
+  }, [product, addItem, addToast]);
 
   return (
     <article
@@ -51,29 +69,37 @@ export function ProductCard({ product }: ProductCardProps) {
       onMouseLeave={() => setIsHovered(false)}
     >
       <Link to={`/product/${product.slug || product.id}`} className="pcard-media" aria-label={product.name}>
-        {/* ── PRIMARY IMAGE ── 138×164 centered, slides out on hover */}
-        <motion.img
-          src={allImages[0]}
-          alt={product.name}
-          loading="lazy"
-          draggable={false}
-          animate={{ x: isHovered && hasSecondImage ? '-100%' : '0%' }}
-          transition={{ duration: DURATION, ease: EASE }}
+        <motion.div
           style={{
             position: 'absolute',
-            width: 189,
-            height: 264,
-            top: 'calc(50% - 132px)',
-            left: 'calc(50% - 94.5px)',
-            objectFit: 'contain',
-            objectPosition: 'center',
-            pointerEvents: 'none',
+            inset: 0,
+            x: imgParallaxX,
+            y: imgParallaxY,
             zIndex: 0,
-            willChange: 'transform',
+            pointerEvents: 'none',
           }}
-        />
+        >
+          <motion.img
+            src={allImages[0]}
+            alt={product.name}
+            loading="lazy"
+            draggable={false}
+            animate={{ x: isHovered && hasSecondImage ? '-100%' : '0%' }}
+            transition={{ duration: DURATION, ease: EASE }}
+            style={{
+              position: 'absolute',
+              width: 189,
+              height: 264,
+              top: 'calc(50% - 132px)',
+              left: 'calc(50% - 94.5px)',
+              objectFit: 'contain',
+              objectPosition: 'center',
+              pointerEvents: 'none',
+              zIndex: 0,
+            }}
+          />
+        </motion.div>
 
-        {/* ── SECONDARY IMAGE ── Enters from right on hover, fills entire container */}
         {hasSecondImage && (
           <motion.img
             src={allImages[1]}
@@ -91,26 +117,33 @@ export function ProductCard({ product }: ProductCardProps) {
               objectPosition: 'center',
               pointerEvents: 'none',
               zIndex: 1,
-              willChange: 'transform',
             }}
           />
         )}
-
-        <button
-          type="button"
-          className="pcard-bag"
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            handleAddToCart();
-          }}
-          aria-label={`Add ${product.name} to bag`}
-        >
-          <span className="pcard-bag-text">ADD TO CART</span>
-          <AddToBagIcon />
-        </button>
       </Link>
+
+      <button
+        type="button"
+        className={`pcard-bag${justAdded ? ' pcard-bag--success' : ''}`}
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          handleAddToCart();
+        }}
+        aria-label={justAdded ? `${product.name} added to bag` : `Add ${product.name} to bag`}
+      >
+        {justAdded ? (
+          <>
+            <span className="pcard-bag-text">ADDED</span>
+            <CheckIcon />
+          </>
+        ) : (
+          <>
+            <span className="pcard-bag-text">ADD TO CART</span>
+            <AddToBagIcon />
+          </>
+        )}
+      </button>
 
       {product.scentFeel && (
         <p className="pcard-scent">{product.scentFeel}</p>
@@ -134,9 +167,15 @@ export function ProductCard({ product }: ProductCardProps) {
       </div>
 
       <div className="pcard-cta">
-        <button type="button" className="pcard-shop" onClick={handleShopNow}>
-          SHOP NOW <svg className="pcard-shop-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="butt" strokeLinejoin="miter" style={{ width: 16, height: 16 }}><path d="M5 12H19M19 12L12 5M19 12L12 19" /></svg>
-        </button>
+        {variant === 'shop-now' ? (
+          <button type="button" className="pcard-shop" onClick={handleShopNow}>
+            SHOP NOW <svg className="pcard-shop-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="butt" strokeLinejoin="miter" style={{ width: 16, height: 16 }}><path d="M5 12H19M19 12L12 5M19 12L12 19" /></svg>
+          </button>
+        ) : (
+          <Link to={`/product/${product.slug || product.id}`} className="pcard-shop">
+            VIEW PRODUCT <svg className="pcard-shop-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="butt" strokeLinejoin="miter" style={{ width: 16, height: 16 }}><path d="M5 12H19M19 12L12 5M19 12L12 19" /></svg>
+          </Link>
+        )}
       </div>
     </article>
   );

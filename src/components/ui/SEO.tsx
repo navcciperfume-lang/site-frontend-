@@ -1,4 +1,4 @@
-import { Helmet } from 'react-helmet-async';
+import { useEffect } from 'react';
 
 interface SEOProps {
   title?: string;
@@ -9,33 +9,42 @@ interface SEOProps {
 }
 
 const SITE_NAME = 'NAVCCI';
-const DEFAULT_TITLE = 'NAVCCI — Private Luxury Fragrances';
 const DEFAULT_DESCRIPTION = 'Discover luxury fragrances crafted for the discerning few. Rare ingredients, exceptional longevity, timeless elegance.';
 const DEFAULT_IMAGE = '/images/og-image.png';
 
+function setMeta(property: string, content: string) {
+  let el = document.querySelector(`meta[property="${property}"]`) as HTMLMetaElement | null;
+  if (!el) {
+    el = document.querySelector(`meta[name="${property}"]`) as HTMLMetaElement | null;
+  }
+  if (el) {
+    el.setAttribute('content', content);
+  }
+}
+
 export function SEO({ title, description, image, url, type = 'website' }: SEOProps) {
-  const fullTitle = title ? `${title} | ${SITE_NAME}` : DEFAULT_TITLE;
+  const fullTitle = title ? `${title} | ${SITE_NAME}` : `NAVCCI — Private Luxury Fragrances`;
   const desc = description || DEFAULT_DESCRIPTION;
   const img = image || DEFAULT_IMAGE;
   const canonical = url || (typeof window !== 'undefined' ? window.location.href : '');
 
-  return (
-    <Helmet>
-      <title>{fullTitle}</title>
-      <meta name="description" content={desc} />
-      <link rel="canonical" href={canonical} />
+  useEffect(() => {
+    document.title = fullTitle;
+    setMeta('description', desc);
+    setMeta('og:title', fullTitle);
+    setMeta('og:description', desc);
+    setMeta('og:image', img);
+    setMeta('og:url', canonical);
+    setMeta('og:type', type);
+    setMeta('twitter:title', fullTitle);
+    setMeta('twitter:description', desc);
+    setMeta('twitter:image', img);
 
-      <meta property="og:type" content={type} />
-      <meta property="og:title" content={fullTitle} />
-      <meta property="og:description" content={desc} />
-      <meta property="og:image" content={img} />
-      <meta property="og:url" content={canonical} />
-      <meta property="og:site_name" content={SITE_NAME} />
+    const canonicalEl = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+    if (canonicalEl) {
+      canonicalEl.href = canonical;
+    }
+  }, [fullTitle, desc, img, canonical, type]);
 
-      <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:title" content={fullTitle} />
-      <meta name="twitter:description" content={desc} />
-      <meta name="twitter:image" content={img} />
-    </Helmet>
-  );
+  return null;
 }

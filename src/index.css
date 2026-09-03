@@ -4,14 +4,75 @@
 
 /* === Design tokens === */
 :root {
-  --motion-fast: 200ms;
-  --motion-standard: 300ms;
-  --motion-slow: 400ms;
+  /* ── Motion ── */
+  --motion-fast: 180ms;
+  --motion-standard: 280ms;
+  --motion-slow: 420ms;
   --ease-standard: cubic-bezier(0.25, 0.46, 0.45, 0.94);
   --ease-emphasized: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-in-out-smooth: cubic-bezier(0.37, 0, 0.63, 1);
+
+  /* ── Spacing scale (deliberate rhythm) ── */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+  --space-4xl: 96px;
+
+  /* ── Color tokens (text hierarchy) ── */
+  --color-bg: #fafafa;
+  --color-surface: #f4f1ea;
+  --color-text-primary: #1a1a1a;       /* headings, prices — strong */
+  --color-text-secondary: #524a40;     /* body, descriptions — readable */
+  --color-text-tertiary: #817767;      /* metadata, labels — subdued */
+  --color-text-disabled: #b5aea6;      /* unavailable content */
+  --color-text-inverse: #f4f1ea;
+  --color-accent: #987000;             /* gold, links, CTAs */
+  --color-accent-hover: #b38500;
+  --color-border-subtle: rgba(23, 23, 19, 0.08);
+  --color-border-medium: rgba(23, 23, 19, 0.14);
+
+  /* ── Danger ── */
   --color-danger: #a83232;
   --color-danger-hover: #8b2020;
   --color-danger-soft: rgba(168, 50, 50, 0.08);
+
+  /* ── Button tokens ── */
+  --btn-height-sm: 36px;
+  --btn-height-md: 44px;
+  --btn-height-lg: 52px;
+  --btn-radius: 0;
+  --btn-radius-pill: 64px;
+  --btn-font-size: 13px;
+  --btn-font-weight: 500;
+  --btn-letter-spacing: 0.06em;
+
+  /* ── Icon tokens ── */
+  --icon-sm: 16px;
+  --icon-md: 20px;
+  --icon-lg: 24px;
+  --icon-stroke: 1.5;
+
+  /* ── Theme transition variables — updated by DarkTransition component ── */
+  --page-bg: #fafafa;
+  --page-text: rgba(23, 23, 19, 0.8);
+  --page-text-primary: #1a1a1a;
+  --page-text-secondary: #817767;
+  --page-text-muted: #655e53;
+  --page-border: rgba(23, 23, 19, 0.1);
+  --nav-pill-bg: #1a1a1a;
+  --nav-pill-icon: #cec3b4;
+  --nav-bg: rgba(250, 250, 250, 0);
+  --nav-bg-scrolled: rgba(250, 250, 250, 0.78);
+  --nav-border: rgba(204, 204, 204, 1);
+
+  /* ── Premium theme transition timing ── */
+  --theme-transition: 400ms cubic-bezier(0.22, 1, 0.36, 1);
+  --logo-filter: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -50,6 +111,171 @@
   opacity: 0.7;
 }
 
+/* ══════════════════════════════════════════════════════════════
+   DESIGN SYSTEM — Typography, Buttons, Icons, Micro-interactions
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── Typography hierarchy ──
+   Display/Hero:  Instrument Serif, 52–80px desktop / 32–40px mobile
+   Section title:  Instrument Serif, 32–40px
+   Product name:  Instrument Sans 600, 15–18px
+   Body:  Instrument Sans 400, 14–15px
+   Micro/label:  Instrument Sans 500, 11–12px, letter-spacing 0.06–0.14em
+   Price:  Instrument Sans 600, 16–20px (sale) / 14px (card) */
+
+.t-display {
+  font-family: "Instrument Serif", serif;
+  font-size: clamp(52px, 5.5vw, 80px);
+  font-weight: 400;
+  line-height: 1em;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+.t-section {
+  font-family: "Instrument Serif", serif;
+  font-size: clamp(28px, 3.5vw, 40px);
+  font-weight: 400;
+  line-height: 1.1em;
+  letter-spacing: 0;
+}
+.t-body {
+  font-family: "Instrument Sans", sans-serif;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.75em;
+  color: var(--color-text-secondary);
+}
+.t-caption {
+  font-family: "Instrument Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1em;
+  color: var(--color-text-tertiary);
+}
+.t-price {
+  font-family: "Instrument Sans", sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1em;
+  color: var(--color-text-primary);
+}
+
+/* ── Button system ──
+   Variants: .btn-primary, .btn-secondary, .btn-ghost
+   Sizes:   .btn-sm (36px), default (44px), .btn-lg (52px) */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: var(--btn-height-md);
+  padding: 0 24px;
+  border: none;
+  border-radius: var(--btn-radius);
+  background-color: transparent;
+  font-family: "Instrument Sans", sans-serif;
+  font-size: var(--btn-font-size);
+  font-weight: var(--btn-font-weight);
+  letter-spacing: var(--btn-letter-spacing);
+  line-height: 1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast) ease,
+    color var(--motion-fast) ease,
+    border-color var(--motion-fast) ease,
+    transform var(--motion-fast) ease,
+    opacity var(--motion-fast) ease;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:focus-visible {
+  outline: 2px solid var(--color-text-primary);
+  outline-offset: 2px;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn-sm {
+  height: var(--btn-height-sm);
+  padding: 0 16px;
+  font-size: 11px;
+}
+.btn-lg {
+  height: var(--btn-height-lg);
+  padding: 0 32px;
+  font-size: 14px;
+}
+.btn-primary {
+  background-color: var(--color-text-primary);
+  color: var(--color-text-inverse);
+}
+.btn-primary:hover {
+  opacity: 0.88;
+}
+.btn-secondary {
+  background-color: transparent;
+  border: 1px solid var(--color-text-primary);
+  color: var(--color-text-primary);
+}
+.btn-secondary:hover {
+  background-color: var(--color-text-primary);
+  color: var(--color-text-inverse);
+}
+.btn-ghost {
+  background-color: transparent;
+  color: var(--color-text-primary);
+}
+.btn-ghost:hover {
+  opacity: 0.65;
+}
+
+/* ── Icon system ──
+   All icons use 1.5px stroke for a unified family feel.
+   Optical sizing: search/cart slightly larger, chevron/menu smaller. */
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-md);
+  height: var(--icon-md);
+  flex-shrink: 0;
+  transition: transform var(--motion-fast) ease, opacity var(--motion-fast) ease;
+}
+.icon-sm { width: var(--icon-sm); height: var(--icon-sm); }
+.icon-lg { width: var(--icon-lg); height: var(--icon-lg); }
+.icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Icon hover interactions — subtle directional movement */
+.icon-hover-left:hover { transform: translateX(-2px); }
+.icon-hover-right:hover { transform: translateX(2px); }
+.icon-hover-up:hover { transform: translateY(-2px); }
+
+/* ── Focus ring utility ── */
+:focus-visible {
+  outline: 2px solid rgba(23, 23, 19, 0.4);
+  outline-offset: 2px;
+}
+
+/* ── Subtle shadow utility ── */
+.shadow-subtle {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+.shadow-medium {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   END DESIGN SYSTEM
+   ══════════════════════════════════════════════════════════════ */
+
 /* === Base resets === */
 html {
   font-smoothing: antialiased;
@@ -59,8 +285,8 @@ html {
 body {
   -webkit-background-clip: content-box;
   background-clip: content-box;
-  background-color: #fafafa;
-  color: rgba(23, 23, 19, 0.8);
+  background-color: var(--page-bg);
+  color: var(--page-text);
   min-height: 100vh;
   min-height: 100dvh;
   -webkit-text-size-adjust: 100%;
@@ -68,6 +294,7 @@ body {
   width: 100%;
   margin: 0;
   padding: 0;
+  transition: background-color var(--theme-transition), color var(--theme-transition);
 }
 
 img, svg {
@@ -213,14 +440,36 @@ img, svg {
 .pd-scope {
   position: relative;
 }
+/* ── Adaptive atmosphere layer ──
+   Sits absolutely behind the product hero. Faded in once color is extracted.
+   The product photography itself is never touched — only the background layer
+   responds to the product's dominant hue. */
+.pd-atmosphere {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1), background 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+  height: 120vh;
+  will-change: opacity;
+  background:
+    radial-gradient(ellipse 140% 90% at 50% 30%, var(--pd-atmo-color, transparent) 0%, var(--pd-atmo-color, transparent) 35%, transparent 75%);
+}
+
+@media (max-width: 809.98px) {
+  .pd-atmosphere {
+    background:
+      radial-gradient(ellipse 120% 100% at 50% 40%, var(--pd-atmo-color, transparent) 0%, var(--pd-atmo-color, transparent) 28%, transparent 82%);
+  }
+}
+
 /* ── Compact buying bar ── */
 .pd-compact-bar {
   position: sticky;
   top: 0;
   z-index: 20;
-  background-color: #fafafa;
+  background-color: var(--page-bg);
   border-bottom: 1px solid rgba(23, 23, 19, 0.08);
-  will-change: opacity;
 }
 .pd-compact-bar-inner {
   display: flex;
@@ -251,7 +500,7 @@ img, svg {
   font-size: 18px;
   font-weight: 400;
   line-height: 1.2em;
-  color: #171713;
+  color: #1a1a1a;
   margin: 0;
   white-space: nowrap;
   overflow: hidden;
@@ -266,7 +515,7 @@ img, svg {
   font-family: "Instrument Sans", sans-serif;
   font-size: 14px;
   font-weight: 600;
-  color: #171713;
+  color: #1a1a1a;
 }
 .pd-compact-bar-original-price {
   font-family: "Instrument Sans", sans-serif;
@@ -316,11 +565,11 @@ img, svg {
 }
 .pd-compact-btn-outline {
   background-color: transparent;
-  border: 1px solid #171713;
-  color: #171713;
+  border: 1px solid #1a1a1a;
+  color: #1a1a1a;
 }
 .pd-compact-btn-dark {
-  background-color: #171713;
+  background-color: #1a1a1a;
   border: none;
   color: #fafafa;
 }
@@ -352,14 +601,19 @@ img, svg {
     position: relative;
     top: auto;
     right: auto;
-    width: auto;
-    overflow: visible;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .pd-compact-bar-actions .pcard-bag:hover {
+    width: 112px;
   }
   .pd-compact-bar-actions .pcard-bag svg {
-    position: static;
-    top: auto;
-    right: auto;
-    transform: none;
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    transform: translateY(-50%);
   }
   .pd-compact-btn {
     height: 36px;
@@ -380,7 +634,17 @@ img, svg {
 }
 
 .product-hero-media { min-width: 0; }
-.product-hero-buybox { min-width: 0; }
+.product-hero-buybox {
+  min-width: 0;
+  background: rgba(250, 250, 250, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: 12px;
+  padding: 4px;
+  position: relative;
+  z-index: 1;
+}
+.product-hero-accordion { min-width: 0; background: transparent; }
 
 .product-hero-right {
   display: flex;
@@ -481,7 +745,7 @@ img, svg {
   padding: 0;
   border: none;
   background-color: transparent;
-  color: #171713;
+  color: #1a1a1a;
   cursor: pointer;
   transition: color 0.2s ease;
 }
@@ -490,7 +754,7 @@ img, svg {
 }
 .gallery-arrow:focus { outline: none; }
 .gallery-arrow:focus-visible {
-  outline: 2px solid #171713;
+  outline: 2px solid #1a1a1a;
   outline-offset: 3px;
 }
 
@@ -527,6 +791,17 @@ img, svg {
   object-fit: cover;
   object-position: center;
 }
+@media (max-width: 809.98px) {
+  .gallery-slide {
+    max-height: 55vh;
+    overflow: hidden;
+  }
+  .gallery-slide img {
+    aspect-ratio: unset;
+    height: 55vh;
+    object-fit: cover;
+  }
+}
 .gallery-dots {
   position: absolute;
   bottom: 16px;
@@ -560,11 +835,12 @@ img, svg {
 .shop-page {
   min-height: 100vh;
   width: 100%;
-  background-color: #fafafa;
+  background-color: var(--page-bg);
   display: flex;
   flex-direction: column;
   align-items: center;
   position: relative;
+  transition: background-color var(--theme-transition);
 }
 
 /* ── Shop Hero ── */
@@ -574,10 +850,10 @@ img, svg {
   box-sizing: border-box;
 }
 .shop-hero-left {
-  --shop-title-size: clamp(64px, 14vw, 220px);
+  --shop-title-size: clamp(32px, 8vw, 120px);
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 4px;
   margin-left: 16px;
   font-size: var(--shop-title-size);
   will-change: transform, opacity;
@@ -621,7 +897,7 @@ img, svg {
 .shop-hero-divider {
   width: 100%;
   height: 1px;
-  background-color: rgba(23, 23, 19, 0.08);
+  background-color: var(--page-border);
   margin-top: 24px;
 }
 
@@ -634,7 +910,7 @@ img, svg {
   top: 0;
   z-index: 20;
   width: 100%;
-  background-color: #fafafa;
+  background-color: var(--page-bg);
   padding: 0 16px;
   box-sizing: border-box;
 }
@@ -678,7 +954,7 @@ img, svg {
   letter-spacing: 0.14em;
   line-height: 1em;
   text-transform: uppercase;
-  color: #171713;
+  color: #1a1a1a;
   margin: 0;
   text-align: center;
 }
@@ -700,25 +976,26 @@ img, svg {
 .shop-filter {
   padding: 0 0 8px;
   border: none;
-  border-bottom: 2px solid transparent;
+  border-bottom: 1.5px solid transparent;
   background-color: transparent;
   font-family: "Instrument Sans", sans-serif;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   line-height: 1em;
-  color: #999;
+  color: var(--color-text-tertiary, #999);
   cursor: pointer;
-  transition: color 0.2s ease, border-color 0.2s ease;
+  transition: color var(--motion-fast) ease, border-color var(--motion-fast) ease;
+  white-space: nowrap;
 }
-.shop-filter:hover { color: #171713; }
+.shop-filter:hover { color: var(--color-text-primary, #1a1a1a); }
 .shop-filter[data-active="true"] {
-  color: #171713;
-  border-bottom-color: #171713;
+  color: var(--color-text-primary, #1a1a1a);
+  border-bottom-color: var(--color-text-primary, #1a1a1a);
   font-weight: 600;
 }
 .shop-filter:focus { outline: none; }
-.shop-filter:focus-visible { outline: 2px solid #171713; outline-offset: 3px; }
+.shop-filter:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 3px; }
 
 .shop-grid {
   display: grid;
@@ -766,6 +1043,11 @@ img, svg {
   flex: 1 1 0;
   min-width: 0;
   height: 100%;
+  isolation: isolate;
+  transition: transform var(--motion-standard) var(--ease-standard);
+}
+.pcard:hover {
+  transform: translateY(-2px);
 }
 
 .pcard-media {
@@ -777,6 +1059,7 @@ img, svg {
   flex: none;
   overflow: hidden;
   background-color: #efe8de;
+  transition: background-color var(--motion-standard) ease;
 }
 .pcard-media img {
   object-fit: contain;
@@ -824,28 +1107,33 @@ img, svg {
   position: absolute;
   top: 8px;
   right: 8px;
-  z-index: 2;
-  height: 36px;
-  width: 36px;
+  z-index: 5;
+  height: 32px;
+  width: 32px;
   display: flex;
   align-items: center;
   justify-content: flex-start;
   padding: 0;
   border: none;
-  background-color: #fafafa;
-  color: #987000;
+  background-color: rgba(250, 250, 250, 0.92);
+  backdrop-filter: blur(4px);
+  color: var(--color-accent, #987000);
   cursor: pointer;
-  border-radius: 16px 0 16px 16px;
-  transition: width 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94), background-color 0.2s ease;
+  border-radius: 12px 0 12px 12px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    width var(--motion-standard) var(--ease-standard),
+    background-color var(--motion-fast) ease;
   overflow: hidden;
   gap: 0;
   white-space: nowrap;
 }
-.pcard-bag:hover { width: 124px; background-color: #fafafa; color: #987000; }
-.pcard-bag:hover svg { stroke: #987000; }
-.pcard-bag:hover .pcard-bag-text { color: #987000; }
+.pcard-bag:hover { width: 112px; background-color: rgba(250, 250, 250, 0.95); color: var(--color-accent, #987000); }
+.pcard-bag:hover svg { stroke: var(--color-accent, #987000); }
+.pcard-bag:hover .pcard-bag-text { color: var(--color-accent, #987000); }
 .pcard-bag:focus { outline: none; }
-.pcard-bag:focus-visible { outline: 2px solid #171713; outline-offset: 2px; }
+.pcard-bag:focus-visible { outline: 2px solid var(--color-text-primary, #1a1a1a); outline-offset: 2px; }
 .pcard-bag:active { transform: scale(0.95); }
 /* Icon is anchored — absolute so it never moves while the button expands */
 .pcard-bag svg {
@@ -858,7 +1146,7 @@ img, svg {
 /* Text sits to the left of the icon and slides in from the left */
 .pcard-bag-text {
   font-family: "Instrument Sans", sans-serif;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 500;
   letter-spacing: 0.06em;
   line-height: 1em;
@@ -868,53 +1156,57 @@ img, svg {
   overflow: hidden;
   position: absolute;
   top: 50%;
-  right: 34px;
+  right: 30px;
   transform: translateY(-50%) translateX(8px);
-  transition: opacity 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94), max-width 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94), transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transition: opacity var(--motion-standard) var(--ease-standard), max-width var(--motion-standard) var(--ease-standard), transform var(--motion-standard) var(--ease-standard);
   flex-shrink: 0;
   display: flex;
   align-items: center;
 }
 .pcard-bag:hover .pcard-bag-text {
   opacity: 1;
-  max-width: 120px;
+  max-width: 100px;
   transform: translateY(-50%) translateX(0);
-  color: #987000;
+  color: var(--color-accent, #987000);
 }
 
 .pcard-info {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   width: 100%;
-  padding: 16px 12px 0;
+  padding: 14px 16px 0;
   box-sizing: border-box;
   flex: 1;
 }
 
 .pcard-category {
   font-family: "Instrument Sans", sans-serif;
-  font-size: 13px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
   line-height: 1em;
-  color: #817767;
+  color: var(--color-text-tertiary, #817767);
   margin: 0;
+  text-transform: uppercase;
 }
 
 .pcard-row {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
 }
 
 /* Narrow cards: name stacked above prices, prices+badge on same row, notes fill width */
 @media (max-width: 560px) {
   .pcard-info {
     flex: none;
+    padding: 12px 12px 0;
   }
   .pcard-row {
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
   }
   .pcard-prices-badge {
     width: 100%;
@@ -924,32 +1216,36 @@ img, svg {
     width: 100%;
   }
   .pcard-cta {
-    margin-top: 8px;
+    margin-top: 4px;
   }
 }
 
 .pcard-name {
   font-family: "Instrument Sans", sans-serif;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  line-height: 1.2em;
-  color: #171713;
+  letter-spacing: 0.02em;
+  line-height: 1.3em;
+  color: var(--color-text-primary, #1a1a1a);
   text-decoration: none;
   min-width: 0;
+  transition: color var(--motion-fast) ease;
+}
+.pcard-name:hover {
+  color: var(--color-accent, #987000);
 }
 
 .pcard-prices-badge {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
+  gap: 2px;
   flex: none;
   width: fit-content;
 }
 .pcard-prices-top {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 6px;
   justify-content: center;
 }
@@ -957,7 +1253,7 @@ img, svg {
   font-family: "Instrument Sans", sans-serif;
   font-size: 10px;
   line-height: 1em;
-  color: #999;
+  color: var(--color-text-disabled, #b5aea6);
 }
 .pcard-was-price {
   text-decoration: line-through;
@@ -967,7 +1263,7 @@ img, svg {
   font-size: 14px;
   font-weight: 600;
   line-height: 1em;
-  color: #171713;
+  color: var(--color-text-primary, #1a1a1a);
 }
 
 .pcard-scent {
@@ -976,7 +1272,7 @@ img, svg {
   font-weight: 500;
   letter-spacing: 0.1em;
   line-height: 1.4em;
-  color: #817767;
+  color: var(--color-text-tertiary, #817767);
   text-transform: uppercase;
   min-width: 0;
   margin: 0;
@@ -986,7 +1282,7 @@ img, svg {
 
 .pcard-cta {
   width: 100%;
-  padding: 8px 8px 16px;
+  padding: 6px 8px 14px;
   margin-top: auto;
   box-sizing: border-box;
 }
@@ -996,31 +1292,31 @@ img, svg {
   align-items: center;
   justify-content: center;
   width: 100%;
-  padding: 12px 16px;
-  border: 1px solid #987000;
-  border-radius: 32px;
-  background-color: #987000;
+  padding: 10px 16px;
+  border: 1px solid #1a1a1a;
+  border-radius: 0;
+  background-color: transparent;
   font-family: "Instrument Sans", sans-serif;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.08em;
   line-height: 1em;
   text-transform: uppercase;
   text-decoration: none;
-  color: #fafafa;
+  color: #1a1a1a;
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+  transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease, transform var(--motion-fast) ease;
   gap: 6px;
 }
 .pcard-shop:hover {
-  background-color: #987000;
+  background-color: #1a1a1a;
   color: #fafafa;
 }
 .pcard-shop:active {
   transform: scale(0.98);
 }
 .pcard-shop:focus-visible {
-  outline: 2px solid #987000;
+  outline: 2px solid #1a1a1a;
   outline-offset: 2px;
 }
 .pcard-shop-arrow {
@@ -1048,7 +1344,7 @@ img, svg {
   letter-spacing: 0.14em;
   line-height: 1em;
   text-transform: uppercase;
-  color: #171713;
+  color: #1a1a1a;
   margin: 0;
   padding: 0 16px;
 }
@@ -1151,13 +1447,13 @@ img, svg {
   align-items: center;
   width: 100%;
   position: relative;
-  background-color: #fafafa;
+  background-color: #1a1a1a;
 }
 
 /* Full-bleed cinematic band separating the buy area from the notes */
 .scent-video-band {
   width: 100%;
-  height: 480px;
+  height: 90vh;
   overflow: hidden;
   position: relative;
   background-color: #e6e1d8;
@@ -1174,7 +1470,7 @@ img, svg {
   display: flex;
   flex-flow: column;
   align-items: center;
-  gap: 16px;
+  gap: 20px;
   width: 100%;
   max-width: 1280px;
   padding: 48px 16px 64px;
@@ -1183,15 +1479,15 @@ img, svg {
 
 /* Matches the "You May Also Like" heading metrics, keeps its own colour. */
 .scent-character-label {
-  font-family: "Instrument Sans", sans-serif;
-  font-size: 18px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
+  font-family: "Instrument Serif", serif;
+  font-size: 32px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
   line-height: 1em;
-  color: #a1968a;
+  color: #fafafa;
   margin: 0;
   text-align: center;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 /* Reference houses (Creed, Maison Crivelli) keep supporting copy small and
@@ -1203,7 +1499,7 @@ img, svg {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   text-align: center;
-  color: #655e53;
+  color: #a09a90;
   margin: 0;
   max-width: 520px;
 }
@@ -1247,7 +1543,7 @@ img, svg {
   line-height: 1.1em;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  color: #171713;
+  color: #1a1a1a;
   margin: 0;
   flex: none;
 }
@@ -1306,7 +1602,7 @@ img, svg {
   font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #171713;
+  color: #1a1a1a;
   margin: 0;
 }
 
@@ -1322,7 +1618,7 @@ img, svg {
 
 @media (min-width: 810px) {
   .scent-video-band {
-    height: 520px;
+    height: 90vh;
   }
   .scent-body {
     padding: 88px 48px 96px;
@@ -1440,7 +1736,7 @@ img, svg {
     font-size: 12px;
     font-weight: 500;
     letter-spacing: 0.04em;
-    color: #655e53;
+    color: #a09a90;
   }
 }
 
@@ -1500,6 +1796,7 @@ img, svg {
   top: 0;
   left: 0;
   right: 0;
+  border-bottom: none;
 }
 
 .nav-wrapper {
@@ -1507,7 +1804,17 @@ img, svg {
   width: 100%;
   height: auto;
   position: relative;
-  transition: background-color 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: background-color var(--theme-transition);
+  border-bottom: none;
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .nav-wrapper {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
 
 .nav-inner {
@@ -1522,6 +1829,7 @@ img, svg {
   position: relative;
   box-sizing: border-box;
   transition: padding 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  border-bottom: none;
 }
 
 /* Promo banner */
@@ -1530,12 +1838,12 @@ img, svg {
   height: 12px;
   overflow: hidden;
   flex: none;
-  gap: 10px;
+  gap: 12px;
   width: 100%;
   position: relative;
   z-index: 1;
-  flex-flow: column;
-  place-content: center flex-start;
+  flex-flow: row;
+  place-content: center;
   align-items: center;
   padding: 0;
   display: flex;
@@ -1546,13 +1854,28 @@ img, svg {
   position: relative;
   white-space: nowrap;
   font-family: "Manrope", sans-serif;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
   line-height: 1em;
-  color: #655e53;
+  color: var(--page-text-primary);
   text-transform: uppercase;
   text-align: center;
+  transition: color var(--theme-transition);
+}
+
+.nav-promo-line {
+  flex: 1;
+  height: 1px;
+  min-width: 40px;
+}
+
+.nav-promo-line-left {
+  background: linear-gradient(to right, transparent, #987000);
+}
+
+.nav-promo-line-right {
+  background: linear-gradient(to left, transparent, #987000);
 }
 
 /* Nav pill */
@@ -1566,10 +1889,10 @@ img, svg {
   align-items: center;
   padding: 16px;
   display: flex;
-  background-color: #171713;
+  background-color: var(--nav-pill-bg);
   border-radius: 64px;
   box-sizing: border-box;
-  transition: max-width 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94), background-color 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transition: max-width 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94), background-color var(--theme-transition);
 }
 
 @media (min-width: 1200px) {
@@ -1583,7 +1906,7 @@ img, svg {
 .nav-pill[data-border="true"]::after {
   content: "";
   border-width: 0px 0px 0.25px 0px;
-  border-color: rgb(204, 204, 204);
+  border-color: var(--nav-border);
   border-style: solid;
   box-sizing: border-box;
   border-radius: inherit;
@@ -1593,6 +1916,7 @@ img, svg {
   position: absolute;
   top: 0;
   left: 0;
+  transition: border-color var(--theme-transition);
 }
 
 /* Left section */
@@ -1601,11 +1925,12 @@ img, svg {
   overflow: clip;
   z-index: 1;
   flex-flow: row;
-  flex: none;
-  place-content: center;
+  flex: 1 0 0;
+  place-content: center flex-start;
   align-items: center;
-  gap: 16px;
-  width: min-content;
+  gap: 8px;
+  width: 0;
+  min-width: 0;
   padding: 0;
   display: flex;
   position: relative;
@@ -1638,6 +1963,68 @@ img, svg {
   justify-content: center;
 }
 
+.nav-page-label {
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  line-height: 1em;
+  color: var(--nav-pill-icon);
+  white-space: nowrap;
+  user-select: none;
+  transition: color var(--theme-transition);
+}
+
+.nav-page-label-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.nav-page-dropdown {
+  position: fixed;
+  background: var(--nav-pill-bg);
+  border: 1px solid var(--nav-pill-border);
+  border-radius: 12px;
+  padding: 6px;
+  min-width: 140px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  pointer-events: none;
+}
+
+.nav-page-dropdown-open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.nav-page-dropdown-item {
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--nav-pill-icon);
+  text-decoration: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  display: block;
+}
+
+.nav-page-dropdown-item:hover {
+  background-color: var(--nav-pill-icon);
+  color: var(--nav-pill-bg);
+}
+
 /* Spacer */
 .nav-spacer {
   min-width: 24px;
@@ -1658,11 +2045,11 @@ img, svg {
 /* Center section */
 .nav-center {
   flex-flow: column;
-  flex: 1 0 0;
+  flex: 0 0 auto;
   place-content: center;
   align-items: center;
   gap: 4px;
-  width: 1px;
+  width: auto;
   height: min-content;
   padding: 0;
   display: flex;
@@ -1693,17 +2080,20 @@ img, svg {
   justify-content: center;
   flex-shrink: 0;
   overflow: visible;
+  filter: var(--logo-filter);
+  transition: filter var(--theme-transition);
 }
 
 /* Right section */
 .nav-right {
   height: 39px;
   flex-flow: row;
-  flex: none;
-  place-content: center;
+  flex: 1 0 0;
+  place-content: center flex-end;
   align-items: center;
   gap: 16px;
-  width: min-content;
+  width: 0;
+  min-width: 0;
   padding: 0;
   display: flex;
   position: relative;
@@ -1763,7 +2153,8 @@ img, svg {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #cec3b4;
+  color: var(--nav-pill-icon);
+  transition: color var(--theme-transition);
 }
 
 /* Background overlay */
@@ -1801,7 +2192,7 @@ img, svg {
     letter-spacing: 0.06em;
     line-height: 1.2em;
     text-transform: uppercase;
-    color: #171713;
+    color: #1a1a1a;
     pointer-events: auto;
     user-select: auto;
     white-space: normal;
@@ -1843,7 +2234,7 @@ img, svg {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background-color: #171713;
+  background-color: #1a1a1a;
   display: flex;
   flex-direction: column;
   padding: 0 clamp(24px, 5vw, 80px);
@@ -1967,6 +2358,7 @@ img, svg {
 /* SHOP mega-menu area */
 .fs-shop-area {
   position: relative;
+  padding-bottom: 4px;
 }
 
 .fs-shop-row {
@@ -1995,7 +2387,9 @@ img, svg {
   display: flex;
   flex-direction: row;
   gap: 32px;
-  padding: 0;
+  padding: 8px 0 4px;
+  margin-top: -2px;
+  pointer-events: auto;
 }
 
 .fs-shop-cat {
@@ -2547,6 +2941,7 @@ img, svg {
   height: 100vh;
   height: 100dvh;
   background: #fafafa;
+  color: #1a1a1a;
   z-index: 95;
   display: flex;
   flex-direction: column;
@@ -2571,7 +2966,7 @@ img, svg {
   font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.14em;
-  color: #171713;
+  color: #1a1a1a;
   margin: 0;
   text-transform: uppercase;
 }
@@ -2583,7 +2978,7 @@ img, svg {
   background: none;
   border: none;
   cursor: pointer;
-  color: #171713;
+  color: #1a1a1a;
   padding: 4px;
   display: flex;
   align-items: center;
@@ -2612,7 +3007,7 @@ img, svg {
   padding: 48px 24px;
 }
 .cart-empty-icon {
-  color: #cec3b4;
+  color: #9e9e9e;
   margin-bottom: 8px;
 }
 .cart-empty-heading {
@@ -2620,7 +3015,7 @@ img, svg {
   font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.14em;
-  color: #171713;
+  color: #1a1a1a;
   margin: 0;
   text-transform: uppercase;
 }
@@ -2637,14 +3032,14 @@ img, svg {
   justify-content: center;
   height: 48px;
   padding: 0 32px;
-  border: 1px solid #171713;
+  border: 1px solid #1a1a1a;
   border-radius: 64px;
   background: transparent;
   font-family: "Instrument Sans", sans-serif;
   font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.03em;
-  color: #171713;
+  color: #1a1a1a;
   text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
@@ -2652,7 +3047,7 @@ img, svg {
   margin-top: 8px;
 }
 .cart-empty-cta:hover {
-  background: #171713;
+  background: #1a1a1a;
   color: #fafafa;
 }
 
@@ -2717,7 +3112,7 @@ img, svg {
   font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.04em;
-  color: #171713;
+  color: #1a1a1a;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2737,7 +3132,7 @@ img, svg {
   font-family: "Instrument Sans", sans-serif;
   font-size: 14px;
   font-weight: 600;
-  color: #171713;
+  color: #1a1a1a;
   flex-shrink: 0;
 }
 
@@ -2766,7 +3161,7 @@ img, svg {
   cursor: pointer;
   font-family: "Instrument Sans", sans-serif;
   font-size: 16px;
-  color: #171713;
+  color: #1a1a1a;
   transition: background-color 0.15s ease;
 }
 .cart-qty-btn:hover {
@@ -2778,7 +3173,7 @@ img, svg {
   font-family: "Instrument Sans", sans-serif;
   font-size: 13px;
   font-weight: 500;
-  color: #171713;
+  color: #1a1a1a;
   border-left: 1px solid rgba(23, 23, 19, 0.12);
   border-right: 1px solid rgba(23, 23, 19, 0.12);
   line-height: 32px;
@@ -2798,7 +3193,7 @@ img, svg {
   transition: color 0.2s ease;
 }
 .cart-item-remove:hover {
-  color: #171713;
+  color: #1a1a1a;
 }
 
 /* Complimentary sample message */
@@ -2840,7 +3235,7 @@ img, svg {
 .cart-summary-total {
   font-size: 16px;
   font-weight: 600;
-  color: #171713;
+  color: #1a1a1a;
 }
 
 /* Checkout */
@@ -2855,7 +3250,7 @@ img, svg {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: #171713;
+  background: #1a1a1a;
   border: none;
   border-radius: 64px;
   cursor: pointer;
@@ -2901,6 +3296,12 @@ img, svg {
   justify-content: center;
   line-height: 1;
   pointer-events: none;
+  animation: cart-badge-pulse 0.35s ease;
+}
+@keyframes cart-badge-pulse {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.35); }
+  100% { transform: scale(1); }
 }
 
 /* Responsive: tablet */
@@ -2924,10 +3325,11 @@ img, svg {
 .checkout-page {
   width: 100%;
   min-height: 100vh;
-  background: #fafafa;
+  background: var(--page-bg);
   display: flex;
   flex-direction: column;
   align-items: center;
+  transition: background-color var(--theme-transition);
 }
 .checkout-page .shop-hero-title {
   font-size: clamp(56px, 10vw, 100px);
@@ -2942,7 +3344,7 @@ img, svg {
     font-weight: 500;
     letter-spacing: 0.06em;
     line-height: 1.2em;
-    color: #171713;
+    color: #1a1a1a;
     pointer-events: auto;
     text-align: center;
     white-space: normal;
@@ -2954,7 +3356,7 @@ img, svg {
     font-weight: 500;
     letter-spacing: 0.06em;
     line-height: 1.2em;
-    color: #171713;
+    color: #1a1a1a;
     pointer-events: auto;
     text-align: center;
     white-space: normal;
@@ -3005,11 +3407,11 @@ img, svg {
   text-transform: uppercase;
 }
 .checkout-progress-step.active .checkout-progress-label {
-  color: #171713;
+  color: #1a1a1a;
   font-weight: 600;
 }
 .checkout-progress-step.done .checkout-progress-label {
-  color: #171713;
+  color: #1a1a1a;
 }
 
 /* Checkout grid */
@@ -3033,7 +3435,7 @@ img, svg {
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.14em;
-  color: #171713;
+  color: #1a1a1a;
   text-transform: uppercase;
   margin: 0 0 6px;
 }
@@ -3082,7 +3484,7 @@ img, svg {
   background: transparent;
   font-family: "Instrument Sans", sans-serif;
   font-size: 14px;
-  color: #171713;
+  color: #1a1a1a;
   outline: none;
   transition: border-color 0.2s ease;
   box-sizing: border-box;
@@ -3148,7 +3550,7 @@ img, svg {
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.04em;
-  color: #171713;
+  color: #1a1a1a;
 }
 .checkout-radio-sub {
   font-family: "Instrument Sans", sans-serif;
@@ -3159,7 +3561,7 @@ img, svg {
   font-family: "Instrument Sans", sans-serif;
   font-size: 13px;
   font-weight: 600;
-  color: #171713;
+  color: #1a1a1a;
 }
 
 /* Payment tabs */
@@ -3185,7 +3587,7 @@ img, svg {
   transition: color 0.2s ease, border-color 0.2s ease;
 }
 .checkout-payment-tab.active {
-  color: #171713;
+  color: #1a1a1a;
   border-bottom-color: #987000;
 }
 .checkout-payment-tab:hover:not(.active) {
@@ -3200,7 +3602,7 @@ img, svg {
 .checkout-summary {
   position: sticky;
   top: 24px;
-  background: #fafafa;
+  background: var(--page-bg);
 }
 .checkout-summary-empty {
   font-family: "Instrument Sans", sans-serif;
@@ -3248,7 +3650,7 @@ img, svg {
   font-family: "Instrument Sans", sans-serif;
   font-size: 13px;
   font-weight: 600;
-  color: #171713;
+  color: #1a1a1a;
   letter-spacing: 0.02em;
 }
 .checkout-summary-qty {
@@ -3260,7 +3662,7 @@ img, svg {
   font-family: "Instrument Sans", sans-serif;
   font-size: 14px;
   font-weight: 600;
-  color: #171713;
+  color: #1a1a1a;
   flex-shrink: 0;
 }
 
@@ -3303,7 +3705,7 @@ img, svg {
 .checkout-total-main {
   font-size: 16px;
   font-weight: 600;
-  color: #171713;
+  color: #1a1a1a;
 }
 
 /* CTA */
@@ -3314,7 +3716,7 @@ img, svg {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: #171713;
+  background: #1a1a1a;
   border: none;
   border-radius: 64px;
   cursor: pointer;
@@ -3353,7 +3755,7 @@ img, svg {
   transition: color 0.2s ease;
 }
 .checkout-continue:hover {
-  color: #171713;
+  color: #1a1a1a;
 }
 
 /* Responsive: tablet */

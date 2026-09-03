@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Footer } from '../components/layout/Footer';
+import { InnerPageNavigation } from '../components/layout/InnerPageNavigation';
 import { NewsletterAndInstagram } from '../components/sections/NewsletterAndInstagram';
+import { SEO } from '../components/ui/SEO';
 import { loginUser } from '../services/auth';
 
 export function Login() {
@@ -51,7 +53,7 @@ export function Login() {
     padding: '14px 16px',
     fontFamily: '"Manrope", sans-serif',
     fontSize: 14,
-    color: '#171713',
+    color: 'var(--page-text-primary)',
     backgroundColor: '#fafafa',
     border: '1px solid rgba(23,23,19,0.12)',
     borderRadius: 12,
@@ -87,12 +89,17 @@ export function Login() {
       style={{
         minHeight: '100vh',
         width: '100%',
-        backgroundColor: '#f4f1ea',
+        backgroundColor: 'var(--page-bg)',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
+        transition: 'background-color var(--theme-transition)',
       }}
     >
+      <SEO title="Login" description="Sign in to your NAVCCI account to access your orders and preferences." />
+      }}
+    >
+      <InnerPageNavigation title="LOGIN" backTo="/" />
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -100,7 +107,7 @@ export function Login() {
         style={{
           width: '100%',
           maxWidth: 440,
-          padding: '120px 16px 80px',
+          padding: '0 16px 80px',
           boxSizing: 'border-box',
           display: 'flex',
           flexDirection: 'column',
@@ -113,7 +120,7 @@ export function Login() {
             fontFamily: '"Instrument Serif", serif',
             fontSize: 32,
             fontWeight: 400,
-            color: '#171713',
+            color: 'var(--page-text-primary)',
             margin: 0,
             textAlign: 'center',
           }}
@@ -183,7 +190,7 @@ export function Login() {
                 fontFamily: '"Instrument Sans", sans-serif',
                 fontSize: 15,
                 fontWeight: 600,
-                color: '#171713',
+                color: 'var(--page-text-primary)',
                 margin: 0,
               }}
             >
@@ -344,7 +351,7 @@ export function Login() {
               style={{
                 width: '100%',
                 padding: '14px 24px',
-                backgroundColor: loading ? '#817767' : '#171713',
+                backgroundColor: loading ? '#817767' : '#1a1a1a',
                 color: '#f4f1ea',
                 fontFamily: '"Instrument Sans", sans-serif',
                 fontSize: 13,
@@ -361,7 +368,7 @@ export function Login() {
                 if (!loading) e.currentTarget.style.backgroundColor = '#2a2a24';
               }}
               onMouseLeave={(e) => {
-                if (!loading) e.currentTarget.style.backgroundColor = '#171713';
+                if (!loading) e.currentTarget.style.backgroundColor = '#1a1a1a';
               }}
             >
               {loading ? 'Signing In...' : 'Sign In'}

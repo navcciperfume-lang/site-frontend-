@@ -20,7 +20,7 @@ export function InstagramSection() {
   const [images, setImages] = useState<InstagramImage[]>(DEFAULT_IMAGES);
   const [handle, setHandle] = useState('@navcci.perfume');
   const [url, setUrl] = useState('https://instagram.com/navcci.perfume');
-  const [established, setEstablished] = useState('House Established 1760');
+  const [established, setEstablished] = useState('HOUSE OF NAVCCI');
 
   useEffect(() => {
     fetch('http://navcci.local/wp-json/navcci/v1/instagram')
@@ -90,8 +90,8 @@ export function InstagramSection() {
       <style>{`
         .ig-section {
           width: 100%;
-          border-top: 1px solid rgba(23, 23, 19, 0.1);
-          border-bottom: 1px solid rgba(23, 23, 19, 0.1);
+          border-top: 1px solid var(--page-border);
+          border-bottom: 1px solid var(--page-border);
         }
         .ig-inner {
           display: flex;
@@ -115,8 +115,9 @@ export function InstagramSection() {
           font-weight: 500;
           letter-spacing: 0.14em;
           line-height: 1em;
-          color: #171713;
+          color: var(--page-text-primary);
           text-transform: uppercase;
+          transition: color var(--theme-transition);
         }
         .ig-handle {
           display: flex;
@@ -127,12 +128,12 @@ export function InstagramSection() {
           font-weight: 500;
           letter-spacing: 0.04em;
           line-height: 1em;
-          color: #817767;
+          color: var(--page-text-secondary);
           text-decoration: none;
-          transition: color 0.2s ease;
+          transition: color var(--theme-transition);
         }
         .ig-handle:hover {
-          color: #171713;
+          color: var(--page-text-primary);
         }
         .ig-handle svg {
           flex-shrink: 0;

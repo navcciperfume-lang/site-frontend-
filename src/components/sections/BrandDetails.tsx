@@ -6,6 +6,7 @@ interface BrandDetailItem {
   stat: string;
   label: string;
   image: string;
+  bgPosition: string;
 }
 
 interface BrandDetail extends BrandDetailItem {
@@ -18,17 +19,17 @@ interface BrandDetail extends BrandDetailItem {
 }
 
 const POSITIONS = [
-  { position: 'tl' as const, iconPos: 'bottom-0 right-0', borderRadius: '16px 16px 0 16px', placeContent: 'flex-start', alignItems: 'flex-start', textAlign: 'left' },
-  { position: 'tr' as const, iconPos: 'bottom-0 left-0', borderRadius: '16px 16px 16px 0', placeContent: 'flex-start', alignItems: 'flex-end', textAlign: 'right' },
-  { position: 'bl' as const, iconPos: 'top-0 right-0', borderRadius: '16px 0 16px 16px', placeContent: 'flex-start flex-end', alignItems: 'flex-start', textAlign: 'left' },
-  { position: 'br' as const, iconPos: 'top-0 left-0', borderRadius: '0 16px 16px 16px', placeContent: 'flex-start flex-end', alignItems: 'flex-end', textAlign: 'right' },
+  { position: 'tl' as const, iconPos: 'bottom-0 right-0', borderRadius: '16px 16px 0 16px', placeContent: 'flex-start', alignItems: 'flex-start', textAlign: 'left', bgPosition: '0% 0%' },
+  { position: 'tr' as const, iconPos: 'bottom-0 left-0', borderRadius: '16px 16px 16px 0', placeContent: 'flex-start', alignItems: 'flex-end', textAlign: 'right', bgPosition: '100% 0%' },
+  { position: 'bl' as const, iconPos: 'top-0 right-0', borderRadius: '16px 0 16px 16px', placeContent: 'flex-start flex-end', alignItems: 'flex-start', textAlign: 'left', bgPosition: '0% 100%' },
+  { position: 'br' as const, iconPos: 'top-0 left-0', borderRadius: '0 16px 16px 16px', placeContent: 'flex-start flex-end', alignItems: 'flex-end', textAlign: 'right', bgPosition: '100% 100%' },
 ];
 
 const DEFAULT_DETAILS: BrandDetailItem[] = [
-  { stat: '04', label: 'OLFACTORY\nFAMILIES', image: '/images/TOPLEFTLOGOPART-1.png' },
-  { stat: '30%', label: 'EDP\nCONCENTRATION', image: '/images/TOPRIGHTLOGOPART-1.png' },
-  { stat: 'Rare', label: 'BATCHES,\nBY DESIGN', image: '/images/BOTTOMLEFTLOGOPART-1.png' },
-  { stat: 'Gift', label: 'SAMPLE IN\nEVERY ORDER', image: '/images/BOTTOMRIGHTLOGOPART-1.png' },
+  { stat: '04', label: 'OLFACTORY\nFAMILIES', image: '/images/TOPLEFTLOGOPART-1.png', bgPosition: '0% 0%' },
+  { stat: '30%', label: 'EDP\nCONCENTRATION', image: '/images/TOPRIGHTLOGOPART-1.png', bgPosition: '100% 0%' },
+  { stat: 'Rare', label: 'BATCHES,\nBY DESIGN', image: '/images/BOTTOMLEFTLOGOPART-1.png', bgPosition: '0% 100%' },
+  { stat: 'Gift', label: 'SAMPLE IN\nEVERY ORDER', image: '/images/BOTTOMRIGHTLOGOPART-1.png', bgPosition: '100% 100%' },
 ];
 
 const leftPositions = new Set(['tl', 'bl']);
@@ -83,8 +84,15 @@ export function BrandDetails() {
           whileInView="visible"
           viewport={{ once: true, amount: 0.2 }}
           variants={prefersReducedMotion ? undefined : cardVariants}
-          className="bg-nav-dark h-[201px] w-full p-4 flex flex-col gap-1.5 relative overflow-hidden"
-          style={{ borderRadius: detail.borderRadius, placeContent: detail.placeContent, alignItems: detail.alignItems }}
+          className="h-[201px] w-full p-4 flex flex-col gap-1.5 relative overflow-hidden"
+          style={{
+            borderRadius: detail.borderRadius,
+            placeContent: detail.placeContent,
+            alignItems: detail.alignItems,
+            backgroundImage: 'url(/images/lens-flare.jpg)',
+            backgroundSize: '200% 200%',
+            backgroundPosition: detail.bgPosition,
+          }}
         >
           <span className="font-instrument-serif text-[48px] italic leading-none text-nav-sand" style={{ textAlign: detail.textAlign as any, width: '100%' }}>
             {detail.stat}

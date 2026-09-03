@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { LogoSVG } from './Navbar';
 
@@ -19,6 +19,7 @@ const CATEGORIES = [
 
 export function FullscreenMenu({ open, onClose }: FullscreenMenuProps) {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [shopHovered, setShopHovered] = useState(false);
   const [shopTapped, setShopTapped] = useState(false);
   const [hoveredCat, setHoveredCat] = useState<string | null>(null);
@@ -36,6 +37,14 @@ export function FullscreenMenu({ open, onClose }: FullscreenMenuProps) {
     return () => { document.body.style.overflow = ''; };
   }, [open]);
 
+  // Close menu on browser back button
+  useEffect(() => {
+    if (!open) return;
+    const handlePopState = () => onClose();
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [open, onClose]);
+
   const handleShopEnter = useCallback(() => {
     clearTimeout(closeTimeoutRef.current);
     setShopHovered(true);
@@ -44,7 +53,7 @@ export function FullscreenMenu({ open, onClose }: FullscreenMenuProps) {
   const handleShopLeave = useCallback(() => {
     closeTimeoutRef.current = setTimeout(() => {
       setShopHovered(false);
-    }, 120);
+    }, 500);
   }, []);
 
   const handleSubmenuEnter = useCallback(() => {
@@ -54,7 +63,7 @@ export function FullscreenMenu({ open, onClose }: FullscreenMenuProps) {
   const handleSubmenuLeave = useCallback(() => {
     closeTimeoutRef.current = setTimeout(() => {
       setShopHovered(false);
-    }, 120);
+    }, 500);
   }, []);
 
   const handleCategoryClick = (param: string) => {
@@ -67,12 +76,6 @@ export function FullscreenMenu({ open, onClose }: FullscreenMenuProps) {
   };
 
   const isSubmenuOpen = shopHovered || shopTapped;
-
-  const navLinks = [
-    { label: 'HOME', href: '/', num: '01' },
-    { label: 'ABOUT US', href: '/about', num: '03' },
-    { label: 'CONTACT US', href: '/contact', num: '04' },
-  ];
 
   return (
     <AnimatePresence>
@@ -115,7 +118,7 @@ export function FullscreenMenu({ open, onClose }: FullscreenMenuProps) {
               transition={{ duration: 0.5, ease: OVERLAY_EASE, delay: 0.15 }}
             >
               <Link to="/" onClick={onClose} className="fs-menu-link">
-                <span className="fs-menu-link-text">HOME</span>
+                <span className={`fs-menu-link-text${pathname === '/' ? ' fs-link-active' : ''}`}>HOME</span>
                 <span className="fs-menu-link-num">01</span>
               </Link>
             </motion.div>
@@ -154,9 +157,9 @@ export function FullscreenMenu({ open, onClose }: FullscreenMenuProps) {
                 </button>
               </motion.div>
 
-              {/* Desktop categories — below SHOP */}
-              <AnimatePresence>
-                {shopHovered && (
+              {/* Desktop categories — below SHOP (always rendered, visibility controlled by opacity) */}
+              <AnimatePresence mode="popLayout">
+                {isSubmenuOpen && (
                   <motion.div
                     className="fs-shop-submenu"
                     initial={{ opacity: 0, y: -8 }}
@@ -219,7 +222,7 @@ export function FullscreenMenu({ open, onClose }: FullscreenMenuProps) {
               transition={{ duration: 0.5, ease: OVERLAY_EASE, delay: 0.15 + STAGGER_DELAY * 2 }}
             >
               <Link to="/about" onClick={onClose} className="fs-menu-link">
-                <span className="fs-menu-link-text">ABOUT US</span>
+                <span className={`fs-menu-link-text${pathname === '/about' ? ' fs-link-active' : ''}`}>ABOUT US</span>
                 <span className="fs-menu-link-num">03</span>
               </Link>
             </motion.div>
@@ -233,7 +236,7 @@ export function FullscreenMenu({ open, onClose }: FullscreenMenuProps) {
               transition={{ duration: 0.5, ease: OVERLAY_EASE, delay: 0.15 + STAGGER_DELAY * 3 }}
             >
               <Link to="/contact" onClick={onClose} className="fs-menu-link">
-                <span className="fs-menu-link-text">CONTACT US</span>
+                <span className={`fs-menu-link-text${pathname === '/contact' ? ' fs-link-active' : ''}`}>CONTACT US</span>
                 <span className="fs-menu-link-num">04</span>
               </Link>
             </motion.div>

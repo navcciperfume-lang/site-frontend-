@@ -27,7 +27,7 @@ export function NotFound() {
             fontFamily: '"Instrument Serif", serif',
             fontSize: 72,
             fontWeight: 400,
-            color: '#171713',
+            color: '#1a1a1a',
             margin: '0 0 8px',
           }}
         >
@@ -46,7 +46,7 @@ export function NotFound() {
           to="/"
           style={{
             display: 'inline-block',
-            backgroundColor: '#171713',
+            backgroundColor: '#1a1a1a',
             color: '#f4f1ea',
             padding: '12px 32px',
             fontFamily: '"Instrument Sans", sans-serif',

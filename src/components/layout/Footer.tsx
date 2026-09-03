@@ -18,7 +18,7 @@ const DEFAULT_SHOP = [
 
 const DEFAULT_HELP = [
   { label: 'FAQs', to: '/faq' },
-  { label: 'Shipping & Delivery', to: '/faq' },
+  { label: 'Shipping & Delivery', to: '/faq#shipping' },
   { label: 'Returns & Refunds', to: '/refund' },
   { label: 'Terms & Conditions', to: '/privacy' },
   { label: 'Privacy Policy', to: '/privacy' },
@@ -48,7 +48,7 @@ export function Footer() {
       .catch(() => {});
   }, []);
 
-  const aboutText = data?.aboutText || 'NAVCCI is a luxury perfume house crafting timeless fragrances that celebrate individuality and elevate every moment.';
+  const aboutText = data?.aboutText || 'NAVCCI is an independent fragrance house. We craft small-batch perfumes with concentrated formulas designed to last all day. Every order includes a complimentary sample.';
   const copyright = data?.copyright || '© 2026 NAVCCI. All rights reserved.';
   const countryDisplay = data?.countryDisplay || '🇮🇳 MADE IN INDIA';
   const social = data?.social || DEFAULT_SOCIAL;

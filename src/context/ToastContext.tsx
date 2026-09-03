@@ -5,11 +5,13 @@ export interface Toast {
   message: string;
   image?: string;
   type: 'success' | 'error' | 'info';
+  exiting?: boolean;
+  showCartAction?: boolean;
 }
 
 interface ToastContextValue {
   toasts: Toast[];
-  addToast: (message: string, type?: Toast['type'], image?: string) => void;
+  addToast: (message: string, type?: Toast['type'], image?: string, showCartAction?: boolean) => void;
   removeToast: (id: number) => void;
 }
 
@@ -24,6 +26,7 @@ export function useToast() {
 }
 
 let nextId = 0;
+const MAX_TOASTS = 3;
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -38,12 +41,20 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setToasts(prev => prev.filter(t => t.id !== id));
   }, []);
 
-  const addToast = useCallback((message: string, type: Toast['type'] = 'info', image?: string) => {
-    const id = nextId++;
-    setToasts(prev => [...prev, { id, message, type, image }]);
-    const timer = setTimeout(() => removeToast(id), 3200);
-    timersRef.current.set(id, timer);
+  const startExit = useCallback((id: number) => {
+    setToasts(prev => prev.map(t => t.id === id ? { ...t, exiting: true } : t));
+    setTimeout(() => removeToast(id), 300);
   }, [removeToast]);
+
+  const addToast = useCallback((message: string, type: Toast['type'] = 'info', image?: string, showCartAction?: boolean) => {
+    const id = nextId++;
+    setToasts(prev => {
+      const updated = prev.length >= MAX_TOASTS ? prev.slice(1) : prev;
+      return [...updated, { id, message, type, image, showCartAction }];
+    });
+    const timer = setTimeout(() => startExit(id), 3200);
+    timersRef.current.set(id, timer);
+  }, [startExit]);
 
   return (
     <ToastContext.Provider value={{ toasts, addToast, removeToast }}>

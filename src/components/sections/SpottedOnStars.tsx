@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { useState } from 'react';
 import { liftUp, liftUpSubtle, T, viewport } from '../../hooks/useScrollReveal';
 import { useCart } from '../../context/CartContext';
 import { useToast } from '../../context/ToastContext';
@@ -24,9 +25,24 @@ const AddToBagIcon = () => (
   </svg>
 );
 
+const CheckIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" style={{ width: 24, height: 24 }}>
+    <path d="M5 13l4 4L19 7" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
 export function SpottedOnStars() {
   const { addItem } = useCart();
   const { addToast } = useToast();
+  const [justAdded, setJustAdded] = useState<Set<string>>(new Set());
+
+  const handleAddToCart = (product: typeof spottedProducts[0]) => {
+    if (justAdded.has(product.id)) return;
+    addItem({ id: product.id, name: product.name, category: product.category, salePrice: product.salePrice, originalPrice: product.originalPrice, image: product.image }, { openDrawer: false });
+    addToast(`${product.name} added to bag`, 'success', product.image, true);
+    setJustAdded((prev: Set<string>) => new Set(prev).add(product.id));
+    setTimeout(() => setJustAdded((prev: Set<string>) => { const next = new Set(prev); next.delete(product.id); return next; }), 1800);
+  };
 
   return (
     <motion.section
@@ -50,14 +66,14 @@ export function SpottedOnStars() {
     >
       {/* Section label */}
       <div style={{ display: 'flex', width: '100%', justifyContent: 'center', alignItems: 'center', gap: 16 }}>
-        <h2 style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 18, fontWeight: 500, letterSpacing: '0.14em', lineHeight: '1em', color: '#171713', textTransform: 'uppercase', margin: 0 }}>
-          Spotted On The Stars
+        <h2 style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 18, fontWeight: 500, letterSpacing: '0.14em', lineHeight: '1em', color: 'var(--page-text-primary)', textTransform: 'uppercase', margin: 0, transition: 'color var(--theme-transition)' }}>
+          Trending Now
         </h2>
       </div>
 
       {/* Subtitle */}
-      <span style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 13, letterSpacing: '0.14em', lineHeight: '1.5em', textAlign: 'center', color: '#817767', textTransform: 'uppercase' }}>
-        CHECK WHAT THE STARS ARE TALKING ABOUT OUR FRAGRANCES.
+        <span style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 13, letterSpacing: '0.14em', lineHeight: '1.5em', textAlign: 'center', color: 'var(--page-text-secondary)', textTransform: 'uppercase', transition: 'color var(--theme-transition)' }}>
+        OUR MOST-SOUGHT AFTER FRAGRANCES.
       </span>
 
       {/* Scrollable cards */}
@@ -121,13 +137,21 @@ export function SpottedOnStars() {
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  addItem({ id: product.id, name: product.name, category: product.category, salePrice: product.salePrice, originalPrice: product.originalPrice, image: product.image }, { openDrawer: false });
-                  addToast('Your product has been added to cart!', 'success', product.image);
+                  handleAddToCart(product);
                 }}
-                aria-label={`Add ${product.name} to bag`}
+                aria-label={justAdded.has(product.id) ? `${product.name} added to bag` : `Add ${product.name} to bag`}
               >
-                <span className="pcard-bag-text">ADD TO CART</span>
-                <AddToBagIcon />
+                {justAdded.has(product.id) ? (
+                  <>
+                    <span className="pcard-bag-text">ADDED</span>
+                    <CheckIcon />
+                  </>
+                ) : (
+                  <>
+                    <span className="pcard-bag-text">ADD TO CART</span>
+                    <AddToBagIcon />
+                  </>
+                )}
               </button>
             </div>
           </Link>
@@ -153,7 +177,6 @@ export function SpottedOnStars() {
           padding: 8px;
           box-sizing: border-box;
           border-radius: 12px;
-          transition: background-color 0.2s ease;
           cursor: pointer;
           position: relative;
         }
@@ -199,7 +222,7 @@ export function SpottedOnStars() {
           font-weight: 600;
           letter-spacing: 0.04em;
           line-height: 1.2em;
-          color: #171713;
+          color: #1a1a1a;
           width: fit-content;
         }
         .spotted-card-prices {
@@ -212,7 +235,7 @@ export function SpottedOnStars() {
           font-family: "Instrument Sans", sans-serif;
           font-size: 14px;
           font-weight: 600;
-          color: #171713;
+          color: #1a1a1a;
         }
         .spotted-card-original {
           font-family: "Instrument Sans", sans-serif;
@@ -222,7 +245,8 @@ export function SpottedOnStars() {
         }
         .spotted-bag {
           position: relative;
-          top: -4px;
+          top: 0;
+          right: 0;
           background-color: #fafafa;
           border: none;
           color: #987000;

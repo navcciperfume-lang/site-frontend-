@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from 'react';
+﻿import { useState, useEffect, useRef, useCallback } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import { useSiteConfig } from '../../hooks/useSiteConfig';
 import { FullscreenMenu } from './FullscreenMenu';
@@ -12,7 +12,7 @@ const HamburgerIcon = () => (
       strokeLinecap="butt"
       strokeLinejoin="miter"
       strokeWidth="2.5"
-      stroke="var(--szd5nr, #cec3b4)"
+      stroke="var(--nav-pill-icon)"
       transform="translate(3.75 6.75)"
     />
   </svg>
@@ -26,7 +26,7 @@ const SearchIcon = () => (
       strokeLinecap="butt"
       strokeLinejoin="miter"
       strokeWidth="2.5"
-      stroke="var(--szd5nr, #cec3b4)"
+      stroke="var(--nav-pill-icon)"
       transform="translate(3 3)"
     />
   </svg>
@@ -40,7 +40,7 @@ const CartIcon = () => (
       strokeLinecap="butt"
       strokeLinejoin="miter"
       strokeWidth="2.5"
-      stroke="var(--szd5nr, #cec3b4)"
+      stroke="var(--nav-pill-icon)"
       transform="translate(3.125 2.25)"
     />
   </svg>
@@ -95,6 +95,32 @@ export function Navbar({ forceDark }: NavbarProps = {}) {
   const [atBestsellers, setAtBestsellers] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const { totalItems, openCart } = useCart();
+  const [pageDropdownOpen, setPageDropdownOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.innerWidth <= 809);
+  const dropdownTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const labelRef = useRef<HTMLDivElement>(null);
+  const [dropdownPos, setDropdownPos] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
+  const [heroProgress, setHeroProgress] = useState(0);
+
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth <= 809);
+    check();
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, []);
+
+  const handleDropdownEnter = useCallback(() => {
+    if (dropdownTimeoutRef.current) clearTimeout(dropdownTimeoutRef.current);
+    if (labelRef.current) {
+      const rect = labelRef.current.getBoundingClientRect();
+      setDropdownPos({ top: rect.bottom + 6, left: rect.left });
+    }
+    setPageDropdownOpen(true);
+  }, []);
+
+  const handleDropdownLeave = useCallback(() => {
+    dropdownTimeoutRef.current = setTimeout(() => setPageDropdownOpen(false), 120);
+  }, []);
 
   useEffect(() => {
     if (menuOpen) {
@@ -118,6 +144,20 @@ export function Navbar({ forceDark }: NavbarProps = {}) {
     return () => observer.disconnect();
   }, []);
 
+  // Hero scroll progress — fills the progress bar as user scrolls through the hero
+  useEffect(() => {
+    if (pathname !== '/') { setHeroProgress(0); return; }
+    const onScroll = () => {
+      const vh = window.innerHeight;
+      const y = window.scrollY;
+      const progress = Math.min(y / vh, 1);
+      setHeroProgress(progress);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [pathname]);
+
   // Resting state: pill capped at 840px with the promo bar showing.
   // Compact state: pill uncapped, promo collapsed, bar filled so page content
   // no longer shows through around it.
@@ -125,13 +165,7 @@ export function Navbar({ forceDark }: NavbarProps = {}) {
   const pillMaxWidth = expanded ? '100%' : '840px';
   const promoOpacity = expanded ? 0 : 1;
   const promoHeight = expanded ? 0 : 12;
-  const pillBg = '#171713';
-
-  // Fill persists for as long as you are off the top â€” including while
-  // scrolling back up â€” and only clears once you reach the top.
-  const wrapperBg = isScrolled
-    ? 'rgba(250, 250, 250, 1)'
-    : 'rgba(250, 250, 250, 0)';
+  const pillBg = 'var(--nav-pill-bg)';
 
   return (
     <>
@@ -142,7 +176,7 @@ export function Navbar({ forceDark }: NavbarProps = {}) {
         transform: (isCompact && !menuOpen) || menuOpen ? 'translateY(-100%)' : 'translateY(0)',
       }}
     >
-      <div className="nav-wrapper" style={{ backgroundColor: wrapperBg }}>
+      <div className="nav-wrapper" style={{ backgroundColor: isScrolled ? 'var(--nav-bg-scrolled)' : 'var(--nav-bg)' }}>
         <div
           className="nav-inner"
           style={{ padding: expanded ? '8px 16px' : '16px 8px 8px' }}
@@ -154,9 +188,11 @@ export function Navbar({ forceDark }: NavbarProps = {}) {
               height: promoHeight,
             }}
           >
+            <div className="nav-promo-line nav-promo-line-left" />
             <span className="nav-promo-text">
               {config.promoText}
             </span>
+            <div className="nav-promo-line nav-promo-line-right" />
           </div>
 
           <div
@@ -169,13 +205,20 @@ export function Navbar({ forceDark }: NavbarProps = {}) {
                 <div className="nav-hamburger-icon">
                   {menuOpen ? (
                     <svg display="block" role="presentation" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style={{ width: 24, height: 24 }}>
-                      <path d="M 6 6 L 18 18 M 18 6 L 6 18" fill="transparent" strokeLinecap="butt" strokeLinejoin="miter" strokeWidth="2.5" stroke="#cec3b4" />
+                      <path d="M 6 6 L 18 18 M 18 6 L 6 18" fill="transparent" strokeLinecap="butt" strokeLinejoin="miter" strokeWidth="2.5" stroke="var(--nav-pill-icon)" />
                     </svg>
                   ) : (
                     <HamburgerIcon />
                   )}
                 </div>
               </button>
+              {!isCompact && !isMobile && (
+                <div ref={labelRef} className="nav-page-label-wrap" onMouseEnter={handleDropdownEnter} onMouseLeave={handleDropdownLeave}>
+                  <span className="nav-page-label">
+                    {pathname === '/' ? 'HOME' : pathname === '/shop' ? 'SHOP' : pathname === '/about' ? 'ABOUT US' : pathname === '/contact' ? 'CONTACT US' : pathname.startsWith('/product/') ? 'PRODUCT DETAILS' : pathname.replace(/^\//, '').replace(/-/g, ' ').toUpperCase() || 'HOME'}
+                  </span>
+                </div>
+              )}
               <div className="nav-spacer" />
             </div>
 
@@ -202,11 +245,42 @@ export function Navbar({ forceDark }: NavbarProps = {}) {
             </div>
           </div>
         </div>
+        {/* Scroll progress bar — fills as user scrolls through hero */}
+        {pathname === '/' && (
+          <div style={{ position: 'relative', width: '100%', height: 2, backgroundColor: 'transparent', overflow: 'hidden' }}>
+            <div
+              style={{
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                height: '100%',
+                width: `${heroProgress * 100}%`,
+                backgroundColor: '#987000',
+                transition: 'width 0.1s linear',
+              }}
+            />
+          </div>
+        )}
       </div>
       </div>
 
       {/* Fullscreen navigation menu — rendered outside nav-container to avoid overflow:clip */}
       <FullscreenMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
+
+      {/* Page dropdown — rendered outside nav-container to avoid overflow:clip */}
+      {!isCompact && !isMobile && (
+        <div
+          className={`nav-page-dropdown ${pageDropdownOpen ? 'nav-page-dropdown-open' : ''}`}
+          style={{ top: dropdownPos.top, left: dropdownPos.left }}
+          onMouseEnter={handleDropdownEnter}
+          onMouseLeave={handleDropdownLeave}
+        >
+          <Link to="/" className="nav-page-dropdown-item" onClick={() => setPageDropdownOpen(false)}>HOME</Link>
+          <Link to="/shop" className="nav-page-dropdown-item" onClick={() => setPageDropdownOpen(false)}>SHOP</Link>
+          <Link to="/about" className="nav-page-dropdown-item" onClick={() => setPageDropdownOpen(false)}>ABOUT US</Link>
+          <Link to="/contact" className="nav-page-dropdown-item" onClick={() => setPageDropdownOpen(false)}>CONTACT US</Link>
+        </div>
+      )}
     </>
   );
 }

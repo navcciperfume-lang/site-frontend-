@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Footer } from '../components/layout/Footer';
+import { InnerPageNavigation } from '../components/layout/InnerPageNavigation';
 import { NewsletterAndInstagram } from '../components/sections/NewsletterAndInstagram';
+import { SEO } from '../components/ui/SEO';
 import { API_CONFIG } from '../config';
 
 const WP_API = 'http://navcci.local/wp-json/navcci/v1';
@@ -35,25 +37,26 @@ const inputStyle = (hasError?: boolean): React.CSSProperties => ({
   fontWeight: 400,
   letterSpacing: '0.01em',
   lineHeight: '1em',
-  backgroundColor: '#fff',
+  backgroundColor: 'var(--page-bg)',
   borderRadius: 0,
-  border: hasError ? '1px solid #c0392b' : '1px solid rgba(23, 23, 19, 0.14)',
+  border: hasError ? '1px solid #c0392b' : '1px solid var(--page-border)',
   height: 48,
   width: '100%',
   paddingLeft: 16,
   paddingRight: 16,
-  color: '#171713',
+  color: 'var(--page-text-primary)',
   outline: 'none',
   boxSizing: 'border-box' as const,
+  transition: 'border-color 0.2s ease',
 });
 
 const labelStyle: React.CSSProperties = {
   fontFamily: '"Instrument Sans", sans-serif',
-  fontSize: 13,
+  fontSize: 11,
   fontWeight: 500,
-  letterSpacing: '0.03em',
+  letterSpacing: '0.1em',
   lineHeight: '1em',
-  color: '#171713',
+  color: 'var(--page-text-primary)',
   textTransform: 'uppercase' as const,
   marginBottom: 8,
   display: 'block',
@@ -124,51 +127,22 @@ export function Contact() {
       style={{
         minHeight: '100vh',
         width: '100%',
-        backgroundColor: '#f4f1ea',
+        backgroundColor: 'var(--page-bg)',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
+        transition: 'background-color var(--theme-transition)',
       }}
     >
-      {/* Hero */}
-      <motion.section
-        {...sectionAnim}
-        style={{
-          padding: '120px 32px 64px',
-          width: '100%',
-          maxWidth: 1280,
-          textAlign: 'center',
-        }}
-      >
-        <p style={{
-          fontFamily: '"Instrument Sans", sans-serif',
-          fontSize: 13,
-          fontWeight: 500,
-          letterSpacing: '0.12em',
-          lineHeight: '1.2em',
-          color: '#a1968a',
-          textTransform: 'uppercase',
-          margin: '0 0 16px',
-        }}>
-          get in touch
-        </p>
-        <h1 style={{
-          fontFamily: '"Instrument Serif", serif',
-          fontSize: 48,
-          fontWeight: 400,
-          lineHeight: '1.1em',
-          color: '#171713',
-          margin: 0,
-        }}>
-          Contact
-        </h1>
-      </motion.section>
+      <SEO title="Contact Us" description="Get in touch with NAVCCI. We'd love to hear from you about our luxury fragrance collection." />
+    >
+      <InnerPageNavigation title="CONTACT" backTo="/" variant="compact" />
 
       {/* Two-column layout */}
       <div style={{
         width: '100%',
         maxWidth: 1280,
-        padding: '0 32px 96px',
+        padding: '48px 32px 96px',
         display: 'flex',
         flexDirection: 'column',
         gap: 48,
@@ -187,12 +161,12 @@ export function Contact() {
           <div>
             <h2 style={{
               fontFamily: '"Instrument Sans", sans-serif',
-              fontSize: 14,
+              fontSize: 11,
               fontWeight: 600,
-              letterSpacing: '0.14em',
+              letterSpacing: '0.12em',
               lineHeight: '1em',
               textTransform: 'uppercase',
-              color: '#171713',
+              color: 'var(--page-text-primary)',
               margin: '0 0 24px',
             }}>
               Contact Details
@@ -205,8 +179,8 @@ export function Contact() {
                   <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z" />
                 </svg>
                 <div>
-                  <p style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 12, fontWeight: 500, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#817767', margin: '0 0 4px' }}>Phone</p>
-                  <p style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 15, color: '#171713', margin: 0 }}>+91 8979 700 700</p>
+                  <p style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 12, fontWeight: 500, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--page-text-secondary)', margin: '0 0 4px' }}>Phone</p>
+                  <p style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 15, color: 'var(--page-text-primary)', margin: 0 }}>+91 8979 700 700</p>
                 </div>
               </div>
 
@@ -217,8 +191,8 @@ export function Contact() {
                   <path d="M22 7L13.03 12.7a1.94 1.94 0 01-2.06 0L2 7" />
                 </svg>
                 <div>
-                  <p style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 12, fontWeight: 500, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#817767', margin: '0 0 4px' }}>Email</p>
-                  <p style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 15, color: '#171713', margin: 0 }}>navccifashion@gmail.com</p>
+                  <p style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 12, fontWeight: 500, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--page-text-secondary)', margin: '0 0 4px' }}>Email</p>
+                  <p style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 15, color: 'var(--page-text-primary)', margin: 0 }}>navccifashion@gmail.com</p>
                 </div>
               </div>
 
@@ -229,8 +203,8 @@ export function Contact() {
                   <circle cx="12" cy="10" r="3" />
                 </svg>
                 <div>
-                  <p style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 12, fontWeight: 500, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#817767', margin: '0 0 4px' }}>Address</p>
-                  <p style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 15, color: '#171713', margin: 0, lineHeight: 1.6 }}>Shop No. 02, Main Market,<br />Kamla Nagar, Agra - 282005</p>
+                  <p style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 12, fontWeight: 500, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--page-text-secondary)', margin: '0 0 4px' }}>Address</p>
+                  <p style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 15, color: 'var(--page-text-primary)', margin: 0, lineHeight: 1.6 }}>Shop No. 02, Main Market,<br />Kamla Nagar, Agra - 282005</p>
                 </div>
               </div>
             </div>
@@ -240,12 +214,12 @@ export function Contact() {
           <div>
             <h2 style={{
               fontFamily: '"Instrument Sans", sans-serif',
-              fontSize: 14,
+              fontSize: 11,
               fontWeight: 600,
-              letterSpacing: '0.14em',
+              letterSpacing: '0.12em',
               lineHeight: '1em',
               textTransform: 'uppercase',
-              color: '#171713',
+              color: 'var(--page-text-primary)',
               margin: '0 0 20px',
             }}>
               Follow Us
@@ -265,29 +239,29 @@ export function Contact() {
                   rel="noopener noreferrer"
                   aria-label={social.label}
                   style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: '50%',
-                    border: '1px solid rgba(23,23,19,0.15)',
+                    width: 36,
+                    height: 36,
+                    borderRadius: 0,
+                    border: '1px solid rgba(23,23,19,0.1)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    color: '#171713',
+                    color: 'var(--page-text-primary)',
                     textDecoration: 'none',
-                    transition: 'all 0.2s ease',
+                    transition: 'all 0.18s ease',
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.backgroundColor = '#171713';
+                    e.currentTarget.style.backgroundColor = '#1a1a1a';
                     e.currentTarget.style.color = '#f4f1ea';
-                    e.currentTarget.style.borderColor = '#171713';
+                    e.currentTarget.style.borderColor = '#1a1a1a';
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.backgroundColor = 'transparent';
-                    e.currentTarget.style.color = '#171713';
-                    e.currentTarget.style.borderColor = 'rgba(23,23,19,0.15)';
+                    e.currentTarget.style.color = '#1a1a1a';
+                    e.currentTarget.style.borderColor = 'rgba(23,23,19,0.1)';
                   }}
                 >
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                     {social.icon}
                   </svg>
                 </a>
@@ -384,7 +358,7 @@ export function Contact() {
               type="submit"
               disabled={status === 'loading' || status === 'success'}
               style={{
-                backgroundColor: '#171713',
+                backgroundColor: '#1a1a1a',
                 borderRadius: 0,
                 height: 48,
                 display: 'flex',
@@ -394,16 +368,16 @@ export function Contact() {
                 cursor: (status === 'loading' || status === 'success') ? 'default' : 'pointer',
                 marginTop: 8,
                 opacity: (status === 'loading' || status === 'success') ? 0.6 : 1,
-                transition: 'opacity 0.2s ease',
+                transition: 'opacity 0.18s ease',
               }}
               onMouseEnter={(e) => { if (status === 'idle') e.currentTarget.style.opacity = '0.85'; }}
               onMouseLeave={(e) => { if (status === 'idle') e.currentTarget.style.opacity = '1'; }}
             >
               <span style={{
                 fontFamily: '"Instrument Sans", sans-serif',
-                fontSize: 13,
+                fontSize: 12,
                 fontWeight: 500,
-                letterSpacing: '0.03em',
+                letterSpacing: '0.06em',
                 lineHeight: '1em',
                 color: '#fafafa',
                 textTransform: 'uppercase' as const,
@@ -425,6 +399,94 @@ export function Contact() {
           </form>
         </motion.div>
       </div>
+
+      {/* Corporate Gifting / Bulk Orders */}
+      <motion.div
+        {...sectionAnim}
+        style={{
+          width: '100%',
+          maxWidth: 1280,
+          padding: '0 32px 96px',
+        }}
+      >
+        <a
+          href="https://wa.me/918979700700?text=Hi%20NAVCCI%2C%20I%27m%20interested%20in%20corporate%20gifting%20%2F%20bulk%20orders."
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 24,
+            width: '100%',
+            padding: '40px 48px',
+            backgroundColor: '#f4f1ea',
+            border: '1px solid rgba(23,23,19,0.08)',
+            textDecoration: 'none',
+            boxSizing: 'border-box',
+            transition: 'background-color 0.3s ease, border-color 0.3s ease',
+          }}
+          className="corporate-gifting-cta"
+        >
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <span style={{
+              fontFamily: '"Instrument Sans", sans-serif',
+              fontSize: 11,
+              fontWeight: 600,
+              letterSpacing: '0.12em',
+              lineHeight: '1em',
+              textTransform: 'uppercase',
+              color: '#817767',
+            }}>
+              Corporate Gifting & Bulk Orders
+            </span>
+            <h2 style={{
+              fontFamily: '"Instrument Serif", serif',
+              fontSize: 32,
+              fontWeight: 400,
+              lineHeight: '1.1em',
+              color: '#1a1a1a',
+              margin: 0,
+            }}>
+              Weddings, Parties &<br />Corporate Events
+            </h2>
+            <p style={{
+              fontFamily: '"Instrument Sans", sans-serif',
+              fontSize: 14,
+              lineHeight: 1.6,
+              color: '#524a40',
+              margin: 0,
+              maxWidth: 420,
+            }}>
+              Looking for customised gifting solutions or bulk orders? We offer exclusive pricing and personalised packaging for weddings, corporate events, and special occasions.
+            </p>
+          </div>
+          <div style={{
+            flexShrink: 0,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 10,
+            backgroundColor: '#25D366',
+            padding: '14px 28px',
+            borderRadius: 64,
+          }}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff">
+              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+            </svg>
+            <span style={{
+              fontFamily: '"Instrument Sans", sans-serif',
+              fontSize: 13,
+              fontWeight: 600,
+              letterSpacing: '0.04em',
+              color: '#fff',
+              textTransform: 'uppercase',
+              whiteSpace: 'nowrap',
+            }}>
+              Chat on WhatsApp
+            </span>
+          </div>
+        </a>
+      </motion.div>
 
       {/* Google Map */}
       <motion.div
@@ -458,6 +520,19 @@ export function Contact() {
           .contact-two-col > * {
             flex: 1;
             min-width: 0;
+          }
+        }
+        .corporate-gifting-cta:hover {
+          border-color: rgba(23,23,19,0.2) !important;
+        }
+        @media (max-width: 809.98px) {
+          .corporate-gifting-cta {
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            padding: 32px 24px !important;
+          }
+          .corporate-gifting-cta h2 {
+            font-size: 26px !important;
           }
         }
       `}</style>

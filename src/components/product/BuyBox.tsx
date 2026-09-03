@@ -1,4 +1,6 @@
-﻿import { useCart } from '../../context/CartContext';
+﻿import { useState, useCallback } from 'react';
+import { Link } from 'react-router-dom';
+import { useCart } from '../../context/CartContext';
 import { useToast } from '../../context/ToastContext';
 
 interface BuyBoxProps {
@@ -11,6 +13,8 @@ interface BuyBoxProps {
   discount: number;
   image: string;
   scentFeel?: string;
+  /** When true, the "VIEW PRODUCT" link becomes a "SHOP NOW" button that adds to cart + opens drawer */
+  showShopNow?: boolean;
 }
 
 const AddToBagIcon = () => (
@@ -24,9 +28,15 @@ const AddToBagIcon = () => (
   </svg>
 );
 
+const CheckIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+    <path d="M5 13l4 4L19 7" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
 const ArrowRight = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-    <path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="#eeece6" strokeWidth="2.5" strokeLinecap="butt" strokeLinejoin="miter" />
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" className="buybox-arrow">
+    <path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 
@@ -40,21 +50,27 @@ export function BuyBox({
   discount,
   image,
   scentFeel,
+  showShopNow = false,
 }: BuyBoxProps) {
   const { addItem } = useCart();
   const { addToast } = useToast();
+  const [justAdded, setJustAdded] = useState(false);
 
-  const handleAddToCart = () => {
+  const handleAddToCart = useCallback(() => {
+    if (justAdded) return;
     addItem({ id, name, category, salePrice, originalPrice, image, scentFeel }, { openDrawer: false });
-    addToast('Your product has been added to cart!', 'success', image);
-  };
+    addToast(`${name} added to bag`, 'success', image, true);
+    setJustAdded(true);
+    setTimeout(() => setJustAdded(false), 1800);
+  }, [justAdded, id, name, category, salePrice, originalPrice, image, scentFeel, addItem, addToast]);
 
-  const handleShopNow = () => {
-    addItem({ id, name, category, salePrice, originalPrice, image, scentFeel });
-    addToast('Your product has been added to cart!', 'success', image);
-  };
+  const handleShopNow = useCallback(() => {
+    addItem({ id, name, category, salePrice, originalPrice, image, scentFeel }, { openDrawer: true });
+    addToast(`${name} added to bag`, 'success', image, true);
+  }, [id, name, category, salePrice, originalPrice, image, scentFeel, addItem, addToast]);
 
   return (
+    <>
     <div
       style={{
         backgroundColor: 'transparent',
@@ -110,7 +126,7 @@ export function BuyBox({
             fontSize: 32,
             fontWeight: 400,
             lineHeight: '1em',
-            color: '#171713',
+            color: '#1a1a1a',
             margin: 0,
           }}
         >
@@ -119,7 +135,7 @@ export function BuyBox({
 
         {/* Price row */}
         <div style={{ display: 'flex', flexFlow: 'row', alignItems: 'center', gap: 10 }}>
-          <p style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 20, fontWeight: 600, color: '#171713', margin: 0 }}>
+          <p style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 20, fontWeight: 600, color: '#1a1a1a', margin: 0 }}>
             ${salePrice}
           </p>
           <p
@@ -160,74 +176,157 @@ export function BuyBox({
             padding: 0,
             flex: '1 1 0',
             minWidth: 0,
-            backgroundColor: 'transparent',
-            border: '1px solid #171713',
-            borderRadius: 64,
+            backgroundColor: justAdded ? '#228B22' : 'transparent',
+            border: justAdded ? 'none' : '1px solid rgba(23, 23, 19, 0.2)',
+            borderRadius: 0,
             display: 'flex',
             justifyContent: 'center',
             alignItems: 'center',
             gap: 8,
-            cursor: 'pointer',
-            color: '#171713',
+            cursor: justAdded ? 'default' : 'pointer',
+            color: justAdded ? '#fff' : '#1a1a1a',
+            transition: 'background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease',
           }}
-          aria-label="Add to cart"
+          onMouseEnter={(e) => { if (!justAdded) { e.currentTarget.style.backgroundColor = '#1a1a1a'; e.currentTarget.style.color = '#f4f1ea'; e.currentTarget.style.borderColor = '#1a1a1a'; } }}
+          onMouseLeave={(e) => { if (!justAdded) { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = '#1a1a1a'; e.currentTarget.style.borderColor = 'rgba(23, 23, 19, 0.2)'; } }}
+          aria-label={justAdded ? `${name} added to bag` : 'Add to cart'}
         >
-          <span
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              fontFamily: '"Instrument Sans", sans-serif',
-              fontSize: 13,
-              fontWeight: 500,
-              lineHeight: '1em',
-              letterSpacing: '0.03em',
-              color: '#171713',
-              textTransform: 'uppercase',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            ADD TO CART
-          </span>
-          <AddToBagIcon />
+          {justAdded ? (
+            <>
+              <span
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  fontFamily: '"Instrument Sans", sans-serif',
+                  fontSize: 12,
+                  fontWeight: 600,
+                  lineHeight: '1em',
+                  letterSpacing: '0.06em',
+                  textTransform: 'uppercase' as const,
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                ADDED TO BAG
+              </span>
+              <CheckIcon />
+            </>
+          ) : (
+            <>
+              <span
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  fontFamily: '"Instrument Sans", sans-serif',
+                  fontSize: 12,
+                  fontWeight: 600,
+                  lineHeight: '1em',
+                  letterSpacing: '0.06em',
+                  textTransform: 'uppercase' as const,
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                ADD TO CART
+              </span>
+              <AddToBagIcon />
+            </>
+          )}
         </button>
 
-        <button
-          type="button"
-          onClick={handleShopNow}
+        {showShopNow ? (
+          <button
+            type="button"
+            onClick={handleShopNow}
+            className="buybox-shop-btn"
+            style={{
+              height: 48,
+              padding: 0,
+              flex: '1 1 0',
+              minWidth: 0,
+              backgroundColor: '#1a1a1a',
+              border: 'none',
+              borderRadius: 0,
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              gap: 8,
+              cursor: 'pointer',
+              color: '#f4f1ea',
+              transition: 'opacity 0.18s ease',
+            }}
+            onMouseEnter={(e) => { e.currentTarget.style.opacity = '0.85'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.opacity = '1'; }}
+          >
+            <span
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                fontFamily: '"Instrument Sans", sans-serif',
+                fontSize: 12,
+                fontWeight: 600,
+                lineHeight: '1em',
+                letterSpacing: '0.06em',
+                textTransform: 'uppercase' as const,
+                whiteSpace: 'nowrap',
+              }}
+            >
+              SHOP NOW
+            </span>
+            <ArrowRight />
+          </button>
+        ) : (
+        <Link
+          to={`/product/${id}`}
+          className="buybox-shop-btn"
           style={{
             height: 48,
             padding: 0,
             flex: '1 1 0',
             minWidth: 0,
-            backgroundColor: '#171713',
+            backgroundColor: '#1a1a1a',
             border: 'none',
-            borderRadius: 64,
+            borderRadius: 0,
             display: 'flex',
             justifyContent: 'center',
             alignItems: 'center',
             gap: 8,
             cursor: 'pointer',
+            color: '#f4f1ea',
+            transition: 'opacity 0.18s ease',
+            textDecoration: 'none',
           }}
+          onMouseEnter={(e) => { e.currentTarget.style.opacity = '0.85'; }}
+          onMouseLeave={(e) => { e.currentTarget.style.opacity = '1'; }}
         >
           <span
             style={{
               display: 'flex',
               alignItems: 'center',
               fontFamily: '"Instrument Sans", sans-serif',
-              fontSize: 13,
-              fontWeight: 500,
+              fontSize: 12,
+              fontWeight: 600,
               lineHeight: '1em',
-              letterSpacing: '0.03em',
-              color: '#f4f1ea',
-              textTransform: 'uppercase',
+              letterSpacing: '0.06em',
+              textTransform: 'uppercase' as const,
               whiteSpace: 'nowrap',
             }}
           >
-            SHOP NOW
+            VIEW PRODUCT
           </span>
           <ArrowRight />
-        </button>
+        </Link>
+        )}
       </div>
     </div>
+
+      <style>{`
+        .buybox-shop-btn:hover .buybox-arrow {
+          transform: translateX(3px);
+        }
+        .buybox-arrow {
+          transition: transform 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+          flex-shrink: 0;
+        }
+      `}</style>
+    </>
   );
 }

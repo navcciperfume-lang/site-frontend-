@@ -23,7 +23,7 @@ const ChevronIcon = ({ isOpen }: { isOpen: boolean }) => (
   >
     <path
       d="M6.5 9.5L12.5 15.5L18.5 9.5"
-      stroke="#171713"
+      stroke="#1a1a1a"
       strokeWidth="2.5"
       strokeLinecap="butt"
       strokeLinejoin="miter"
@@ -102,7 +102,7 @@ export function AccordionFAQ({ items }: AccordionFAQProps) {
                   fontWeight: 400,
                   letterSpacing: '-0.02em',
                   lineHeight: '1.6em',
-                  color: '#171713',
+                  color: '#1a1a1a',
                   margin: 0,
                 }}
               >

@@ -10,7 +10,7 @@ export function BrandDetailCard({ detail, className = '' }: BrandDetailCardProps
     <div
       className={`relative flex flex-col ${className}`}
       style={{
-        backgroundColor: '#171713',
+        backgroundColor: '#1a1a1a',
         height: '201px',
         borderRadius: '16px',
         padding: '16px',

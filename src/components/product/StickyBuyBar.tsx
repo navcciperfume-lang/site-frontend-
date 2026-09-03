@@ -14,14 +14,14 @@ interface StickyBuyBarProps {
 
 const CartIcon = () => (
   <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
-    <path d="M12.625 8.25V3.75C12.625 1.679 10.947 0 8.875 0C6.804 0 5.125 1.679 5.125 3.75V8.25M16.481 6.257L17.745 18.257C17.815 18.922 17.294 19.5 16.626 19.5H1.125C0.457 19.5 -0.064 18.922 0.006 18.257L1.269 6.257C1.33 5.685 1.813 5.25 2.388 5.25H15.363C15.938 5.25 16.421 5.685 16.481 6.257Z" stroke="#171713" strokeWidth="2.5" strokeLinecap="butt" strokeLinejoin="miter" />
+    <path d="M12.625 8.25V3.75C12.625 1.679 10.947 0 8.875 0C6.804 0 5.125 1.679 5.125 3.75V8.25M16.481 6.257L17.745 18.257C17.815 18.922 17.294 19.5 16.626 19.5H1.125C0.457 19.5 -0.064 18.922 0.006 18.257L1.269 6.257C1.33 5.685 1.813 5.25 2.388 5.25H15.363C15.938 5.25 16.421 5.685 16.481 6.257Z" stroke="#1a1a1a" strokeWidth="2.5" strokeLinecap="butt" strokeLinejoin="miter" />
   </svg>
 );
 
 const PlusIcon = () => (
   <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
-    <path d="M12 5V19" stroke="#171713" strokeWidth="2.5" strokeLinecap="butt" />
-    <path d="M5 12H19" stroke="#171713" strokeWidth="2.5" strokeLinecap="butt" />
+    <path d="M12 5V19" stroke="#1a1a1a" strokeWidth="2.5" strokeLinecap="butt" />
+    <path d="M5 12H19" stroke="#1a1a1a" strokeWidth="2.5" strokeLinecap="butt" />
   </svg>
 );
 
@@ -81,7 +81,7 @@ export function StickyBuyBar({ id, name, salePrice, originalPrice, image, catego
                 fontSize: 13,
                 fontWeight: 600,
                 textAlign: 'center',
-                color: '#171713',
+                color: '#1a1a1a',
                 margin: 0,
               }}
             >
@@ -110,7 +110,7 @@ export function StickyBuyBar({ id, name, salePrice, originalPrice, image, catego
               fontWeight: 600,
               letterSpacing: '0.14em',
               lineHeight: '1em',
-              color: '#171713',
+              color: '#1a1a1a',
               margin: 0,
               textTransform: 'uppercase',
             }}
@@ -125,7 +125,7 @@ export function StickyBuyBar({ id, name, salePrice, originalPrice, image, catego
           <div
             onClick={() => {
               addItem({ id, name, salePrice, originalPrice, image, category, scentFeel }, { openDrawer: false });
-              addToast('Your product has been added to cart!', 'success', image);
+              addToast(`${name} added to bag`, 'success', image);
             }}
             style={{
               height: 48,
@@ -179,7 +179,7 @@ export function StickyBuyBar({ id, name, salePrice, originalPrice, image, catego
           <div
             onClick={() => {
               addItem({ id, name, salePrice, originalPrice, image, category, scentFeel });
-              addToast('Your product has been added to cart!', 'success', image);
+              addToast(`${name} added to bag`, 'success', image);
             }}
             style={{
               flex: 'none',
