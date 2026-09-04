@@ -31,7 +31,7 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
         position: 'fixed',
         inset: 0,
         zIndex: 9999,
-        backgroundColor: '#fafafa',
+        backgroundColor: '#dedede',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -47,8 +47,8 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
         playsInline
         onEnded={handleEnd}
         style={{
-          maxWidth: '60vw',
-          maxHeight: '60vh',
+          maxWidth: '45vw',
+          maxHeight: '50vh',
           width: 'auto',
           height: 'auto',
         }}
@@ -60,8 +60,8 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
       <style>{`
         @media (max-width: 809.98px) {
           .splash-video {
-            max-width: 80vw !important;
-            max-height: 50vh !important;
+            max-width: 65vw !important;
+            max-height: 40vh !important;
           }
         }
       `}</style>
