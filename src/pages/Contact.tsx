@@ -135,7 +135,6 @@ export function Contact() {
       }}
     >
       <SEO title="Contact Us" description="Get in touch with NAVCCI. We'd love to hear from you about our luxury fragrance collection." />
-    >
       <InnerPageNavigation title="CONTACT" backTo="/" variant="compact" />
 
       {/* Two-column layout */}

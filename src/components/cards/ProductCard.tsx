@@ -68,82 +68,84 @@ export function ProductCard({ product, variant = 'default', imgParallaxX, imgPar
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      <Link to={`/product/${product.slug || product.id}`} className="pcard-media" aria-label={product.name}>
-        <motion.div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            x: imgParallaxX,
-            y: imgParallaxY,
-            zIndex: 0,
-            pointerEvents: 'none',
-          }}
-        >
-          <motion.img
-            src={allImages[0]}
-            alt={product.name}
-            loading="lazy"
-            draggable={false}
-            animate={{ x: isHovered && hasSecondImage ? '-100%' : '0%' }}
-            transition={{ duration: DURATION, ease: EASE }}
-            style={{
-              position: 'absolute',
-              width: 189,
-              height: 264,
-              top: 'calc(50% - 132px)',
-              left: 'calc(50% - 94.5px)',
-              objectFit: 'contain',
-              objectPosition: 'center',
-              pointerEvents: 'none',
-              zIndex: 0,
-            }}
-          />
-        </motion.div>
-
-        {hasSecondImage && (
-          <motion.img
-            src={allImages[1]}
-            alt={product.name}
-            draggable={false}
-            initial={{ x: '100%' }}
-            animate={{ x: isHovered ? '0%' : '100%' }}
-            transition={{ duration: DURATION, ease: EASE }}
+      <div className="pcard-media-wrap">
+        <Link to={`/product/${product.slug || product.id}`} className="pcard-media" aria-label={product.name}>
+          <motion.div
             style={{
               position: 'absolute',
               inset: 0,
-              width: '100%',
-              height: '100%',
-              objectFit: 'cover',
-              objectPosition: 'center',
+              x: imgParallaxX,
+              y: imgParallaxY,
+              zIndex: 0,
               pointerEvents: 'none',
-              zIndex: 1,
             }}
-          />
-        )}
-      </Link>
+          >
+            <motion.img
+              src={allImages[0]}
+              alt={product.name}
+              loading="lazy"
+              draggable={false}
+              animate={{ x: isHovered && hasSecondImage ? '-100%' : '0%' }}
+              transition={{ duration: DURATION, ease: EASE }}
+              style={{
+                position: 'absolute',
+                width: 189,
+                height: 264,
+                top: 'calc(50% - 132px)',
+                left: 'calc(50% - 94.5px)',
+                objectFit: 'contain',
+                objectPosition: 'center',
+                pointerEvents: 'none',
+                zIndex: 0,
+              }}
+            />
+          </motion.div>
 
-      <button
-        type="button"
-        className={`pcard-bag${justAdded ? ' pcard-bag--success' : ''}`}
-        onClick={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          handleAddToCart();
-        }}
-        aria-label={justAdded ? `${product.name} added to bag` : `Add ${product.name} to bag`}
-      >
-        {justAdded ? (
-          <>
-            <span className="pcard-bag-text">ADDED</span>
-            <CheckIcon />
-          </>
-        ) : (
-          <>
-            <span className="pcard-bag-text">ADD TO CART</span>
-            <AddToBagIcon />
-          </>
-        )}
-      </button>
+          {hasSecondImage && (
+            <motion.img
+              src={allImages[1]}
+              alt={product.name}
+              draggable={false}
+              initial={{ x: '100%' }}
+              animate={{ x: isHovered ? '0%' : '100%' }}
+              transition={{ duration: DURATION, ease: EASE }}
+              style={{
+                position: 'absolute',
+                inset: 0,
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+                objectPosition: 'center',
+                pointerEvents: 'none',
+                zIndex: 1,
+              }}
+            />
+          )}
+        </Link>
+
+        <button
+          type="button"
+          className={`pcard-bag${justAdded ? ' pcard-bag--success' : ''}`}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            handleAddToCart();
+          }}
+          aria-label={justAdded ? `${product.name} added to bag` : `Add ${product.name} to bag`}
+        >
+          {justAdded ? (
+            <>
+              <span className="pcard-bag-text">ADDED</span>
+              <CheckIcon />
+            </>
+          ) : (
+            <>
+              <span className="pcard-bag-text">ADD TO CART</span>
+              <AddToBagIcon />
+            </>
+          )}
+        </button>
+      </div>
 
       {product.scentFeel && (
         <p className="pcard-scent">{product.scentFeel}</p>

@@ -84,7 +84,6 @@ export function Faq() {
       }}
     >
       <SEO title="FAQ" description="Frequently asked questions about NAVCCI luxury fragrances — shipping, returns, orders, and more." />
-    >
       <InnerPageNavigation title="FAQ" backTo="/" variant="compact" />
 
       <div

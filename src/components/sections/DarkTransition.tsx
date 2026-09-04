@@ -65,8 +65,8 @@ export function DarkTransition() {
 
     function getBoundaries() {
       const vh = window.innerHeight;
-      const darkZoneStart = promoEl.offsetTop + promoEl.offsetHeight - vh;
-      const darkZoneEnd = igEl.offsetTop + igEl.offsetHeight / 2 - vh / 2;
+      const darkZoneStart = promoEl!.offsetTop + promoEl!.offsetHeight - vh;
+      const darkZoneEnd = igEl!.offsetTop + igEl!.offsetHeight / 2 - vh / 2;
       return { darkZoneStart, darkZoneEnd };
     }
 

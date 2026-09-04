@@ -1043,13 +1043,15 @@ img, svg {
   flex: 1 1 0;
   min-width: 0;
   height: 100%;
-  isolation: isolate;
   transition: transform var(--motion-standard) var(--ease-standard);
 }
 .pcard:hover {
   transform: translateY(-2px);
 }
 
+.pcard-media-wrap {
+  position: relative;
+}
 .pcard-media {
   position: relative;
   display: block;

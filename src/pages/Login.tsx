@@ -97,8 +97,6 @@ export function Login() {
       }}
     >
       <SEO title="Login" description="Sign in to your NAVCCI account to access your orders and preferences." />
-      }}
-    >
       <InnerPageNavigation title="LOGIN" backTo="/" />
       <motion.div
         initial={{ opacity: 0, y: 20 }}
