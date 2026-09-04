@@ -126,7 +126,6 @@ export function ProductCard({ product, variant = 'default', imgParallaxX, imgPar
         <button
           type="button"
           className={`pcard-bag${justAdded ? ' pcard-bag--success' : ''}`}
-          onPointerDown={(e) => { e.stopPropagation(); }}
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();

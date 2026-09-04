@@ -269,7 +269,7 @@ export function Bestsellers() {
           </motion.div>
 
           {/* Desktop carousel */}
-          <div className="hidden md:block w-full relative lg:-mt-28">
+          <div className="hidden md:block w-full relative lg:-mt-28 z-30">
             <div className="w-full relative">
               <div
                 ref={viewportRef}
