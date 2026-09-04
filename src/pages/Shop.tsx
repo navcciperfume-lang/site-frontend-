@@ -18,7 +18,7 @@ const FILTERS: { id: Filter; label: string }[] = [
 ];
 
 export function Shop() {
-  const { products } = useProducts();
+  const { products, loading, error, refetch } = useProducts();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialFilter = (searchParams.get('category') as Filter) || 'all';
   const [filter, setFilter] = useState<Filter>(initialFilter);
@@ -137,7 +137,46 @@ export function Shop() {
       </nav>
 
       <div ref={gridRef}>
-        {visible.length > 0 ? (
+        {loading ? (
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '80px 24px', gap: 16 }}>
+            <div style={{ width: 32, height: 32, border: '2px solid rgba(152,112,0,0.2)', borderTopColor: '#987000', borderRadius: '50%', animation: 'shop-spin 0.8s linear infinite' }} />
+            <p style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 13, color: '#817767', margin: 0, letterSpacing: '0.04em' }}>Loading fragrances...</p>
+            <style>{`@keyframes shop-spin { to { transform: rotate(360deg); } }`}</style>
+          </div>
+        ) : error ? (
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '80px 24px', gap: 16, textAlign: 'center' }}>
+            <svg width="48" height="48" viewBox="0 0 48 48" fill="none" style={{ opacity: 0.4 }}>
+              <circle cx="24" cy="24" r="20" stroke="#817767" strokeWidth="1.5" />
+              <path d="M24 16v10M24 30v2" stroke="#817767" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+            <p style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 15, color: '#655e53', margin: 0 }}>
+              Unable to load fragrances
+            </p>
+            <p style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 13, color: '#817767', margin: 0 }}>
+              Please check your connection and try again.
+            </p>
+            <button
+              type="button"
+              onClick={() => refetch()}
+              style={{
+                marginTop: 8,
+                padding: '12px 28px',
+                backgroundColor: '#1a1a1a',
+                color: '#f4f1ea',
+                fontFamily: '"Instrument Sans", sans-serif',
+                fontSize: 12,
+                fontWeight: 500,
+                letterSpacing: '0.08em',
+                textTransform: 'uppercase' as const,
+                border: 'none',
+                borderRadius: 64,
+                cursor: 'pointer',
+              }}
+            >
+              Try Again
+            </button>
+          </div>
+        ) : visible.length > 0 ? (
           <>
             <p style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 12, fontWeight: 500, letterSpacing: '0.08em', color: 'var(--page-text-secondary, #655e53)', textAlign: 'center', padding: '20px 0 0', margin: 0 }}>
               {visible.length} {visible.length === 1 ? 'FRAGRANCE' : 'FRAGRANCES'}

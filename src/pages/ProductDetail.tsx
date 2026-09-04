@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import { useProducts } from '../hooks/useProducts';
 import { ProductImageCarousel } from '../components/product/ProductImageCarousel';
@@ -15,15 +15,15 @@ import { useAdaptiveProductColor } from '../hooks/useAdaptiveProductColor';
 
 export function ProductDetail() {
   const { id } = useParams();
-  const { products } = useProducts();
+  const { products, loading } = useProducts();
   const product = products.find((p) => p.slug === id || p.id === id);
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (products.length > 0 && !product) {
+    if (!loading && products.length > 0 && !product) {
       navigate('/shop', { replace: true });
     }
-  }, [product, products.length, navigate]);
+  }, [product, products.length, loading, navigate]);
 
   // Adaptive atmosphere color derived from the primary product image
   const primaryImage = product?.images?.[0] ?? product?.image;
@@ -127,7 +127,42 @@ export function ProductDetail() {
     };
   }, [isMobile]);
 
-  if (!product) return null;
+  if (loading) {
+    return (
+      <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16, backgroundColor: '#f4f1ea' }}>
+        <div style={{ width: 32, height: 32, border: '2px solid rgba(152,112,0,0.2)', borderTopColor: '#987000', borderRadius: '50%', animation: 'pd-spin 0.8s linear infinite' }} />
+        <p style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 13, color: '#817767', margin: 0, letterSpacing: '0.04em' }}>Loading product...</p>
+        <style>{`@keyframes pd-spin { to { transform: rotate(360deg); } }`}</style>
+      </div>
+    );
+  }
+
+  if (!product) {
+    return (
+      <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16, backgroundColor: '#f4f1ea', padding: 24, textAlign: 'center' }}>
+        <h1 style={{ fontFamily: '"Instrument Serif", serif', fontSize: 48, fontWeight: 400, color: '#1a1a1a', margin: 0 }}>404</h1>
+        <p style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 15, color: '#655e53', margin: 0 }}>This product doesn't exist or has been removed.</p>
+        <Link
+          to="/shop"
+          style={{
+            marginTop: 8,
+            display: 'inline-block',
+            padding: '12px 28px',
+            backgroundColor: '#1a1a1a',
+            color: '#f4f1ea',
+            fontFamily: '"Instrument Sans", sans-serif',
+            fontSize: 12,
+            fontWeight: 500,
+            letterSpacing: '0.08em',
+            textTransform: 'uppercase',
+            textDecoration: 'none',
+          }}
+        >
+          Browse Fragrances
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen w-full overflow-clip flex flex-col relative" style={{ backgroundColor: 'transparent' }}>

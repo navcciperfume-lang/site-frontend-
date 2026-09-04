@@ -25,6 +25,7 @@ export function Account() {
   });
   const [orders, setOrders] = useState<WcOrder[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
+  const [ordersError, setOrdersError] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -45,9 +46,10 @@ export function Account() {
   useEffect(() => {
     if (activeTab === 'orders' && isLoggedIn()) {
       setOrdersLoading(true);
+      setOrdersError(false);
       getOrders({ perPage: 20 })
         .then((res) => setOrders(res.orders))
-        .catch(() => setOrders([]))
+        .catch(() => { setOrders([]); setOrdersError(true); })
         .finally(() => setOrdersLoading(false));
     }
   }, [activeTab]);
@@ -241,6 +243,73 @@ export function Account() {
               {ordersLoading ? (
                 <div style={{ textAlign: 'center', padding: '48px 0', color: '#817767' }}>
                   Loading orders...
+                </div>
+              ) : ordersError ? (
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    padding: '64px 0',
+                    textAlign: 'center',
+                  }}
+                >
+                  <svg
+                    width="48"
+                    height="48"
+                    viewBox="0 0 48 48"
+                    fill="none"
+                    style={{ marginBottom: 20, opacity: 0.4 }}
+                  >
+                    <circle cx="24" cy="24" r="20" stroke="#817767" strokeWidth="1.5" />
+                    <path d="M24 16v10M24 30v2" stroke="#817767" strokeWidth="2" strokeLinecap="round" />
+                  </svg>
+                  <p
+                    style={{
+                      fontFamily: '"Instrument Sans", sans-serif',
+                      fontSize: 15,
+                      color: '#655e53',
+                      margin: '0 0 4px',
+                    }}
+                  >
+                    Unable to load orders
+                  </p>
+                  <p
+                    style={{
+                      fontFamily: '"Instrument Sans", sans-serif',
+                      fontSize: 13,
+                      color: '#817767',
+                      margin: '0 0 20px',
+                    }}
+                  >
+                    Please check your connection and try again.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOrdersLoading(true);
+                      setOrdersError(false);
+                      getOrders({ perPage: 20 })
+                        .then((res) => setOrders(res.orders))
+                        .catch(() => { setOrders([]); setOrdersError(true); })
+                        .finally(() => setOrdersLoading(false));
+                    }}
+                    style={{
+                      padding: '12px 28px',
+                      backgroundColor: '#1a1a1a',
+                      color: '#f4f1ea',
+                      fontFamily: '"Instrument Sans", sans-serif',
+                      fontSize: 12,
+                      fontWeight: 500,
+                      letterSpacing: '0.06em',
+                      textTransform: 'uppercase',
+                      border: 'none',
+                      borderRadius: 64,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Try Again
+                  </button>
                 </div>
               ) : orders.length === 0 ? (
                 <div
