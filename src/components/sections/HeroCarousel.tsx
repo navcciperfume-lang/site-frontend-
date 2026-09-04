@@ -101,7 +101,7 @@ export function HeroCarousel() {
   }, [current, next]);
 
   return (
-    <div style={{ width: '100%', height: '100vh', position: 'relative' }}>
+    <div className="h-[65vh] md:h-screen" style={{ width: '100%', position: 'relative' }}>
       <div
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
