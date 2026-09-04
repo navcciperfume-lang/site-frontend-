@@ -47,24 +47,15 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
         playsInline
         onEnded={handleEnd}
         style={{
-          maxWidth: '45vw',
-          maxHeight: '50vh',
-          width: 'auto',
-          height: 'auto',
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
         }}
         className="splash-video"
       >
         <source src="/videos/cat_loader_1080p.webm" type="video/webm" />
         <source src="/videos/cat_loader_2x_1440p.mp4" type="video/mp4" />
       </video>
-      <style>{`
-        @media (max-width: 809.98px) {
-          .splash-video {
-            max-width: 65vw !important;
-            max-height: 40vh !important;
-          }
-        }
-      `}</style>
     </div>
   );
 }
