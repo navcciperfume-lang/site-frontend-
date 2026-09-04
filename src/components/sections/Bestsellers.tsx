@@ -450,8 +450,6 @@ export function Bestsellers() {
         .glide-card--active .pcard-bag {
           opacity: 1;
           pointer-events: auto;
-          position: relative;
-          z-index: 10;
         }
         .glide-card--side-near,
         .glide-card--side-far {
