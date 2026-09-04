@@ -1051,6 +1051,7 @@ img, svg {
 
 .pcard-media-wrap {
   position: relative;
+  flex: none;
 }
 .pcard-media {
   position: relative;
