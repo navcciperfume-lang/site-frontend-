@@ -1,0 +1,60 @@
+import { useState, useEffect, useRef } from 'react';
+
+interface SplashScreenProps {
+  onComplete: () => void;
+}
+
+export function SplashScreen({ onComplete }: SplashScreenProps) {
+  const [visible, setVisible] = useState(true);
+  const [fading, setFading] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = ''; };
+  }, []);
+
+  const handleEnd = () => {
+    setFading(true);
+    setTimeout(() => {
+      setVisible(false);
+      document.body.style.overflow = '';
+      onComplete();
+    }, 600);
+  };
+
+  if (!visible) return null;
+
+  return (
+    <div
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 9999,
+        backgroundColor: '#0a0a0a',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        opacity: fading ? 0 : 1,
+        transition: 'opacity 0.6s ease',
+        pointerEvents: fading ? 'none' : 'auto',
+      }}
+    >
+      <video
+        ref={videoRef}
+        autoPlay
+        muted
+        playsInline
+        onEnded={handleEnd}
+        style={{
+          width: '100%',
+          height: '100%',
+          objectFit: 'contain',
+        }}
+      >
+        <source src="/videos/cat_loader_1080p.webm" type="video/webm" />
+        <source src="/videos/cat_loader_2x_1440p.mp4" type="video/mp4" />
+      </video>
+    </div>
+  );
+}

@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route, useLocation, useNavigationType } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, lazy, Suspense } from 'react';
+import { useEffect, lazy, Suspense, useState, useCallback } from 'react';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { NewsletterAndInstagram } from './components/sections/NewsletterAndInstagram';
@@ -11,6 +11,7 @@ import { ToastProvider } from './context/ToastContext';
 import { ToastContainer } from './components/ui/ToastContainer';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { SEO } from './components/ui/SEO';
+import { SplashScreen } from './components/ui/SplashScreen';
 
 const HeroCarousel = lazy(() => import('./components/sections/HeroCarousel').then(m => ({ default: m.HeroCarousel })));
 const Bestsellers = lazy(() => import('./components/sections/Bestsellers').then(m => ({ default: m.Bestsellers })));
@@ -179,12 +180,22 @@ function NotFound() {
 }
 
 function App() {
+  const [splashDone, setSplashDone] = useState(() => {
+    return sessionStorage.getItem('splash-done') === '1';
+  });
+
+  const handleSplashComplete = useCallback(() => {
+    sessionStorage.setItem('splash-done', '1');
+    setSplashDone(true);
+  }, []);
+
   return (
     <ErrorBoundary>
       <BrowserRouter>
         <ProductProvider>
           <CartProvider>
             <ToastProvider>
+              {!splashDone && <SplashScreen onComplete={handleSplashComplete} />}
               <ScrollToTop />
               <Navbar />
               <CartDrawer />
