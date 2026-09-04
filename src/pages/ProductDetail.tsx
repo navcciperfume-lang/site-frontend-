@@ -127,7 +127,7 @@ export function ProductDetail() {
     };
   }, [isMobile]);
 
-  if (loading) {
+  if (loading && products.length === 0) {
     return (
       <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16, backgroundColor: '#f4f1ea' }}>
         <div style={{ width: 32, height: 32, border: '2px solid rgba(152,112,0,0.2)', borderTopColor: '#987000', borderRadius: '50%', animation: 'pd-spin 0.8s linear infinite' }} />

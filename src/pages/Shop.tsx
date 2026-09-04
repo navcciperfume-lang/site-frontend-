@@ -137,13 +137,13 @@ export function Shop() {
       </nav>
 
       <div ref={gridRef}>
-        {loading ? (
+        {loading && products.length === 0 ? (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '80px 24px', gap: 16 }}>
             <div style={{ width: 32, height: 32, border: '2px solid rgba(152,112,0,0.2)', borderTopColor: '#987000', borderRadius: '50%', animation: 'shop-spin 0.8s linear infinite' }} />
             <p style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 13, color: '#817767', margin: 0, letterSpacing: '0.04em' }}>Loading fragrances...</p>
             <style>{`@keyframes shop-spin { to { transform: rotate(360deg); } }`}</style>
           </div>
-        ) : error ? (
+        ) : error && products.length === 0 ? (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '80px 24px', gap: 16, textAlign: 'center' }}>
             <svg width="48" height="48" viewBox="0 0 48 48" fill="none" style={{ opacity: 0.4 }}>
               <circle cx="24" cy="24" r="20" stroke="#817767" strokeWidth="1.5" />
