@@ -31,7 +31,7 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
         position: 'fixed',
         inset: 0,
         zIndex: 9999,
-        backgroundColor: '#dedede',
+        background: 'linear-gradient(135deg, #E3E3E3 0%, #E1E1E1 50%, #DEDEDE 100%)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
