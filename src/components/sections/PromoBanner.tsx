@@ -2,6 +2,7 @@
 import { useRef, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useSiteConfig } from '../../hooks/useSiteConfig';
+import { API_CONFIG } from '../../config';
 
 interface PromoData {
   headingLine1: string;
@@ -30,7 +31,7 @@ export function PromoBanner() {
   const [promo, setPromo] = useState<PromoData>(DEFAULT_PROMO);
 
   useEffect(() => {
-    fetch('http://navcci.local/wp-json/navcci/v1/promo')
+    fetch(`${API_CONFIG.baseUrl}/wp-json/navcci/v1/promo`)
       .then(r => r.ok ? r.json() : null)
       .then(d => d && setPromo(d))
       .catch(() => {});

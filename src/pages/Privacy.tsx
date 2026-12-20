@@ -4,8 +4,9 @@ import { useNavigate } from 'react-router-dom';
 import { Footer } from '../components/layout/Footer';
 import { InnerPageNavigation } from '../components/layout/InnerPageNavigation';
 import { NewsletterAndInstagram } from '../components/sections/NewsletterAndInstagram';
+import { API_CONFIG } from '../config';
 
-const WP_API = 'http://navcci.local/wp-json/navcci/v1';
+const WP_API = `${API_CONFIG.baseUrl}/wp-json/navcci/v1`;
 
 const sectionAnim = {
   initial: { opacity: 0, y: 20 } as const,

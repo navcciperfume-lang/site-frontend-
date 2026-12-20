@@ -12,6 +12,7 @@ import { Footer } from '../components/layout/Footer';
 import { NewsletterAndInstagram } from '../components/sections/NewsletterAndInstagram';
 import { SEO } from '../components/ui/SEO';
 import { useAdaptiveProductColor } from '../hooks/useAdaptiveProductColor';
+import { PRODUCT_VIDEOS } from '../data/productVideos';
 
 export function ProductDetail() {
   const { id } = useParams();
@@ -33,10 +34,12 @@ export function ProductDetail() {
   const heroGridRef = useRef<HTMLDivElement>(null);
   const buyBoxRef = useRef<HTMLDivElement>(null);
   const notesRef = useRef<HTMLDivElement>(null);
+  const atmoRef = useRef<HTMLDivElement>(null);
   const [navHeight, setNavHeight] = useState(0);
   const [morphProgress, setMorphProgress] = useState(0);
   const [showBar, setShowBar] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [atmoHeight, setAtmoHeight] = useState<number | null>(null);
 
   useEffect(() => {
     const check = () => setIsMobile(window.innerWidth <= 809.98);
@@ -83,6 +86,28 @@ export function ProductDetail() {
       window.removeEventListener('resize', update);
     };
   }, []);
+
+  /* ── Stretch atmosphere gradient down to the bottom of the last
+     product image (media column) so the background color reaches it. ── */
+  useEffect(() => {
+    if (!product) return;
+    const atmo = atmoRef.current;
+    const media = imageRef.current;
+    if (!atmo || !media) return;
+    const update = () => {
+      const top = atmo.getBoundingClientRect().top;
+      const bottom = media.getBoundingClientRect().bottom;
+      setAtmoHeight(Math.max(0, Math.round(bottom - top)));
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(media);
+    window.addEventListener('resize', update, { passive: true });
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', update);
+    };
+  }, [product?.id]);
 
   const reducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -200,15 +225,20 @@ export function ProductDetail() {
           The product photography itself is never tinted — this is purely the
           background environment reacting to the product's character. */}
       <div
+        ref={atmoRef}
         className="pd-atmosphere"
         style={{
           opacity: atmosphereReady && atmosphereColor ? 1 : 0,
+          height: atmoHeight ? `${atmoHeight}px` : undefined,
           '--pd-atmo-color': atmosphereColor ?? 'transparent',
         } as React.CSSProperties}
         aria-hidden="true"
       />
 
-      <div className="pd-scope">
+      <div
+        className="pd-scope"
+        style={{ '--pd-nav-h': `${navHeight}px` } as React.CSSProperties}
+      >
         {/* Hero grid — normal document flow, no sticky wrapper */}
         <div ref={heroGridRef} className="product-hero-grid">
           <div ref={imageRef} className="product-hero-media">
@@ -265,6 +295,7 @@ export function ProductDetail() {
             notesDescription={product.notesDescription}
             productName={product.name}
             posterImage={product.images[1] ?? product.image}
+            videoSrc={PRODUCT_VIDEOS[product.slug] ?? PRODUCT_VIDEOS['just-be-you']}
             navHeight={navHeight}
           />
         </div>

@@ -138,20 +138,53 @@ export function Checkout() {
   const shipping = delivery === 'express' ? 15 : 0;
   const total = subtotal + shipping;
 
-  // Sticky: dynamic top for navbar
+  // Sticky: pin flush under the navbar. Track its *visual* bottom (rect, not
+  // offsetHeight) so the bar follows the nav's slide/hide transform and snaps
+  // to 0 with no gap once the nav scrolls away.
   useEffect(() => {
     const el = filtersRef.current;
-    if (!el) return;
-    const update = () => {
-      const nav = document.querySelector('.nav-container') as HTMLElement | null;
-      if (nav) el.style.top = nav.offsetHeight + 'px';
+    const nav = document.querySelector('.nav-container') as HTMLElement | null;
+    if (!el || !nav) return;
+
+    let raf = 0;
+    let deadline = 0;
+    let applied = '';
+
+    const apply = () => {
+      const bottom = Math.max(0, Math.round(nav.getBoundingClientRect().bottom));
+      const next = `${bottom}px`;
+      if (next !== applied) {
+        applied = next;
+        el.style.top = next;
+      }
     };
-    update();
-    window.addEventListener('resize', update, { passive: true });
-    window.addEventListener('scroll', update, { passive: true });
+
+    const tick = () => {
+      raf = 0;
+      apply();
+      if (performance.now() < deadline) raf = requestAnimationFrame(tick);
+    };
+
+    // Keep tracking briefly after the last event so the bar stays glued to the
+    // nav through its 0.35s transition even after scrolling stops.
+    const schedule = () => {
+      deadline = performance.now() + 450;
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+
+    apply();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+    nav.addEventListener('transitionrun', schedule);
+    nav.addEventListener('transitionend', schedule);
+    nav.addEventListener('transitioncancel', schedule);
     return () => {
-      window.removeEventListener('resize', update);
-      window.removeEventListener('scroll', update);
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      nav.removeEventListener('transitionrun', schedule);
+      nav.removeEventListener('transitionend', schedule);
+      nav.removeEventListener('transitioncancel', schedule);
     };
   }, []);
 

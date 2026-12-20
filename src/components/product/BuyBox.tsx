@@ -177,7 +177,7 @@ export function BuyBox({
             flex: '1 1 0',
             minWidth: 0,
             backgroundColor: justAdded ? '#228B22' : 'transparent',
-            border: justAdded ? 'none' : '1px solid rgba(23, 23, 19, 0.2)',
+            border: justAdded ? 'none' : '1px solid rgba(23, 23, 19, 0.32)',
             borderRadius: 0,
             display: 'flex',
             justifyContent: 'center',
@@ -188,7 +188,7 @@ export function BuyBox({
             transition: 'background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease',
           }}
           onMouseEnter={(e) => { if (!justAdded) { e.currentTarget.style.backgroundColor = '#1a1a1a'; e.currentTarget.style.color = '#f4f1ea'; e.currentTarget.style.borderColor = '#1a1a1a'; } }}
-          onMouseLeave={(e) => { if (!justAdded) { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = '#1a1a1a'; e.currentTarget.style.borderColor = 'rgba(23, 23, 19, 0.2)'; } }}
+          onMouseLeave={(e) => { if (!justAdded) { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = '#1a1a1a'; e.currentTarget.style.borderColor = 'rgba(23, 23, 19, 0.32)'; } }}
           aria-label={justAdded ? `${name} added to bag` : 'Add to cart'}
         >
           {justAdded ? (

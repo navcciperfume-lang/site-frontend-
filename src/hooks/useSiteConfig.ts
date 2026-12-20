@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { siteConfig as staticSiteConfig } from '../data/site';
 import type { SiteConfig } from '../types';
+import { API_CONFIG } from '../config';
 
-const WP_API = 'http://navcci.local/wp-json/navcci/v1';
+const WP_API = `${API_CONFIG.baseUrl}/wp-json/navcci/v1`;
 
 export function useSiteConfig(): SiteConfig {
   const [config, setConfig] = useState<SiteConfig>(staticSiteConfig);

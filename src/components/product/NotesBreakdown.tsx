@@ -7,9 +7,10 @@ interface NotesBreakdownProps {
   productName: string;
   posterImage: string;
   navHeight: number;
+  videoSrc: string;
 }
 
-export function NotesBreakdown({ notes, notesDescription, productName, posterImage }: NotesBreakdownProps) {
+export function NotesBreakdown({ notes, notesDescription, productName, posterImage, videoSrc }: NotesBreakdownProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [activeIdx, setActiveIdx] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
@@ -71,8 +72,8 @@ export function NotesBreakdown({ notes, notesDescription, productName, posterIma
         <h3 className="scent-note-title">{note.title}</h3>
         <p className="scent-note-caption">{note.caption}</p>
       </header>
-      <figure className="scent-note-figure">
-        <img src={note.image} alt="" loading="lazy" draggable={false} />
+       <figure className="scent-note-figure">
+         <img src={note.image} alt="" loading="lazy" draggable={false} />
       </figure>
       <div className="scent-note-body">
         <p className="scent-note-label">Notes</p>
@@ -85,7 +86,7 @@ export function NotesBreakdown({ notes, notesDescription, productName, posterIma
     <section className="scent-section">
       <div className="scent-video-band">
         <video autoPlay muted loop playsInline poster={posterImage} aria-label={`${productName} in wear`}>
-          <source src="https://framerusercontent.com/assets/iQQRxOYG80S159pyzSMm8zDSMeE.mp4" type="video/mp4" />
+          <source src={videoSrc} type="video/mp4" />
         </video>
       </div>
 

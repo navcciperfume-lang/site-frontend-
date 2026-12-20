@@ -13,6 +13,8 @@ interface ProductCardProps {
   imgParallaxX?: MotionValue<number>;
   /** MotionValue for image Y parallax (from Bestsellers carousel) */
   imgParallaxY?: MotionValue<number>;
+  /** Keep the primary image visible when this card is hovered. */
+  disableHoverImageSwap?: boolean;
 }
 
 const AddToBagIcon = () => (
@@ -37,7 +39,7 @@ const CheckIcon = () => (
 const DURATION = 0.5;
 const EASE = [0.4, 0, 0.2, 1] as const;
 
-export function ProductCard({ product, variant = 'default', imgParallaxX, imgParallaxY }: ProductCardProps) {
+export function ProductCard({ product, variant = 'default', imgParallaxX, imgParallaxY, disableHoverImageSwap = false }: ProductCardProps) {
   const allImages = product.images && product.images.length > 1 ? product.images : [product.image];
   const hasSecondImage = allImages.length > 1;
   const [isHovered, setIsHovered] = useState(false);
@@ -85,16 +87,13 @@ export function ProductCard({ product, variant = 'default', imgParallaxX, imgPar
               alt={product.name}
               loading="lazy"
               draggable={false}
-              animate={{ x: isHovered && hasSecondImage ? '-100%' : '0%' }}
+              animate={{ x: isHovered && hasSecondImage && !disableHoverImageSwap ? '-100%' : '0%' }}
               transition={{ duration: DURATION, ease: EASE }}
               style={{
                 position: 'absolute',
-                width: 189,
-                height: 264,
-                top: 'calc(50% - 132px)',
-                left: 'calc(50% - 94.5px)',
-                objectFit: 'contain',
-                objectPosition: 'center',
+                inset: 0,
+                width: '100%',
+                height: '100%',
                 pointerEvents: 'none',
                 zIndex: 0,
               }}
@@ -107,15 +106,13 @@ export function ProductCard({ product, variant = 'default', imgParallaxX, imgPar
               alt={product.name}
               draggable={false}
               initial={{ x: '100%' }}
-              animate={{ x: isHovered ? '0%' : '100%' }}
+              animate={{ x: isHovered && !disableHoverImageSwap ? '0%' : '100%' }}
               transition={{ duration: DURATION, ease: EASE }}
               style={{
                 position: 'absolute',
                 inset: 0,
                 width: '100%',
                 height: '100%',
-                objectFit: 'cover',
-                objectPosition: 'center',
                 pointerEvents: 'none',
                 zIndex: 1,
               }}

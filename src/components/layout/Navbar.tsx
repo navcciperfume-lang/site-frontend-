@@ -1,8 +1,9 @@
 ﻿import { useState, useEffect, useRef, useCallback } from 'react';
-import { useLocation, Link } from 'react-router-dom';
+import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { useSiteConfig } from '../../hooks/useSiteConfig';
 import { FullscreenMenu } from './FullscreenMenu';
 import { useCart } from '../../context/CartContext';
+import { loginUser } from '../../services/auth';
 
 const HamburgerIcon = () => (
   <svg display="block" role="presentation" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style={{ width: 24, height: 24 }}>
@@ -18,17 +19,32 @@ const HamburgerIcon = () => (
   </svg>
 );
 
-const SearchIcon = () => (
+const ProfileIcon = () => (
   <svg display="block" role="presentation" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style={{ width: 24, height: 24 }}>
+    <circle cx="12" cy="8" r="3.5" fill="transparent" stroke="var(--nav-pill-icon)" strokeWidth="2" />
     <path
-      d="M 18 18 L 12.803 12.803 M 12.803 12.803 C 14.16 11.446 15 9.571 15 7.5 C 15 3.358 11.642 0 7.5 0 C 3.358 0 0 3.358 0 7.5 C 0 11.642 3.358 15 7.5 15 C 9.571 15 11.446 14.16 12.803 12.803 Z"
+      d="M 4.5 20 C 5.2 15.9 7.7 14 12 14 C 16.3 14 18.8 15.9 19.5 20"
       fill="transparent"
-      strokeLinecap="butt"
-      strokeLinejoin="miter"
+      strokeLinecap="round"
+      strokeLinejoin="round"
       strokeWidth="2.5"
       stroke="var(--nav-pill-icon)"
-      transform="translate(3 3)"
     />
+  </svg>
+);
+
+const GoogleMark = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+    <path fill="#4285F4" d="M21.35 12.27c0-.71-.06-1.24-.2-1.79H12v3.39h5.36a4.58 4.58 0 0 1-1.99 3.01v2.5h3.22c1.89-1.74 2.76-4.3 2.76-7.11Z" />
+    <path fill="#34A853" d="M12 21.75c2.7 0 4.97-.89 6.63-2.41l-3.22-2.5c-.9.6-2.04.96-3.41.96-2.61 0-4.83-1.76-5.62-4.13H3.05v2.58A10 10 0 0 0 12 21.75Z" />
+    <path fill="#FBBC05" d="M6.38 13.67a6 6 0 0 1 0-3.34V7.75H3.05a10 10 0 0 0 0 8.5l3.33-2.58Z" />
+    <path fill="#EA4335" d="M12 6.2c1.47 0 2.79.51 3.83 1.5l2.87-2.87C16.97 3.25 14.7 2.25 12 2.25a10 10 0 0 0-8.95 5.5l3.33 2.58C7.17 7.96 9.39 6.2 12 6.2Z" />
+  </svg>
+);
+
+const AppleMark = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M17.05 12.54c-.02-2.08 1.7-3.08 1.78-3.13a3.83 3.83 0 0 0-3.02-1.63c-1.27-.13-2.5.76-3.15.76-.66 0-1.67-.75-2.74-.73a4.04 4.04 0 0 0-3.4 2.07c-1.46 2.53-.37 6.26 1.04 8.3.7 1 1.5 2.1 2.57 2.06 1.03-.04 1.42-.67 2.66-.67 1.24 0 1.6.67 2.68.65 1.11-.02 1.8-1 2.49-2 .79-1.14 1.11-2.25 1.13-2.3-.03-.02-2.01-.77-2.04-3.38ZM14.98 6.43c.57-.69.95-1.65.84-2.61-.82.03-1.81.55-2.4 1.23-.52.6-.98 1.57-.86 2.5.91.07 1.84-.46 2.42-1.12Z" />
   </svg>
 );
 
@@ -91,9 +107,17 @@ export function Navbar({ forceDark }: NavbarProps = {}) {
   const { pathname } = useLocation();
   const isDark = forceDark ?? pathname !== '/';
   const config = useSiteConfig();
+  const navigate = useNavigate();
   const { compact: isCompact, scrolled: isScrolled } = useNavState();
   const [atBestsellers, setAtBestsellers] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [authMethod, setAuthMethod] = useState<'mobile' | 'email'>('mobile');
+  const [mobile, setMobile] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [authError, setAuthError] = useState('');
+  const [authLoading, setAuthLoading] = useState(false);
   const { totalItems, openCart } = useCart();
   const [pageDropdownOpen, setPageDropdownOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.innerWidth <= 809);
@@ -101,6 +125,7 @@ export function Navbar({ forceDark }: NavbarProps = {}) {
   const labelRef = useRef<HTMLDivElement>(null);
   const [dropdownPos, setDropdownPos] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
   const [heroProgress, setHeroProgress] = useState(0);
+  const [pastHeroHalf, setPastHeroHalf] = useState(false);
 
   useEffect(() => {
     const check = () => setIsMobile(window.innerWidth <= 809);
@@ -123,13 +148,50 @@ export function Navbar({ forceDark }: NavbarProps = {}) {
   }, []);
 
   useEffect(() => {
-    if (menuOpen) {
+    if (menuOpen || profileOpen) {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = '';
     }
     return () => { document.body.style.overflow = ''; };
-  }, [menuOpen]);
+  }, [menuOpen, profileOpen]);
+
+  useEffect(() => {
+    if (!profileOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setProfileOpen(false);
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [profileOpen]);
+
+  const openProfile = () => {
+    setAuthError('');
+    setProfileOpen(true);
+  };
+
+  const handleEmailLogin = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!email || !password) {
+      setAuthError('Enter your email and password to continue.');
+      return;
+    }
+    setAuthLoading(true);
+    setAuthError('');
+    try {
+      await loginUser(email, password);
+      setProfileOpen(false);
+      navigate('/account');
+    } catch (error) {
+      setAuthError(error instanceof Error ? error.message : 'Unable to sign in. Please check your details.');
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handleUnavailableLogin = (method: string) => {
+    setAuthError(`${method} sign-in will be available soon. Please use email for now.`);
+  };
 
   useEffect(() => {
     const bestsellers = document.getElementById('bestsellers');
@@ -158,6 +220,35 @@ export function Navbar({ forceDark }: NavbarProps = {}) {
     return () => window.removeEventListener('scroll', onScroll);
   }, [pathname]);
 
+  /* Nav glass: fully clear over the hero, blur + fill only once the user has
+     scrolled past half the carousel height (the hero mounts lazily, so re-measure
+     on a couple of ticks after mount as well as on scroll/resize). */
+  const onHome = pathname === '/';
+  useEffect(() => {
+    if (!onHome) { setPastHeroHalf(false); return; }
+    let raf = 0;
+    const measure = () => {
+      raf = 0;
+      const hero = document.getElementById('hero');
+      const fallback = window.innerWidth < 768 ? window.innerHeight * 0.85 : window.innerHeight;
+      const height = hero ? hero.offsetHeight : fallback;
+      setPastHeroHalf(window.scrollY > height * 0.5);
+    };
+    const schedule = () => { if (!raf) raf = requestAnimationFrame(measure); };
+    measure();
+    const t1 = window.setTimeout(schedule, 300);
+    const t2 = window.setTimeout(schedule, 1000);
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [onHome]);
+
   // Resting state: pill capped at 840px with the promo bar showing.
   // Compact state: pill uncapped, promo collapsed, bar filled so page content
   // no longer shows through around it.
@@ -176,7 +267,15 @@ export function Navbar({ forceDark }: NavbarProps = {}) {
         transform: (isCompact && !menuOpen) || menuOpen ? 'translateY(-100%)' : 'translateY(0)',
       }}
     >
-      <div className="nav-wrapper" style={{ backgroundColor: isScrolled ? 'var(--nav-bg-scrolled)' : 'var(--nav-bg)' }}>
+      <div
+        className="nav-wrapper"
+        style={{
+          backgroundColor: (onHome ? pastHeroHalf : isScrolled) ? 'var(--nav-bg-scrolled)' : 'var(--nav-bg)',
+          ...(onHome && !pastHeroHalf
+            ? { backdropFilter: 'none', WebkitBackdropFilter: 'none' }
+            : {}),
+        }}
+      >
         <div
           className="nav-inner"
           style={{ padding: expanded ? '8px 16px' : '16px 8px 8px' }}
@@ -231,9 +330,9 @@ export function Navbar({ forceDark }: NavbarProps = {}) {
             </div>
 
             <div className="nav-right">
-              <button type="button" className="nav-search-btn" aria-label="Search">
-                <div className="nav-search-icon">
-                  <SearchIcon />
+              <button type="button" className="nav-profile-link" onClick={openProfile} aria-label="Open account sign-in">
+                <div className="nav-profile-icon">
+                  <ProfileIcon />
                 </div>
               </button>
               <button type="button" className="nav-cart-link" onClick={openCart} aria-label="Open cart">
@@ -279,6 +378,110 @@ export function Navbar({ forceDark }: NavbarProps = {}) {
           <Link to="/shop" className="nav-page-dropdown-item" onClick={() => setPageDropdownOpen(false)}>SHOP</Link>
           <Link to="/about" className="nav-page-dropdown-item" onClick={() => setPageDropdownOpen(false)}>ABOUT US</Link>
           <Link to="/contact" className="nav-page-dropdown-item" onClick={() => setPageDropdownOpen(false)}>CONTACT US</Link>
+        </div>
+      )}
+
+      {profileOpen && (
+        <div className="account-modal-backdrop" role="presentation" onMouseDown={() => setProfileOpen(false)}>
+          <section
+            className="account-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="account-modal-title"
+            onMouseDown={(event) => event.stopPropagation()}
+          >
+            <button type="button" className="account-modal-close" onClick={() => setProfileOpen(false)} aria-label="Close sign-in">
+              <span aria-hidden="true">&times;</span>
+            </button>
+            <p className="account-modal-kicker">NAVCCI ACCOUNT</p>
+            <h2 id="account-modal-title">Welcome back</h2>
+            <p className="account-modal-intro">Sign in to track orders, manage your details, and save your preferences.</p>
+
+            <div className="account-modal-methods" role="tablist" aria-label="Sign-in method">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={authMethod === 'mobile'}
+                className={authMethod === 'mobile' ? 'is-active' : ''}
+                onClick={() => { setAuthMethod('mobile'); setAuthError(''); }}
+              >
+                Mobile
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={authMethod === 'email'}
+                className={authMethod === 'email' ? 'is-active' : ''}
+                onClick={() => { setAuthMethod('email'); setAuthError(''); }}
+              >
+                Email
+              </button>
+            </div>
+
+            {authMethod === 'mobile' ? (
+              <form onSubmit={(event) => { event.preventDefault(); handleUnavailableLogin('Mobile OTP'); }}>
+                <label className="account-modal-label" htmlFor="account-mobile">Mobile number</label>
+                <div className="account-mobile-input">
+                  <span>+91</span>
+                  <input
+                    id="account-mobile"
+                    type="tel"
+                    inputMode="numeric"
+                    autoComplete="tel-national"
+                    placeholder="98765 43210"
+                    value={mobile}
+                    onChange={(event) => setMobile(event.target.value.replace(/\D/g, '').slice(0, 10))}
+                    aria-describedby="account-mobile-help"
+                  />
+                </div>
+                <p id="account-mobile-help" className="account-modal-help">We will send a one-time password to your number.</p>
+                <button type="submit" className="account-modal-primary">Continue with mobile</button>
+              </form>
+            ) : (
+              <form onSubmit={handleEmailLogin}>
+                <label className="account-modal-label" htmlFor="account-email">Email address</label>
+                <input
+                  id="account-email"
+                  className="account-modal-input"
+                  type="email"
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                />
+                <label className="account-modal-label" htmlFor="account-password">Password</label>
+                <input
+                  id="account-password"
+                  className="account-modal-input"
+                  type="password"
+                  autoComplete="current-password"
+                  placeholder="Your password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                />
+                <button type="submit" className="account-modal-primary" disabled={authLoading}>
+                  {authLoading ? 'Signing in...' : 'Sign in with email'}
+                </button>
+              </form>
+            )}
+
+            {authError && <p className="account-modal-error" role="alert">{authError}</p>}
+
+            <div className="account-modal-divider"><span>or</span></div>
+            <div className="account-modal-socials">
+              <button type="button" className="account-modal-social account-modal-google" onClick={() => handleUnavailableLogin('Google')}>
+                <GoogleMark />
+                <span>Google</span>
+              </button>
+              <button type="button" className="account-modal-social account-modal-apple" onClick={() => handleUnavailableLogin('Apple ID')}>
+                <AppleMark />
+                <span>Apple ID</span>
+              </button>
+            </div>
+            <p className="account-modal-register">
+              New to NAVCCI? <Link to="/register" onClick={() => setProfileOpen(false)}>Create an account</Link>
+            </p>
+          </section>
         </div>
       )}
     </>

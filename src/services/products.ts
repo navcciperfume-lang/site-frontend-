@@ -22,13 +22,46 @@ const NOTE_IMAGE = {
   wood: '/images/note-wood-cutout.webp',
 };
 
+const PRODUCT_NOTE_IMAGES: Record<string, { opening?: string; heart?: string; dryDown?: string }> = {
+  'just-be-you': {
+    opening: '/images/notes/just-be-you-opening.png',
+    heart: '/images/notes/just-be-you-heart.png',
+    dryDown: '/images/notes/just-be-you-dry-down.png',
+  },
+  'cozy-fox': {
+    opening: '/images/notes/cozy-fox-opening.png',
+    heart: '/images/notes/cozy-fox-heart.png',
+    dryDown: '/images/notes/cozy-fox-dry-down.png',
+  },
+  'musky-forest': {
+    opening: '/images/notes/musky-forest-opening.png',
+    heart: '/images/notes/musky-forest-heart.png',
+    dryDown: '/images/notes/musky-forest-dry-down.png',
+  },
+  'love-drop': {
+    opening: '/images/notes/love-drop-opening.png',
+    heart: '/images/notes/love-drop-heart.png',
+    dryDown: '/images/notes/love-drop-dry-down.png',
+  },
+  'xoom-lady': {
+    opening: '/images/notes/xoom-lady-opening.png',
+    heart: '/images/notes/xoom-lady-heart.png',
+    dryDown: '/images/notes/xoom-lady-dry-down.png',
+  },
+  'teen-hug': {
+    opening: '/images/notes/teen-hug-opening.png',
+    heart: '/images/notes/teen-hug-heart.png',
+    dryDown: '/images/notes/teen-hug-dry-down.png',
+  },
+};
+
 const LOCAL_IMAGES: Record<string, string[]> = {
-  'cozy-fox': ['/images/cozy-fox.png', '/images/cozy-fox-angled.png', '/images/cozy-fox-lifestyle.png'],
-  'xoom-lady': ['/images/xoom-lady.png'],
-  'musky-forest': ['/images/musky-forest.png'],
-  'love-drop': ['/images/love-drop.png'],
-  'teen-hug': ['/images/teen-hug.png'],
-  'just-be-you': ['/images/just-be-you.png'],
+  'cozy-fox': ['/images/cozy-fox-product.png', '/images/cozy-fox-green-label.png', '/images/cozy-fox-still-life.png'],
+  'xoom-lady': ['/images/xoom-lady-dusty-rose.png', '/images/xoom-lady-product.png', '/images/xoom-lady-still-life.png'],
+  'musky-forest': ['/images/musky-forest-luxury.png', '/images/musky-forest-product.png', '/images/musky-forest-still-life.png'],
+  'love-drop': ['/images/love-drop-orange.png', '/images/love-drop-amber.png', '/images/love-drop-still-life.png'],
+  'teen-hug': ['/images/teen-hug-product.png', '/images/teen-hug-luxury.png', '/images/teen-hug-still-life.png'],
+  'just-be-you': ['/images/just-be-you-product.png', '/images/just-be-you-olive.png', '/images/just-be-you-still-life.png'],
 };
 
 function getMeta(meta: { key: string; value: unknown }[], key: string): string {
@@ -41,7 +74,7 @@ function stripHtml(html: string): string {
 }
 
 function fixImageUrl(url: string): string {
-  return url.replace('https://navcci.local', 'http://navcci.local');
+  return url.replace('https://navcci.local', API_CONFIG.baseUrl);
 }
 
 function buildAuthParams(): Record<string, string> {
@@ -92,28 +125,28 @@ function mapProduct(p: WcV3Product): ProductDetail {
 
   const notes: FragranceNote[] = [];
   if (topNotes) {
-    notes.push({
-      title: 'Opening',
-      caption: getMeta(meta, 'opening_caption') || 'Fresh & bright',
-      detail: topNotes,
-      image: NOTE_IMAGE.citrus,
-    });
+      notes.push({
+        title: 'Opening',
+        caption: getMeta(meta, 'opening_caption') || 'Fresh & bright',
+        detail: topNotes,
+        image: PRODUCT_NOTE_IMAGES[slug]?.opening || NOTE_IMAGE.citrus,
+      });
   }
   if (heartNotes) {
-    notes.push({
-      title: 'Heart',
-      caption: getMeta(meta, 'heart_caption') || 'Rich & layered',
-      detail: heartNotes,
-      image: NOTE_IMAGE.floral,
-    });
+      notes.push({
+        title: 'Heart',
+        caption: getMeta(meta, 'heart_caption') || 'Rich & layered',
+        detail: heartNotes,
+        image: PRODUCT_NOTE_IMAGES[slug]?.heart || NOTE_IMAGE.floral,
+      });
   }
   if (baseNotes) {
-    notes.push({
-      title: 'Dry Down',
-      caption: getMeta(meta, 'base_caption') || 'Deep & lasting',
-      detail: baseNotes,
-      image: NOTE_IMAGE.wood,
-    });
+      notes.push({
+        title: 'Dry Down',
+        caption: getMeta(meta, 'base_caption') || 'Deep & lasting',
+        detail: baseNotes,
+        image: PRODUCT_NOTE_IMAGES[slug]?.dryDown || NOTE_IMAGE.wood,
+      });
   }
 
   const howToWear =

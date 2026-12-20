@@ -4,6 +4,7 @@ import { Footer } from '../components/layout/Footer';
 import { InnerPageNavigation } from '../components/layout/InnerPageNavigation';
 import { NewsletterAndInstagram } from '../components/sections/NewsletterAndInstagram';
 import { SEO } from '../components/ui/SEO';
+import { API_CONFIG } from '../config';
 
 interface FaqItem {
   question: string;
@@ -53,7 +54,7 @@ export function Faq() {
   const [subtitle, setSubtitle] = useState('Everything you need to know about our fragrances, orders, and policies.');
 
   useEffect(() => {
-    fetch('http://navcci.local/wp-json/navcci/v1/faq')
+    fetch(`${API_CONFIG.baseUrl}/wp-json/navcci/v1/faq`)
       .then(r => r.ok ? r.json() : null)
       .then(d => {
         if (d) {

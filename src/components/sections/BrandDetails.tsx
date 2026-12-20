@@ -1,6 +1,7 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import { viewport } from '../../hooks/useScrollReveal';
+import { API_CONFIG } from '../../config';
 
 interface BrandDetailItem {
   stat: string;
@@ -54,7 +55,7 @@ export function BrandDetails() {
   const [items, setItems] = useState<BrandDetailItem[]>(DEFAULT_DETAILS);
 
   useEffect(() => {
-    fetch('http://navcci.local/wp-json/navcci/v1/brand-details')
+    fetch(`${API_CONFIG.baseUrl}/wp-json/navcci/v1/brand-details`)
       .then(r => r.ok ? r.json() : null)
       .then(d => {
         if (d?.length > 0) setItems(d);

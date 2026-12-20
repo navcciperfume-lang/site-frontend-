@@ -4,12 +4,13 @@ import { useState } from 'react';
 import { liftUp, liftUpSubtle, T, viewport } from '../../hooks/useScrollReveal';
 import { useCart } from '../../context/CartContext';
 import { useToast } from '../../context/ToastContext';
+import { PRODUCT_VIDEOS } from '../../data/productVideos';
 
 const spottedProducts = [
-  { id: 'love-drop', name: 'LOVE DROP', category: 'FOR HER', salePrice: 120, originalPrice: 200, image: '/images/love-drop.png' },
-  { id: 'teen-hug', name: 'TEEN HUG', category: 'FOR HER', salePrice: 120, originalPrice: 200, image: '/images/teen-hug.png' },
-  { id: 'musky-forest', name: 'MUSKY FOREST', category: 'FOR HIM', salePrice: 120, originalPrice: 200, image: '/images/musky-forest.png' },
-  { id: 'xoom-lady', name: 'XOOM LADY', category: 'FOR HER', salePrice: 120, originalPrice: 200, image: '/images/xoom-lady.png' },
+  { id: 'love-drop', name: 'LOVE DROP', category: 'FOR HER', salePrice: 120, originalPrice: 200, image: '/images/love-drop-orange.png' },
+  { id: 'teen-hug', name: 'TEEN HUG', category: 'FOR HIM', salePrice: 120, originalPrice: 200, image: '/images/teen-hug-product.png' },
+  { id: 'musky-forest', name: 'MUSKY FOREST', category: 'FOR HIM', salePrice: 120, originalPrice: 200, image: '/images/musky-forest-luxury.png' },
+  { id: 'xoom-lady', name: 'XOOM LADY', category: 'FOR HER', salePrice: 120, originalPrice: 200, image: '/images/xoom-lady-dusty-rose.png' },
 ];
 
 const AddToBagIcon = () => (
@@ -108,7 +109,7 @@ export function SpottedOnStars() {
                 playsInline
                 style={{ width: '100%', height: '100%', objectFit: 'cover' }}
               >
-                <source src="https://framerusercontent.com/assets/mLRh8urVB7NFwkLvOTnFqAQjjog.mp4" type="video/mp4" />
+                 <source src={PRODUCT_VIDEOS[product.id]} type="video/mp4" />
               </video>
             </div>
 
@@ -116,7 +117,7 @@ export function SpottedOnStars() {
             <div className="spotted-card">
               {/* Product image */}
               <div className="spotted-card-img">
-                <img src={product.image} alt={product.name} loading="lazy" draggable={false} />
+                 <img src={product.image} alt={product.name} loading="lazy" draggable={false} />
               </div>
 
               {/* Product info */}

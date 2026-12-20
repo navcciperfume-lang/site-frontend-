@@ -1,6 +1,7 @@
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { useRef, useState, useEffect } from 'react';
 import { liftUp, T, viewport } from '../../hooks/useScrollReveal';
+import { API_CONFIG } from '../../config';
 
 interface InstagramImage {
   image: string;
@@ -9,10 +10,10 @@ interface InstagramImage {
 }
 
 const DEFAULT_IMAGES: InstagramImage[] = [
-  { image: '/images/love-drop.png', alt: 'NAVCCI Love Drop', link_url: 'https://instagram.com/navcci.perfume' },
-  { image: '/images/teen-hug.png', alt: 'NAVCCI Teen Hug', link_url: 'https://instagram.com/navcci.perfume' },
-  { image: '/images/musky-forest.png', alt: 'NAVCCI Musky Forest', link_url: 'https://instagram.com/navcci.perfume' },
-  { image: '/images/xoom-lady.png', alt: 'NAVCCI Xoom Lady', link_url: 'https://instagram.com/navcci.perfume' },
+  { image: '/images/love-drop-orange.png', alt: 'NAVCCI Love Drop', link_url: 'https://instagram.com/navcci.perfume' },
+  { image: '/images/teen-hug-product.png', alt: 'NAVCCI Teen Hug', link_url: 'https://instagram.com/navcci.perfume' },
+  { image: '/images/musky-forest-luxury.png', alt: 'NAVCCI Musky Forest', link_url: 'https://instagram.com/navcci.perfume' },
+  { image: '/images/xoom-lady-dusty-rose.png', alt: 'NAVCCI Xoom Lady', link_url: 'https://instagram.com/navcci.perfume' },
 ];
 
 export function InstagramSection() {
@@ -23,7 +24,7 @@ export function InstagramSection() {
   const [established, setEstablished] = useState('HOUSE OF NAVCCI');
 
   useEffect(() => {
-    fetch('http://navcci.local/wp-json/navcci/v1/instagram')
+    fetch(`${API_CONFIG.baseUrl}/wp-json/navcci/v1/instagram`)
       .then(r => r.ok ? r.json() : null)
       .then(d => {
         if (d) {
@@ -78,10 +79,10 @@ export function InstagramSection() {
                 href={img.link_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="ig-img-link"
-              >
-                <img src={img.image} alt={img.alt} loading="lazy" draggable={false} />
-              </a>
+                 className="ig-img-link"
+               >
+                 <img src={img.image} alt={img.alt} loading="lazy" draggable={false} />
+               </a>
             ))}
           </div>
         </div>

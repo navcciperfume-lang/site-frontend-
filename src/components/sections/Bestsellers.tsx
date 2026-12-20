@@ -315,7 +315,7 @@ export function Bestsellers() {
                           }
                         }}
                       >
-                        <ProductCard product={product} />
+                        <ProductCard product={product} disableHoverImageSwap />
                       </div>
                     );
                   })}
@@ -358,7 +358,7 @@ export function Bestsellers() {
             <div ref={mobileScrollRef} className="flex gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-4 -mx-6 px-6">
               {products.map((product) => (
                 <div key={product.id} className="flex-none w-[75vw] max-w-[300px] snap-center">
-                  <ProductCard product={product} />
+                  <ProductCard product={product} disableHoverImageSwap />
                 </div>
               ))}
             </div>
@@ -426,6 +426,14 @@ export function Bestsellers() {
         .glide-card--side-far .pcard-media {
           aspect-ratio: 320 / 190;
           height: auto;
+        }
+        .glide-card .pcard-media {
+          /* Wide side-card boxes letterbox the portrait image; fill the bars
+             with the product image's own backdrop tone so it reads as one. */
+          background-color: #f0e6e4;
+        }
+        .glide-card .pcard-media img {
+          object-fit: contain;
         }
         .glide-card--side-near .pcard-info,
         .glide-card--side-far .pcard-info {

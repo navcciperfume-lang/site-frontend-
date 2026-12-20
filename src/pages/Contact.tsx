@@ -6,7 +6,7 @@ import { NewsletterAndInstagram } from '../components/sections/NewsletterAndInst
 import { SEO } from '../components/ui/SEO';
 import { API_CONFIG } from '../config';
 
-const WP_API = 'http://navcci.local/wp-json/navcci/v1';
+const WP_API = `${API_CONFIG.baseUrl}/wp-json/navcci/v1`;
 
 const sectionAnim = {
   initial: { opacity: 0, y: 20 } as const,

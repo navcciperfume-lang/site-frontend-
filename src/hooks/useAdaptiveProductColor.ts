@@ -3,11 +3,14 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 /**
  * useAdaptiveProductColor
  *
- * Extracts a dominant representative color from a product image via a
- * hidden <canvas> element. The raw color is then processed:
- *   1. Desaturated toward the brand's warm neutral
- *   2. Lightness-adjusted to sit in a mid-tonal range
- *   3. Capped at low opacity
+ * Extracts the representative backdrop colour from a product image via a
+ * hidden <canvas> element. Full-bleed photography carries its own colour, so
+ * the outer ring of the frame is sampled first (studio shots with neutral
+ * surrounds fall back to a whole-frame average). The raw colour is then
+ * processed:
+ *   1. Hue preserved exactly as photographed
+ *   2. Saturation settled into a readable atmospheric range
+ *   3. Lightness clamped so the tint shows against the cream page
  *
  * Returns a processed CSS rgba string ready for an atmospheric glow layer,
  * or null if extraction fails / hasn't completed yet.
@@ -63,13 +66,17 @@ function hslToRgb(h: number, s: number, l: number): [number, number, number] {
 }
 
 /**
- * Sample a grid of pixels across the image and return the most
- * representative non-neutral color (avoids very light/dark/grey pixels).
+ * Sample the frame and return the colour that best represents the shot.
+ *
+ * Full-bleed product photography is dominated by its own backdrop, so the
+ * outer ring of the image is the truest source — an average across the whole
+ * frame gets pulled toward the bottle and props instead. Neutral (white/grey)
+ * studio surrounds carry no hue, so they fall back to the whole-frame average.
  */
 function extractDominantColor(img: HTMLImageElement): [number, number, number] | null {
   const canvas = document.createElement('canvas');
   // Use a small sampling resolution to keep it cheap
-  const SIZE = 40;
+  const SIZE = 48;
   canvas.width = SIZE;
   canvas.height = SIZE;
   const ctx = canvas.getContext('2d');
@@ -89,48 +96,71 @@ function extractDominantColor(img: HTMLImageElement): [number, number, number] |
     return null;
   }
 
-  // Accumulate weighted color votes
-  let rSum = 0, gSum = 0, bSum = 0, count = 0;
-
-  for (let i = 0; i < data.data.length; i += 4) {
+  // Skip transparent, near-white, near-black and near-grey pixels
+  const read = (x: number, y: number): [number, number, number] | null => {
+    const i = (y * SIZE + x) * 4;
+    if (data.data[i + 3] < 128) return null;
     const r = data.data[i];
     const g = data.data[i + 1];
     const b = data.data[i + 2];
-    const a = data.data[i + 3];
-    if (a < 128) continue; // skip transparent
-
     const [, s, l] = rgbToHsl(r, g, b);
+    if (l > 0.93 || l < 0.07 || s < 0.07) return null;
+    return [r, g, b];
+  };
 
-    // Skip near-whites, near-blacks, and near-greys
-    if (l > 0.88 || l < 0.1) continue;
-    if (s < 0.08) continue;
+  const average = (list: [number, number, number][]): [number, number, number] | null => {
+    if (list.length === 0) return null;
+    let r = 0;
+    let g = 0;
+    let b = 0;
+    for (const [rr, gg, bb] of list) {
+      r += rr;
+      g += gg;
+      b += bb;
+    }
+    return [r / list.length, g / list.length, b / list.length];
+  };
 
-    // Weight by saturation so vivid pixels count more
-    const w = s;
-    rSum += r * w;
-    gSum += g * w;
-    bSum += b * w;
-    count += w;
+  // Outer ring = the backdrop of a full-bleed shot
+  const edge = Math.max(2, Math.floor(SIZE * 0.14));
+  const ring: [number, number, number][] = [];
+  for (let y = 0; y < SIZE; y++) {
+    for (let x = 0; x < SIZE; x++) {
+      if (x >= edge && x < SIZE - edge && y >= edge && y < SIZE - edge) continue;
+      const c = read(x, y);
+      if (c) ring.push(c);
+    }
   }
 
-  if (count < 0.5) return null;
-  return [Math.round(rSum / count), Math.round(gSum / count), Math.round(bSum / count)];
+  const backdrop = average(ring);
+  if (backdrop) {
+    const [, s] = rgbToHsl(backdrop[0], backdrop[1], backdrop[2]);
+    if (s >= 0.1) return backdrop;
+  }
+
+  // Neutral studio background — average the whole frame instead
+  const all: [number, number, number][] = [];
+  for (let y = 0; y < SIZE; y++) {
+    for (let x = 0; x < SIZE; x++) {
+      const c = read(x, y);
+      if (c) all.push(c);
+    }
+  }
+  return average(all);
 }
 
 /**
- * Process the raw dominant color into a premium atmospheric hue:
- *   • Desaturate to ~45-60% of original saturation (keeps the hue readable)
- *   • Set lightness to 0.34-0.60 so dark bottles stay visible on light bg
- *   • Return as rgba with low opacity suitable for a glow
+ * Process the raw backdrop color into a premium atmospheric hue:
+ *   • Hue kept exactly as photographed so the glow reads as *this* product
+ *   • Saturation nudged up (and bounded) so it survives the wash of alpha
+ *   • Lightness clamped to 0.34-0.56 so light backdrops still register on cream
+ *   • Returned as rgba with low opacity suitable for a glow
  */
-function processColor(r: number, g: number, b: number, opacity = 0.32): string {
-  let [h, s, l] = rgbToHsl(r, g, b);
+function processColor(r: number, g: number, b: number, opacity = 0.34): string {
+  const [h, s0, l0] = rgbToHsl(r, g, b);
 
-  // Desaturate some — the atmosphere should feel like light tinted by the product
-  s = clamp(s * 0.6, 0.12, 0.5);
-
-  // Push lightness into the atmospheric range (mid-deep for visibility on cream)
-  l = clamp(l, 0.34, 0.60);
+  const s = clamp(s0 * 1.15, 0.18, 0.46);
+  const l = clamp(l0, 0.34, 0.56);
 
   const [pr, pg, pb] = hslToRgb(h, s, l);
   return `rgba(${pr}, ${pg}, ${pb}, ${opacity})`;
