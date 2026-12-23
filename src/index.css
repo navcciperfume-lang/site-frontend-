@@ -2256,9 +2256,9 @@ img, svg {
 }
 
 .nav-logo-wordmark {
-  color: var(--nav-pill-icon);
+  color: #987000;
   font-family: "Instrument Sans", sans-serif;
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 500;
   letter-spacing: 0.14em;
   line-height: 1;
