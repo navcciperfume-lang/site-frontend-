@@ -1,12 +1,16 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PRODUCT_VIDEOS } from '../../data/productVideos';
+import { products } from '../../data/products';
 
-const products = Object.keys(PRODUCT_VIDEOS);
+const productIds = Object.keys(PRODUCT_VIDEOS);
 
 export function HeroCarousel() {
-  const [productId] = useState(() => products[Math.floor(Math.random() * products.length)]);
+  const [productId] = useState(() => productIds[Math.floor(Math.random() * productIds.length)]);
   const video = PRODUCT_VIDEOS[productId];
+  const product = products.find((item) => item.id === productId);
+
+  if (!product) return null;
 
   return (
     <section id="hero" className="landing-video-hero">
@@ -16,9 +20,15 @@ export function HeroCarousel() {
       <div className="landing-video-hero-shade" aria-hidden="true" />
       <Link className="landing-video-hero-cta" to={`/product/${productId}`}>
         SHOP NOW
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M5 12h14M12 5l7 7-7 7" />
-        </svg>
+      </Link>
+      <Link className="landing-video-product-card" to={`/product/${productId}`} aria-label={`View ${product.name}`}>
+        <img src={product.image} alt="" loading="eager" />
+        <span className="landing-video-product-copy">
+          <span className="landing-video-product-category">{product.category}</span>
+          <strong>{product.name}</strong>
+          <small>{product.scentFeel || `${product.volume} Eau de Parfum`}</small>
+        </span>
+        <span className="landing-video-product-arrow" aria-hidden="true">&#8599;</span>
       </Link>
     </section>
   );
