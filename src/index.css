@@ -2236,7 +2236,7 @@ img, svg {
   flex: none;
   place-content: center;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   width: 68px;
   padding: 0;
   display: flex;
@@ -2260,11 +2260,11 @@ img, svg {
 .nav-logo-wordmark {
   color: currentColor;
   font-family: "Instrument Sans", sans-serif;
-  font-size: 8px;
+  font-size: 7px;
   font-weight: 500;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   line-height: 1;
-  text-indent: 0.12em;
+  text-indent: 0.14em;
   white-space: nowrap;
 }
 

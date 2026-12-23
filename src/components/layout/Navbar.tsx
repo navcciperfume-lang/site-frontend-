@@ -124,7 +124,6 @@ export function Navbar({ forceDark }: NavbarProps = {}) {
   const dropdownTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const labelRef = useRef<HTMLDivElement>(null);
   const [dropdownPos, setDropdownPos] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
-  const [heroProgress, setHeroProgress] = useState(0);
   const [pastHeroHalf, setPastHeroHalf] = useState(false);
 
   useEffect(() => {
@@ -205,20 +204,6 @@ export function Navbar({ forceDark }: NavbarProps = {}) {
     observer.observe(bestsellers);
     return () => observer.disconnect();
   }, []);
-
-  // Hero scroll progress — fills the progress bar as user scrolls through the hero
-  useEffect(() => {
-    if (pathname !== '/') { setHeroProgress(0); return; }
-    const onScroll = () => {
-      const vh = window.innerHeight;
-      const y = window.scrollY;
-      const progress = Math.min(y / vh, 1);
-      setHeroProgress(progress);
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [pathname]);
 
   /* Nav glass: fully clear over the hero, blur + fill only once the user has
      scrolled past half the carousel height (the hero mounts lazily, so re-measure
@@ -345,22 +330,6 @@ export function Navbar({ forceDark }: NavbarProps = {}) {
             </div>
           </div>
         </div>
-        {/* Scroll progress bar — fills as user scrolls through hero */}
-        {pathname === '/' && (
-          <div style={{ position: 'relative', width: '100%', height: 2, backgroundColor: 'transparent', overflow: 'hidden' }}>
-            <div
-              style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                height: '100%',
-                width: `${heroProgress * 100}%`,
-                backgroundColor: '#987000',
-                transition: 'width 0.1s linear',
-              }}
-            />
-          </div>
-        )}
       </div>
       </div>
 
