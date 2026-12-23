@@ -146,14 +146,6 @@ export function Footer() {
         </motion.div>
 
         <div className="footer-bottom">
-          <div className="footer-bottom-left">
-            <span className="footer-lang">
-              <span className="footer-flag">{countryDisplay.split(' ')[0]}</span> {countryDisplay.split(' ').slice(1).join(' ')}
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="footer-lang-arrow">
-                <path d="M6 9l6 6l6-6" />
-              </svg>
-            </span>
-          </div>
           <span className="footer-copyright">{copyright}</span>
           <div className="footer-bottom-right">
             {social.map((s) => (
