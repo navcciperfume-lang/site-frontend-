@@ -888,9 +888,10 @@ img, svg {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 34px;
+  height: 34px;
   padding: 0;
+  box-sizing: border-box;
   color: rgba(255, 255, 255, 0.9);
   background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.65);
@@ -899,6 +900,10 @@ img, svg {
   font-size: 17px;
   line-height: 1;
   cursor: pointer;
+}
+.landing-video-product-bag svg {
+  width: 19px !important;
+  height: 19px !important;
 }
 .landing-video-product-bag:hover {
   color: #1a1a1a;
