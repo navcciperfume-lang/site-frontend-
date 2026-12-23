@@ -4,6 +4,7 @@ import { PRODUCT_VIDEOS } from '../../data/productVideos';
 import { products } from '../../data/products';
 import { useCart } from '../../context/CartContext';
 import { useToast } from '../../context/ToastContext';
+import { AddToBagIcon } from '../cards/ProductCard';
 
 const productIds = Object.keys(PRODUCT_VIDEOS);
 
@@ -46,7 +47,7 @@ export function HeroCarousel() {
           </span>
         </Link>
         <button type="button" className="landing-video-product-bag" onClick={handleAddToCart} aria-label={justAdded ? `${product.name} added to bag` : `Add ${product.name} to bag`}>
-          {justAdded ? '✓' : '+'}
+          {justAdded ? <span aria-hidden="true">&#10003;</span> : <AddToBagIcon />}
         </button>
       </div>
     </section>

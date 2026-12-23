@@ -17,7 +17,7 @@ interface ProductCardProps {
   disableHoverImageSwap?: boolean;
 }
 
-const AddToBagIcon = () => (
+export const AddToBagIcon = () => (
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 224" fill="none" style={{ width: 24, height: 24 }}>
     <g stroke="currentColor" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round">
       <path d="M 61 94 L 50 197 C 49 203, 53 207, 59 207 L 165 207 C 171 207, 175 203, 174 197 L 169 162" />
