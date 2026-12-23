@@ -326,6 +326,7 @@ export function Navbar({ forceDark }: NavbarProps = {}) {
                 <div className="nav-logo-svg">
                   <LogoSVG />
                 </div>
+                <span className="nav-logo-wordmark">NAVCCI</span>
               </Link>
             </div>
 

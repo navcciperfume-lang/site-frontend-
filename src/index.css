@@ -2232,11 +2232,11 @@ img, svg {
 /* Logo container */
 .nav-logo-container {
   height: 48px;
-  flex-flow: row;
+  flex-flow: column;
   flex: none;
   place-content: center;
   align-items: center;
-  gap: 6px;
+  gap: 1px;
   width: 68px;
   padding: 0;
   display: flex;
@@ -2244,8 +2244,8 @@ img, svg {
 }
 
 .nav-logo-svg {
-  width: 35px;
-  height: 39px;
+  width: 30px;
+  height: 34px;
   position: relative;
   display: flex;
   align-items: center;
@@ -2254,6 +2254,17 @@ img, svg {
   overflow: visible;
   filter: var(--logo-filter);
   transition: filter var(--theme-transition);
+}
+
+.nav-logo-wordmark {
+  color: var(--nav-pill-icon);
+  font-family: "Instrument Sans", sans-serif;
+  font-size: 7px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  line-height: 1;
+  text-indent: 0.18em;
+  white-space: nowrap;
 }
 
 /* Right section */
