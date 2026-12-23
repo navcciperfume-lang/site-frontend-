@@ -2077,9 +2077,7 @@ img, svg {
 /* Nav pill border (via ::after pseudo-element) */
 .nav-pill[data-border="true"]::after {
   content: "";
-  border-width: 0px 0px 0.25px 0px;
-  border-color: var(--nav-border);
-  border-style: solid;
+  border: none;
   box-sizing: border-box;
   border-radius: inherit;
   pointer-events: none;
@@ -2258,9 +2256,9 @@ img, svg {
 }
 
 .nav-logo-wordmark {
-  color: currentColor;
+  color: var(--nav-pill-icon);
   font-family: "Instrument Sans", sans-serif;
-  font-size: 7px;
+  font-size: 8px;
   font-weight: 500;
   letter-spacing: 0.14em;
   line-height: 1;
