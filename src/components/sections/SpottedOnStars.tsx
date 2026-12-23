@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { liftUp, liftUpSubtle, T, viewport } from '../../hooks/useScrollReveal';
 import { useCart } from '../../context/CartContext';
 import { useToast } from '../../context/ToastContext';
@@ -12,6 +12,58 @@ const spottedProducts = [
   { id: 'musky-forest', name: 'MUSKY FOREST', category: 'FOR HIM', salePrice: 120, originalPrice: 200, image: '/images/musky-forest-luxury.png' },
   { id: 'xoom-lady', name: 'XOOM LADY', category: 'FOR HER', salePrice: 120, originalPrice: 200, image: '/images/xoom-lady-dusty-rose.png' },
 ];
+
+function TrendingVideo({ src, name }: { src: string; name: string }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [isPlaying, setIsPlaying] = useState(true);
+
+  const togglePlayback = (event: React.MouseEvent<HTMLButtonElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      video.play().then(() => setIsPlaying(true)).catch(() => {});
+    } else {
+      video.pause();
+      setIsPlaying(false);
+    }
+  };
+
+  return (
+    <div className="spotted-video-area">
+      <video
+        ref={videoRef}
+        autoPlay
+        muted
+        loop
+        playsInline
+        onPlay={() => setIsPlaying(true)}
+        onPause={() => setIsPlaying(false)}
+        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+      >
+        <source src={src} type="video/mp4" />
+      </video>
+      <button
+        type="button"
+        className="spotted-video-toggle"
+        onClick={togglePlayback}
+        aria-label={`${isPlaying ? 'Pause' : 'Play'} ${name} video`}
+      >
+        {isPlaying ? (
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="6" y="5" width="4" height="14" rx="1" />
+            <rect x="14" y="5" width="4" height="14" rx="1" />
+          </svg>
+        ) : (
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M8 5v14l11-7L8 5Z" />
+          </svg>
+        )}
+      </button>
+    </div>
+  );
+}
 
 const AddToBagIcon = () => (
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 224" fill="none" style={{ width: 24, height: 24 }}>
@@ -101,17 +153,7 @@ export function SpottedOnStars() {
               }}
             >
             {/* Video area */}
-            <div className="spotted-video-area">
-              <video
-                autoPlay
-                muted
-                loop
-                playsInline
-                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-              >
-                 <source src={PRODUCT_VIDEOS[product.id]} type="video/mp4" />
-              </video>
-            </div>
+            <TrendingVideo src={PRODUCT_VIDEOS[product.id]} name={product.name} />
 
             {/* Product card — horizontal: image | info | cart */}
             <div className="spotted-card">
@@ -168,6 +210,28 @@ export function SpottedOnStars() {
           border-radius: 24px;
           overflow: hidden;
           position: relative;
+        }
+        .spotted-video-toggle {
+          position: absolute;
+          left: 12px;
+          bottom: 12px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 34px;
+          height: 34px;
+          padding: 0;
+          color: #fff;
+          background: rgba(20, 20, 18, 0.5);
+          border: 1px solid rgba(255, 255, 255, 0.7);
+          border-radius: 50%;
+          backdrop-filter: blur(8px);
+          -webkit-backdrop-filter: blur(8px);
+          cursor: pointer;
+          z-index: 2;
+        }
+        .spotted-video-toggle:hover {
+          background: rgba(20, 20, 18, 0.75);
         }
         .spotted-card {
           display: flex;

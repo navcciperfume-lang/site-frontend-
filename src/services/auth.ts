@@ -1,4 +1,4 @@
-import { jwtPost, wpPostNoAuth, wpGet } from './api';
+import { jwtPost, wpPostNoAuth, wpGet, navcciPost, navcciDelete } from './api';
 import type { JwtAuthResponse, WcCustomer } from '../types/woocommerce';
 
 const JWT_TOKEN_KEY = 'navcci-jwt';
@@ -95,5 +95,16 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
 }
 
 export async function logoutUser() {
+  clearAuth();
+}
+
+export async function updateAccount(data: { name: string; email: string; phone?: string }) {
+  const user = await navcciPost<AuthUser>('/account', data);
+  localStorage.setItem(JWT_USER_KEY, JSON.stringify(user));
+  return user;
+}
+
+export async function deleteAccount() {
+  await navcciDelete('/account');
   clearAuth();
 }

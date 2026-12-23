@@ -4,16 +4,18 @@ import { motion } from 'framer-motion';
 import { Footer } from '../components/layout/Footer';
 import { InnerPageNavigation } from '../components/layout/InnerPageNavigation';
 import { NewsletterAndInstagram } from '../components/sections/NewsletterAndInstagram';
-import { getStoredUser, logoutUser, isLoggedIn } from '../services/auth';
+import { getStoredUser, logoutUser, isLoggedIn, updateAccount, deleteAccount } from '../services/auth';
 import { getOrders } from '../services/orders';
 import type { WcOrder } from '../types/woocommerce';
 
-type Tab = 'profile' | 'orders' | 'addresses';
+type Tab = 'profile' | 'orders' | 'addresses' | 'policies' | 'security';
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'profile', label: 'Profile' },
   { id: 'orders', label: 'Orders' },
   { id: 'addresses', label: 'Addresses' },
+  { id: 'policies', label: 'Policies' },
+  { id: 'security', label: 'Security' },
 ];
 
 export function Account() {
@@ -26,6 +28,11 @@ export function Account() {
   const [orders, setOrders] = useState<WcOrder[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
   const [ordersError, setOrdersError] = useState(false);
+  const [profileMessage, setProfileMessage] = useState('');
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [address, setAddress] = useState({ name: '', address: '', city: '', state: '', postcode: '', country: 'India' });
+  const [addressMessage, setAddressMessage] = useState('');
+  const [deleteMessage, setDeleteMessage] = useState('');
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -40,6 +47,12 @@ export function Account() {
         email: user.email || '',
         phone: '',
       });
+      try {
+        const saved = localStorage.getItem('navcci-address');
+        if (saved) setAddress(JSON.parse(saved));
+      } catch {
+        // Ignore malformed local address data.
+      }
     }
   }, [navigate]);
 
@@ -57,6 +70,41 @@ export function Account() {
   const handleLogout = () => {
     logoutUser();
     navigate('/login');
+  };
+
+  const handleProfileSave = async () => {
+    setProfileSaving(true);
+    setProfileMessage('');
+    try {
+      const updated = await updateAccount(profile);
+      setProfile((current) => ({ ...current, name: updated.name || current.name, email: updated.email || current.email }));
+      setProfileMessage('Profile updated.');
+    } catch (error) {
+      setProfileMessage(error instanceof Error ? error.message : 'Unable to update your profile.');
+    } finally {
+      setProfileSaving(false);
+    }
+  };
+
+  const handleAddressSave = () => {
+    if (!address.name.trim() || !address.address.trim() || !address.city.trim() || !address.postcode.trim()) {
+      setAddressMessage('Add your name, address, city, and postcode.');
+      return;
+    }
+    localStorage.setItem('navcci-address', JSON.stringify(address));
+    setAddressMessage('Address saved on this device.');
+  };
+
+  const handleDeleteAccount = async () => {
+    if (!window.confirm('Delete your NAVCCI account permanently? This cannot be undone.')) return;
+    setDeleteMessage('');
+    try {
+      await deleteAccount();
+      localStorage.removeItem('navcci-address');
+      navigate('/');
+    } catch (error) {
+      setDeleteMessage(error instanceof Error ? error.message : 'Unable to delete your account. Please contact support.');
+    }
   };
 
   const inputStyle: React.CSSProperties = {
@@ -211,6 +259,8 @@ export function Account() {
               <div style={{ paddingTop: 8 }}>
                 <button
                   type="button"
+                  onClick={handleProfileSave}
+                  disabled={profileSaving}
                   style={{
                     padding: '14px 32px',
                     backgroundColor: '#1a1a1a',
@@ -232,8 +282,9 @@ export function Account() {
                     e.currentTarget.style.backgroundColor = '#1a1a1a';
                   }}
                 >
-                  Save Changes
+                  {profileSaving ? 'Saving...' : 'Save Changes'}
                 </button>
+                {profileMessage && <p style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 12, color: profileMessage === 'Profile updated.' ? '#2e7d32' : '#c0392b', margin: '12px 0 0' }}>{profileMessage}</p>}
               </div>
             </div>
           )}
@@ -410,75 +461,42 @@ export function Account() {
           )}
 
           {activeTab === 'addresses' && (
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                padding: '64px 0',
-                textAlign: 'center',
-              }}
-            >
-              <svg
-                width="56"
-                height="56"
-                viewBox="0 0 56 56"
-                fill="none"
-                style={{ marginBottom: 20, opacity: 0.4 }}
-              >
-                <path
-                  d="M28 4C17.5 4 9 12.5 9 23C9 37.5 28 52 28 52C28 52 47 37.5 47 23C47 12.5 38.5 4 28 4Z"
-                  stroke="#817767"
-                  strokeWidth="1.5"
-                  fill="none"
-                />
-                <circle cx="28" cy="23" r="7" stroke="#817767" strokeWidth="1.5" fill="none" />
-              </svg>
-              <p
-                style={{
-                  fontFamily: '"Instrument Sans", sans-serif',
-                  fontSize: 15,
-                  color: '#655e53',
-                  margin: 0,
-                }}
-              >
-                No saved addresses
-              </p>
-              <button
-                type="button"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 8,
-                  marginTop: 24,
-                  padding: '14px 32px',
-                  backgroundColor: 'transparent',
-                  color: 'var(--page-text-primary)',
-                  fontFamily: '"Instrument Sans", sans-serif',
-                  fontSize: 13,
-                  fontWeight: 500,
-                  letterSpacing: '0.03em',
-                  textTransform: 'uppercase',
-                  border: '1px solid rgba(23,23,19,0.2)',
-                  borderRadius: 64,
-                  cursor: 'pointer',
-                  transition: 'background-color 0.2s ease, color 0.2s ease',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = '#1a1a1a';
-                  e.currentTarget.style.color = '#f4f1ea';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = 'transparent';
-                  e.currentTarget.style.color = '#1a1a1a';
-                }}
-              >
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-                  <path d="M7 2v10M2 7h10" />
-                </svg>
-                Add Address
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              {(['name', 'address', 'city', 'state', 'postcode', 'country'] as const).map((field) => (
+                <div key={field}>
+                  <label style={labelStyle}>{field === 'postcode' ? 'Postcode' : field[0].toUpperCase() + field.slice(1)}</label>
+                  <input
+                    type="text"
+                    value={address[field]}
+                    onChange={(event) => setAddress((current) => ({ ...current, [field]: event.target.value }))}
+                    style={inputStyle}
+                  />
+                </div>
+              ))}
+              <button type="button" onClick={handleAddressSave} style={{ ...inputStyle, width: 'fit-content', padding: '0 28px', color: '#f4f1ea', backgroundColor: '#1a1a1a', border: 'none', cursor: 'pointer', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                Save Address
               </button>
+              {addressMessage && <p style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 12, color: addressMessage === 'Address saved on this device.' ? '#2e7d32' : '#c0392b', margin: 0 }}>{addressMessage}</p>}
+            </div>
+          )}
+
+          {activeTab === 'policies' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              {[['Privacy Policy', '/privacy'], ['Refund & Shipping Policy', '/refund'], ['Frequently Asked Questions', '/faq'], ['Contact Support', '/contact']].map(([label, href]) => (
+                <Link key={href} to={href} style={{ display: 'flex', justifyContent: 'space-between', padding: '18px 0', color: 'var(--page-text-primary)', borderBottom: '1px solid rgba(23,23,19,0.08)', fontFamily: '"Instrument Sans", sans-serif', fontSize: 14, textDecoration: 'none' }}>
+                  {label}<span aria-hidden="true">&#8594;</span>
+                </Link>
+              ))}
+            </div>
+          )}
+
+          {activeTab === 'security' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <p style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 14, lineHeight: 1.6, color: '#655e53', margin: 0 }}>Your account access is protected by your NAVCCI sign-in session. Sign out on shared devices.</p>
+              <button type="button" onClick={handleDeleteAccount} style={{ alignSelf: 'flex-start', padding: '13px 20px', color: '#b33a2e', background: 'transparent', border: '1px solid rgba(179,58,46,0.4)', borderRadius: 10, fontFamily: '"Instrument Sans", sans-serif', fontSize: 12, cursor: 'pointer', textTransform: 'uppercase' }}>
+                Delete account
+              </button>
+              {deleteMessage && <p style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 12, color: '#c0392b', margin: 0 }}>{deleteMessage}</p>}
             </div>
           )}
         </motion.div>
