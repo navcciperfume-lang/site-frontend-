@@ -2236,11 +2236,12 @@ img, svg {
   flex: none;
   place-content: center;
   align-items: center;
-  gap: 1px;
+  gap: 4px;
   width: 68px;
   padding: 0;
   display: flex;
   position: relative;
+  color: var(--nav-pill-icon);
 }
 
 .nav-logo-svg {
@@ -2257,13 +2258,13 @@ img, svg {
 }
 
 .nav-logo-wordmark {
-  color: var(--nav-pill-icon);
+  color: currentColor;
   font-family: "Instrument Sans", sans-serif;
-  font-size: 7px;
-  font-weight: 600;
-  letter-spacing: 0.18em;
+  font-size: 8px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
   line-height: 1;
-  text-indent: 0.18em;
+  text-indent: 0.12em;
   white-space: nowrap;
 }
 
