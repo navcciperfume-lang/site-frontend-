@@ -453,13 +453,15 @@ img, svg {
   height: 120vh;
   will-change: opacity;
   background:
-    radial-gradient(ellipse 140% 90% at 50% 30%, var(--pd-atmo-color, transparent) 0%, var(--pd-atmo-color, transparent) 35%, transparent 75%);
+    radial-gradient(ellipse 140% 90% at 50% 30%, var(--pd-atmo-color, transparent) 0%, var(--pd-atmo-color, transparent) 45%, transparent 82%),
+    linear-gradient(180deg, color-mix(in srgb, var(--pd-atmo-color, transparent) 32%, transparent), transparent 72%);
 }
 
 @media (max-width: 809.98px) {
   .pd-atmosphere {
     background:
-      radial-gradient(ellipse 120% 100% at 50% 40%, var(--pd-atmo-color, transparent) 0%, var(--pd-atmo-color, transparent) 28%, transparent 58%);
+      radial-gradient(ellipse 120% 100% at 50% 40%, var(--pd-atmo-color, transparent) 0%, var(--pd-atmo-color, transparent) 38%, transparent 68%),
+      linear-gradient(180deg, color-mix(in srgb, var(--pd-atmo-color, transparent) 28%, transparent), transparent 76%);
   }
 }
 

@@ -14,6 +14,11 @@ import { SEO } from '../components/ui/SEO';
 import { useAdaptiveProductColor } from '../hooks/useAdaptiveProductColor';
 import { PRODUCT_VIDEOS } from '../data/productVideos';
 
+const PRODUCT_ATMOSPHERE_COLORS: Record<string, string> = {
+  'cozy-fox': 'rgba(67, 103, 45, 0.5)',
+  'musky-forest': 'rgba(28, 68, 116, 0.5)',
+};
+
 export function ProductDetail() {
   const { id } = useParams();
   const { products, loading } = useProducts();
@@ -28,7 +33,8 @@ export function ProductDetail() {
 
   // Adaptive atmosphere color derived from the primary product image
   const primaryImage = product?.images?.[0] ?? product?.image;
-  const { atmosphereColor, isReady: atmosphereReady } = useAdaptiveProductColor(primaryImage);
+  const { atmosphereColor: extractedAtmosphereColor, isReady: atmosphereReady } = useAdaptiveProductColor(primaryImage);
+  const atmosphereColor = product?.slug ? PRODUCT_ATMOSPHERE_COLORS[product.slug] ?? extractedAtmosphereColor : extractedAtmosphereColor;
 
   const imageRef = useRef<HTMLDivElement>(null);
   const heroGridRef = useRef<HTMLDivElement>(null);
