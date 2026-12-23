@@ -3007,7 +3007,7 @@ img, svg {
   line-height: 1.6em;
   color: rgba(244, 241, 234, 0.85);
   margin: 0;
-  max-width: 260px;
+  max-width: 300px;
   letter-spacing: 0.03em;
 }
 
@@ -3033,6 +3033,7 @@ img, svg {
   letter-spacing: 0.06em;
   transition: color 0.2s ease;
   width: fit-content;
+  white-space: nowrap;
 }
 .footer-link:hover {
   color: #fff;
