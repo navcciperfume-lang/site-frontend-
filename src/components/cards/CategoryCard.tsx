@@ -1,4 +1,5 @@
 import type { Category } from '../../types';
+import { Link } from 'react-router-dom';
 
 interface CategoryCardProps {
   category: Category;
@@ -7,8 +8,8 @@ interface CategoryCardProps {
 
 export function CategoryCard({ category, className = '' }: CategoryCardProps) {
   return (
-    <a
-      href={category.href}
+    <Link
+      to={category.href}
       className={`block overflow-hidden ${className}`}
       style={{
         borderRadius: '16px',
@@ -62,6 +63,6 @@ export function CategoryCard({ category, className = '' }: CategoryCardProps) {
           Shop Now
         </span>
       </div>
-    </a>
+    </Link>
   );
 }

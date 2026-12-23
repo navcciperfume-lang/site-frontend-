@@ -13,7 +13,7 @@ export interface AuthUser {
 
 export function getStoredUser(): AuthUser | null {
   try {
-    const raw = localStorage.getItem(JWT_USER_KEY);
+    const raw = localStorage.getItem(JWT_USER_KEY) || sessionStorage.getItem(JWT_USER_KEY);
     if (!raw) return null;
     return JSON.parse(raw);
   } catch {
@@ -22,24 +22,30 @@ export function getStoredUser(): AuthUser | null {
 }
 
 export function getStoredToken(): string | null {
-  return localStorage.getItem(JWT_TOKEN_KEY);
+  return localStorage.getItem(JWT_TOKEN_KEY) || sessionStorage.getItem(JWT_TOKEN_KEY);
 }
 
-export function setAuth(token: string, user: AuthUser) {
-  localStorage.setItem(JWT_TOKEN_KEY, token);
-  localStorage.setItem(JWT_USER_KEY, JSON.stringify(user));
+export function setAuth(token: string, user: AuthUser, remember = false) {
+  const storage = remember ? localStorage : sessionStorage;
+  const otherStorage = remember ? sessionStorage : localStorage;
+  otherStorage.removeItem(JWT_TOKEN_KEY);
+  otherStorage.removeItem(JWT_USER_KEY);
+  storage.setItem(JWT_TOKEN_KEY, token);
+  storage.setItem(JWT_USER_KEY, JSON.stringify(user));
 }
 
 export function clearAuth() {
   localStorage.removeItem(JWT_TOKEN_KEY);
   localStorage.removeItem(JWT_USER_KEY);
+  sessionStorage.removeItem(JWT_TOKEN_KEY);
+  sessionStorage.removeItem(JWT_USER_KEY);
 }
 
 export function isLoggedIn(): boolean {
   return !!getStoredToken();
 }
 
-export async function loginUser(email: string, password: string): Promise<AuthUser> {
+export async function loginUser(email: string, password: string, remember = false): Promise<AuthUser> {
   const res = await jwtPost<JwtAuthResponse>('/token', { username: email, password });
   const user: AuthUser = {
     id: 0,
@@ -47,7 +53,7 @@ export async function loginUser(email: string, password: string): Promise<AuthUs
     name: res.user_display_name,
     username: res.user_nicename,
   };
-  setAuth(res.token, user);
+  setAuth(res.token, user, remember);
   return user;
 }
 
@@ -86,7 +92,8 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
       name: me.name,
       username: me.username,
     };
-    localStorage.setItem(JWT_USER_KEY, JSON.stringify(user));
+    const storage = localStorage.getItem(JWT_TOKEN_KEY) ? localStorage : sessionStorage;
+    storage.setItem(JWT_USER_KEY, JSON.stringify(user));
     return user;
   } catch {
     clearAuth();
@@ -100,7 +107,8 @@ export async function logoutUser() {
 
 export async function updateAccount(data: { name: string; email: string; phone?: string }) {
   const user = await navcciPost<AuthUser>('/account', data);
-  localStorage.setItem(JWT_USER_KEY, JSON.stringify(user));
+  const storage = localStorage.getItem(JWT_TOKEN_KEY) ? localStorage : sessionStorage;
+  storage.setItem(JWT_USER_KEY, JSON.stringify(user));
   return user;
 }
 

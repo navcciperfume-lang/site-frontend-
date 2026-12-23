@@ -12,6 +12,7 @@ import { ToastContainer } from './components/ui/ToastContainer';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { SEO } from './components/ui/SEO';
 import { SplashScreen } from './components/ui/SplashScreen';
+import { Link } from 'react-router-dom';
 
 const HeroCarousel = lazy(() => import('./components/sections/HeroCarousel').then(m => ({ default: m.HeroCarousel })));
 const Bestsellers = lazy(() => import('./components/sections/Bestsellers').then(m => ({ default: m.Bestsellers })));
@@ -23,6 +24,7 @@ const DarkTransition = lazy(() => import('./components/sections/DarkTransition')
 const ProductDetail = lazy(() => import('./pages/ProductDetail').then(m => ({ default: m.ProductDetail })));
 const Shop = lazy(() => import('./pages/Shop').then(m => ({ default: m.Shop })));
 const Login = lazy(() => import('./pages/Login').then(m => ({ default: m.Login })));
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword').then(m => ({ default: m.ForgotPassword })));
 const Register = lazy(() => import('./pages/Register').then(m => ({ default: m.Register })));
 const Account = lazy(() => import('./pages/Account').then(m => ({ default: m.Account })));
 const Privacy = lazy(() => import('./pages/Privacy').then(m => ({ default: m.Privacy })));
@@ -125,7 +127,8 @@ function AnimatedRoutes() {
         <Route path="/" element={<HomePage />} />
         <Route path="/shop" element={<motion.div {...fade}><Suspense fallback={<PageLoader />}><Shop /></Suspense></motion.div>} />
         <Route path="/product/:id" element={<motion.div {...fade}><Suspense fallback={<PageLoader />}><ProductDetail /></Suspense></motion.div>} />
-        <Route path="/login" element={<motion.div {...fade}><Suspense fallback={<PageLoader />}><Login /></Suspense></motion.div>} />
+         <Route path="/login" element={<motion.div {...fade}><Suspense fallback={<PageLoader />}><Login /></Suspense></motion.div>} />
+         <Route path="/forgot-password" element={<motion.div {...fade}><Suspense fallback={<PageLoader />}><ForgotPassword /></Suspense></motion.div>} />
         <Route path="/register" element={<motion.div {...fade}><Suspense fallback={<PageLoader />}><Register /></Suspense></motion.div>} />
         <Route path="/account" element={<motion.div {...fade}><Suspense fallback={<PageLoader />}><Account /></Suspense></motion.div>} />
         <Route path="/privacy" element={<motion.div {...fade}><Suspense fallback={<PageLoader />}><Privacy /></Suspense></motion.div>} />
@@ -156,7 +159,7 @@ function NotFound() {
       <SEO title="Page Not Found" />
       <h1 style={{ fontFamily: '"Instrument Serif", serif', fontSize: 72, color: '#1a1a1a', margin: 0 }}>404</h1>
       <p style={{ color: '#655e53', marginTop: 8, marginBottom: 32 }}>This page doesn't exist.</p>
-      <a href="/" style={{
+      <Link to="/" style={{
         display: 'inline-flex',
         alignItems: 'center',
         height: 48,
@@ -174,7 +177,7 @@ function NotFound() {
         cursor: 'pointer',
       }}>
         Back to Home
-      </a>
+      </Link>
     </div>
   );
 }

@@ -37,7 +37,7 @@ export function Login() {
     if (Object.keys(errs).length === 0) {
       setLoading(true);
       try {
-        await loginUser(email, password);
+        await loginUser(email, password, remember);
         setSubmitted(true);
         setTimeout(() => navigate('/account'), 1500);
       } catch (err) {

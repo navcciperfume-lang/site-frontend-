@@ -17,7 +17,7 @@ function buildUrl(base: string, params?: Record<string, string | number | boolea
 }
 
 function getAuthHeaders(): Record<string, string> {
-  const token = localStorage.getItem('navcci-jwt');
+  const token = localStorage.getItem('navcci-jwt') || sessionStorage.getItem('navcci-jwt');
   if (!token) return {};
   return { Authorization: `Bearer ${token}` };
 }

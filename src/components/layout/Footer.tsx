@@ -27,8 +27,6 @@ const DEFAULT_HELP = [
 
 const DEFAULT_SOCIAL = [
   { platform: 'Instagram', url: 'https://instagram.com/navcci.perfume' },
-  { platform: 'Facebook', url: 'https://facebook.com/navcci.perfume' },
-  { platform: 'Pinterest', url: 'https://pinterest.com/navcci' },
 ];
 
 interface FooterData {
@@ -37,6 +35,13 @@ interface FooterData {
   countryDisplay: string;
   links: Array<{ group: string; label: string; url: string }>;
   social: Array<{ platform: string; url: string }>;
+}
+
+function FooterLink({ label, to }: { label: string; to: string }) {
+  if (/^https?:\/\//i.test(to)) {
+    return <a href={to} className="footer-link">{label}</a>;
+  }
+  return <Link to={to} className="footer-link">{label}</Link>;
 }
 
 export function Footer() {
@@ -51,8 +56,7 @@ export function Footer() {
 
   const aboutText = data?.aboutText || 'NAVCCI is an independent fragrance house. We craft small-batch perfumes with concentrated formulas designed to last all day. Every order includes a complimentary sample.';
   const copyright = data?.copyright || '© 2026 NAVCCI. All rights reserved.';
-  const countryDisplay = data?.countryDisplay || '🇮🇳 MADE IN INDIA';
-  const social = data?.social || DEFAULT_SOCIAL;
+  const social = (data?.social || DEFAULT_SOCIAL).filter((item) => item.platform === 'Instagram');
 
   const linksByGroup = (group: string) =>
     data?.links?.filter(l => l.group === group) || [];
@@ -126,21 +130,21 @@ export function Footer() {
           <div className="footer-col">
             <h4 className="footer-col-heading">COMPANY</h4>
             {companyLinks.map((link) => (
-              <Link key={link.label} to={link.to} className="footer-link">{link.label}</Link>
+              <FooterLink key={link.label} label={link.label} to={link.to} />
             ))}
           </div>
 
           <div className="footer-col">
             <h4 className="footer-col-heading">SHOP</h4>
             {shopLinks.map((link) => (
-              <Link key={link.label} to={link.to} className="footer-link">{link.label}</Link>
+              <FooterLink key={link.label} label={link.label} to={link.to} />
             ))}
           </div>
 
           <div className="footer-col">
             <h4 className="footer-col-heading">HELP</h4>
             {helpLinks.map((link) => (
-              <Link key={link.label} to={link.to} className="footer-link">{link.label}</Link>
+              <FooterLink key={link.label} label={link.label} to={link.to} />
             ))}
           </div>
         </motion.div>
