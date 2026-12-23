@@ -16,27 +16,18 @@ function buildUrl(base: string, params?: Record<string, string | number | boolea
   return url.toString();
 }
 
-function getWcAuthParams(): Record<string, string> {
-  if (!API_CONFIG.wcKey || !API_CONFIG.wcSecret) return {};
-  return {
-    consumer_key: API_CONFIG.wcKey,
-    consumer_secret: API_CONFIG.wcSecret,
-  };
-}
-
 function getAuthHeaders(): Record<string, string> {
   const token = localStorage.getItem('navcci-jwt');
   if (!token) return {};
   return { Authorization: `Bearer ${token}` };
 }
 
-export async function wcGet<T>(endpoint: string, params?: Record<string, string | number | boolean | undefined>): Promise<T> {
-  const allParams = { ...getWcAuthParams(), ...params };
-  const url = buildUrl(`${WP_API.wc}${endpoint}`, allParams);
-  const res = await fetch(url, { headers: { 'Content-Type': 'application/json' } });
+export async function navcciGet<T>(endpoint: string, params?: Record<string, string | number | boolean | undefined>): Promise<T> {
+  const url = buildUrl(`${WP_API.navcci}${endpoint}`, params);
+  const res = await fetch(url, { headers: { 'Content-Type': 'application/json', ...getAuthHeaders() } });
   if (!res.ok) {
     const error = await res.json().catch(() => ({ message: res.statusText }));
-    throw new Error(error.message || `WC API error: ${res.status}`);
+    throw new Error(error.message || `NAVCCI API error: ${res.status}`);
   }
   return res.json();
 }

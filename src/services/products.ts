@@ -77,22 +77,15 @@ function fixImageUrl(url: string): string {
   return url.replace('https://navcci.local', API_CONFIG.baseUrl);
 }
 
-function buildAuthParams(): Record<string, string> {
-  return {
-    consumer_key: API_CONFIG.wcKey,
-    consumer_secret: API_CONFIG.wcSecret,
-  };
-}
-
 async function wcFetch<T>(endpoint: string, extraParams?: Record<string, string | number>): Promise<T> {
-  const allParams: Record<string, string> = { ...buildAuthParams() };
+  const allParams: Record<string, string> = {};
   if (extraParams) {
     for (const [k, v] of Object.entries(extraParams)) {
       allParams[k] = String(v);
     }
   }
   const params = new URLSearchParams(allParams);
-  const url = `${API_CONFIG.baseUrl}/wp-json/wc/v3${endpoint}?${params}`;
+  const url = `${API_CONFIG.baseUrl}/wp-json/navcci/v1${endpoint}?${params}`;
   const res = await fetch(url, { headers: { 'Content-Type': 'application/json' } });
   if (!res.ok) {
     const error = await res.json().catch(() => ({ message: res.statusText }));

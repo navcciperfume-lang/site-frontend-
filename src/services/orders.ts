@@ -1,4 +1,4 @@
-import { wcStoreGet, wcStorePost, wcGet } from './api';
+import { wcStoreGet, wcStorePost, navcciGet } from './api';
 import type { WcCart, WcOrder } from '../types/woocommerce';
 
 export async function getCart(): Promise<WcCart> {
@@ -55,7 +55,7 @@ export async function getOrders(params?: {
   perPage?: number;
   status?: string;
 }): Promise<{ orders: WcOrder[]; total: number; totalPages: number }> {
-  const orders = await wcGet<WcOrder[]>('/orders', {
+  const orders = await navcciGet<WcOrder[]>('/orders', {
     page: params?.page || 1,
     per_page: params?.perPage || 10,
     status: params?.status || 'any',

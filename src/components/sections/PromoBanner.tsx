@@ -1,8 +1,8 @@
 ﻿import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
 import { useRef, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { useSiteConfig } from '../../hooks/useSiteConfig';
 import { API_CONFIG } from '../../config';
+import { PROMO_VIDEO_REEL } from '../../data/productVideos';
 
 interface PromoData {
   headingLine1: string;
@@ -25,10 +25,11 @@ const DEFAULT_PROMO: PromoData = {
 };
 
 export function PromoBanner() {
-  const config = useSiteConfig();
   const sectionRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [isMobile, setIsMobile] = useState(false);
   const [promo, setPromo] = useState<PromoData>(DEFAULT_PROMO);
+  const [videoIndex, setVideoIndex] = useState(0);
 
   useEffect(() => {
     fetch(`${API_CONFIG.baseUrl}/wp-json/navcci/v1/promo`)
@@ -36,6 +37,19 @@ export function PromoBanner() {
       .then(d => d && setPromo(d))
       .catch(() => {});
   }, []);
+
+  // Six three-second cuts create an 18-second bottle reel without shipping a
+  // second, oversized combined video file.
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setVideoIndex((current) => (current + 1) % PROMO_VIDEO_REEL.length);
+    }, 3000);
+    return () => window.clearTimeout(timer);
+  }, [videoIndex]);
+
+  useEffect(() => {
+    videoRef.current?.play().catch(() => {});
+  }, [videoIndex]);
 
   useEffect(() => {
     const check = () => setIsMobile(window.innerWidth <= 809.98);
@@ -95,11 +109,13 @@ export function PromoBanner() {
         >
           {/* Video */}
           <video
+            ref={videoRef}
             autoPlay muted loop playsInline
             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
             className="block bg-[#1a1a1a]"
+            key={PROMO_VIDEO_REEL[videoIndex]}
           >
-            <source src={config.promoVideo} type="video/mp4" />
+            <source src={PROMO_VIDEO_REEL[videoIndex]} type="video/mp4" />
           </video>
 
           {/* Dark gradient overlay */}
