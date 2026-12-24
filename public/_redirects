@@ -1,0 +1,3 @@
+# SPA fallback for Netlify / Cloudflare Pages.
+# Existing files (assets, robots.txt, sitemap.xml, ...) are served before rewrites.
+/*    /index.html   200

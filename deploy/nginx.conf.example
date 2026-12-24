@@ -1,0 +1,67 @@
+# NAVCCI storefront — nginx server block example.
+# Deploy the contents of `npm run build` (the dist/ folder) to /var/www/navcci.
+# Replace navcci.com and the certificate paths with your own.
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name navcci.com www.navcci.com;
+    return 301 https://navcci.com$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name www.navcci.com;
+    # ... ssl_certificate / ssl_certificate_key ...
+    return 301 https://navcci.com$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name navcci.com;
+
+    root /var/www/navcci;
+    index index.html;
+
+    # ssl_certificate     /etc/letsencrypt/live/navcci.com/fullchain.pem;
+    # ssl_certificate_key /etc/letsencrypt/live/navcci.com/privkey.pem;
+
+    # --- Security headers (mirror public/_headers) ---
+    add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()" always;
+    add_header Cross-Origin-Opener-Policy "same-origin" always;
+    # connect-src allows any HTTPS origin because the WordPress host is not fixed
+    # yet. Replace `https:` with the exact WordPress origin when known.
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests" always;
+
+    # --- Compression ---
+    gzip on;
+    gzip_types text/plain text/css application/javascript application/json image/svg+xml;
+    gzip_min_length 1024;
+
+    # --- Hashed build assets: immutable, long cache ---
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        try_files $uri =404;
+    }
+
+    # --- Service worker and entry HTML must always revalidate ---
+    location = /sw.js {
+        add_header Cache-Control "no-cache" always;
+        try_files $uri =404;
+    }
+    location = /index.html {
+        add_header Cache-Control "no-cache" always;
+    }
+
+    # --- SPA fallback: every non-file route renders the app ---
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

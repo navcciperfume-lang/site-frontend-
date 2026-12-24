@@ -74,7 +74,14 @@ function stripHtml(html: string): string {
 }
 
 function fixImageUrl(url: string): string {
-  return url.replace('https://navcci.local', API_CONFIG.baseUrl);
+  // WordPress stores absolute upload URLs. When the database still holds the
+  // local dev host (http or https), rewrite it to the configured API origin so
+  // images resolve wherever the storefront is deployed. Production URLs from a
+  // migrated database are left untouched.
+  return url.replace(
+    /^https?:\/\/(?:[^/]*\.local|localhost|127\.0\.0\.1)(?::\d+)?/i,
+    API_CONFIG.baseUrl
+  );
 }
 
 async function wcFetch<T>(endpoint: string, extraParams?: Record<string, string | number>): Promise<T> {

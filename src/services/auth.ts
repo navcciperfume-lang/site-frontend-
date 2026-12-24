@@ -1,4 +1,4 @@
-import { jwtPost, wpPostNoAuth, wpGet, navcciPost, navcciDelete } from './api';
+import { jwtPost, wpPostNoAuth, navcciGet, navcciPost, navcciDelete } from './api';
 import type { JwtAuthResponse, WcCustomer } from '../types/woocommerce';
 
 const JWT_TOKEN_KEY = 'navcci-jwt';
@@ -85,7 +85,7 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
   const token = getStoredToken();
   if (!token) return null;
   try {
-    const me = await wpGet<{ id: number; name: string; email: string; username: string }>('/users/me');
+    const me = await navcciGet<{ id: number; name: string; email: string; username: string }>('/auth/me');
     const user: AuthUser = {
       id: me.id,
       email: me.email,
