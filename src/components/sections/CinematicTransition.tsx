@@ -34,7 +34,7 @@ export function CinematicTransition() {
     offset: ['start start', 'end start'],
   });
 
-  const logoScale = useTransform(scrollYProgress, [0, 0.6], [0.9, 1.05]);
+  const logoScale = useTransform(scrollYProgress, [0, 0.35], [0.9, 1.05]);
   const logoOpacity = useTransform(scrollYProgress, [0, 0.3, 0.7, 1], [0.15, 0.35, 0.35, 0.1]);
 
   return (
@@ -86,6 +86,7 @@ export function CinematicTransition() {
                 pointerEvents: 'none',
               }}
             />
+            <span className="cinematic-logo-wordmark">NAVCCI</span>
           </motion.div>
         </div>
       </div>
@@ -178,6 +179,10 @@ export function CinematicTransition() {
               width: 280px !important;
               height: 314px !important;
             }
+            .cinematic-logo-wordmark {
+              bottom: -34px !important;
+              font-size: 24px !important;
+            }
 
             /* 2×2 grid with fading dividers */
             .brand-values-grid {
@@ -229,6 +234,19 @@ export function CinematicTransition() {
               z-index: 1;
               pointer-events: none;
             }
+          }
+          .cinematic-logo-wordmark {
+            position: absolute;
+            bottom: -42px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 255, 255, 0.58);
+            font-family: "Instrument Sans", sans-serif;
+            font-size: 28px;
+            font-weight: 500;
+            letter-spacing: 0.28em;
+            line-height: 1;
+            white-space: nowrap;
           }
         `}</style>
       </motion.section>
