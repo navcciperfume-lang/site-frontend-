@@ -51,7 +51,7 @@ export function ToastContainer() {
         {toasts.map(toast => (
           <div
             key={toast.id}
-            className={`toast-item${toast.exiting ? ' toast-item--exit' : ''}`}
+            className={`toast-item${toast.exiting ? ' toast-item--exit' : ''}${toast.type === 'error' ? ' toast-item--error' : ''}`}
             role="alert"
             style={{ cursor: 'default' }}
           >
@@ -115,6 +115,10 @@ export function ToastContainer() {
         .toast-item--exit {
           opacity: 0;
           transform: translateY(8px);
+        }
+        .toast-item--error {
+          background-color: #7a1f1f;
+          border: 1px solid rgba(248, 113, 113, 0.45);
         }
         .toast-img {
           width: 36px;

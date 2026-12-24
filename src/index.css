@@ -301,6 +301,29 @@ img, svg {
   max-width: 100%;
 }
 
+/* === Text selection disabled site-wide ===
+   Brand requirement: the storefront should not allow copy/drag selection.
+   Form fields stay selectable so users can still edit what they type. */
+*,
+*::before,
+*::after {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+input,
+textarea,
+select,
+[contenteditable="true"] {
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  -ms-user-select: text;
+  user-select: text;
+}
+
 /* === Hide scrollbar === */
 .hide-scrollbar {
   -ms-overflow-style: none;
@@ -2602,7 +2625,6 @@ img, svg {
     text-transform: uppercase;
     color: #1a1a1a;
     pointer-events: auto;
-    user-select: auto;
     white-space: normal;
     text-align: center;
   }

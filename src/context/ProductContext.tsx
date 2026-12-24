@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef, type ReactNode } from 'react';
 import { products as staticProducts } from '../data/products';
 import { fetchProducts } from '../services/products';
+import { useToast } from './ToastContext';
 import type { ProductDetail } from '../types';
 
 const CACHE_TTL = 30000; // 30 seconds
@@ -25,6 +26,9 @@ export function ProductProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const lastFetch = useRef<number>(0);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const { addToast } = useToast();
+  // Fire the failure dialogue once per outage, not on every 30s refresh.
+  const failureNotified = useRef(false);
 
   const load = useCallback(async (force = false) => {
     if (!force && Date.now() - lastFetch.current < CACHE_TTL) return;
@@ -38,13 +42,18 @@ export function ProductProvider({ children }: { children: ReactNode }) {
         setProducts(staticProducts);
       }
       lastFetch.current = Date.now();
+      failureNotified.current = false;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load products');
       setProducts(staticProducts);
+      if (!failureNotified.current) {
+        failureNotified.current = true;
+        addToast("Couldn't reach the store — showing saved fragrances.", 'error');
+      }
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [addToast]);
 
   // Initial fetch
   useEffect(() => {

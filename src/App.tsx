@@ -195,18 +195,18 @@ function App() {
   return (
     <ErrorBoundary>
       <BrowserRouter>
-        <ProductProvider>
-          <CartProvider>
-            <ToastProvider>
+        <ToastProvider>
+          <ProductProvider>
+            <CartProvider>
               {!splashDone && <SplashScreen onComplete={handleSplashComplete} />}
               <ScrollToTop />
               <Navbar />
               <CartDrawer />
               <ToastContainer />
               <AnimatedRoutes />
-            </ToastProvider>
-          </CartProvider>
-        </ProductProvider>
+            </CartProvider>
+          </ProductProvider>
+        </ToastProvider>
       </BrowserRouter>
     </ErrorBoundary>
   );
