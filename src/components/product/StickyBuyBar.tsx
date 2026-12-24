@@ -85,7 +85,7 @@ export function StickyBuyBar({ id, name, salePrice, originalPrice, image, catego
                 margin: 0,
               }}
             >
-              ${salePrice}
+              ₹{salePrice}
             </p>
             <p
               style={{
@@ -98,7 +98,7 @@ export function StickyBuyBar({ id, name, salePrice, originalPrice, image, catego
                 margin: 0,
               }}
             >
-              ${originalPrice}
+              ₹{originalPrice}
             </p>
           </div>
 

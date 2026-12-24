@@ -2,8 +2,9 @@ import { useState, useEffect, useRef, useLayoutEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
 import { useCart } from '../context/CartContext';
-import { createOrder } from '../services/orders';
-import { isLoggedIn } from '../services/auth';
+import { createOrder, prepareServerCart } from '../services/orders';
+import { getStoredUser, isLoggedIn } from '../services/auth';
+import type { WcCart } from '../types/woocommerce';
 
 type Step = 'cart' | 'checkout' | 'payment';
 
@@ -12,6 +13,30 @@ const steps: { key: Step; label: string }[] = [
   { key: 'checkout', label: 'CHECKOUT' },
   { key: 'payment', label: 'PAYMENT' },
 ];
+
+const ORDER_EMAIL_KEY = 'navcci-order-email';
+
+interface CheckoutFormState {
+  fullName: string;
+  email: string;
+  phone: string;
+  shipName: string;
+  street: string;
+  city: string;
+  state: string;
+  pincode: string;
+}
+
+function money(amount: number): string {
+  return `₹${Number.isInteger(amount) ? amount : amount.toFixed(2)}`;
+}
+
+function splitName(full: string): { first_name: string; last_name: string } {
+  const parts = full.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return { first_name: '', last_name: '' };
+  if (parts.length === 1) return { first_name: parts[0], last_name: '' };
+  return { first_name: parts[0], last_name: parts.slice(1).join(' ') };
+}
 
 function ProgressBar({ current, filtersX, filtersBorderScale, trackRef, groupRef }: {
   current: Step;
@@ -36,31 +61,69 @@ function ProgressBar({ current, filtersX, filtersBorderScale, trackRef, groupRef
   );
 }
 
-function Input({ label, placeholder, type = 'text', required = false, colSpan = 1 }: {
-  label: string; placeholder: string; type?: string; required?: boolean; colSpan?: number;
+function Input({ label, placeholder, type = 'text', required = false, colSpan = 1, value, onChange, name, autoComplete, inputMode }: {
+  label: string;
+  placeholder: string;
+  type?: string;
+  required?: boolean;
+  colSpan?: number;
+  value: string;
+  onChange: (value: string) => void;
+  name: string;
+  autoComplete?: string;
+  inputMode?: 'text' | 'tel' | 'email' | 'numeric';
 }) {
   return (
     <div className={`checkout-field ${colSpan === 2 ? 'checkout-field--full' : ''}`}>
-      <label className="checkout-label">{label}</label>
-      <input type={type} placeholder={placeholder} required={required} className="checkout-input" />
+      <label className="checkout-label" htmlFor={name}>{label}</label>
+      <input
+        id={name}
+        name={name}
+        type={type}
+        placeholder={placeholder}
+        required={required}
+        className="checkout-input"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        autoComplete={autoComplete}
+        inputMode={inputMode}
+      />
     </div>
   );
 }
 
 export function Checkout() {
-  const { items, totalPrice, removeItem, updateQuantity, openCart, clearCart } = useCart();
+  const { items, totalPrice, clearCart, openCart } = useCart();
   const [step, setStep] = useState<Step>('checkout');
-  const [delivery, setDelivery] = useState<'standard' | 'express'>('standard');
-  const [paymentMethod, setPaymentMethod] = useState<'card' | 'upi' | 'netbanking' | 'wallet'>('card');
   const [orderLoading, setOrderLoading] = useState(false);
   const [orderSuccess, setOrderSuccess] = useState(false);
   const [orderError, setOrderError] = useState<string | null>(null);
+  const [serverCart, setServerCart] = useState<WcCart | null>(null);
+  const [syncError, setSyncError] = useState<string | null>(null);
+  const [form, setForm] = useState<CheckoutFormState>(() => {
+    const user = getStoredUser();
+    const name = user?.name || '';
+    return {
+      fullName: name,
+      email: user?.email || '',
+      phone: '',
+      shipName: name,
+      street: '',
+      city: '',
+      state: '',
+      pincode: '',
+    };
+  });
   const navigate = useNavigate();
   const heroRef = useRef<HTMLElement>(null);
   const filtersRef = useRef<HTMLElement>(null);
   const filtersTrackRef = useRef<HTMLDivElement>(null);
   const filtersGroupRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = useReducedMotion();
+
+  const setField = (key: keyof CheckoutFormState) => (value: string) => {
+    setForm((prev) => ({ ...prev, [key]: value }));
+  };
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -100,43 +163,124 @@ export function Checkout() {
     [restBorderScale, isMobile || prefersReducedMotion ? restBorderScale : 1],
   );
 
+  // Rebuild the WooCommerce cart from the local bag so totals/stock come from
+  // the server. Runs once on mount and again whenever the bag changes.
+  useEffect(() => {
+    if (items.length === 0) {
+      setServerCart(null);
+      setSyncError(null);
+      return;
+    }
+    let cancelled = false;
+    setSyncError(null);
+    prepareServerCart(items.map((item) => ({ id: Number(item.id), quantity: item.quantity })))
+      .then((cart) => {
+        if (!cancelled) setServerCart(cart);
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setServerCart(null);
+          setSyncError(err instanceof Error ? err.message : 'Unable to prepare your bag. Please try again.');
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [items]);
+
+  const divisor = 10 ** (serverCart?.totals.currency_minor_unit ?? 2);
+  const subtotal = serverCart ? Number(serverCart.totals.total_items) / divisor : totalPrice;
+  const shipping = serverCart ? Number(serverCart.totals.total_shipping) / divisor : 0;
+  const total = serverCart ? Number(serverCart.totals.total_price) / divisor : subtotal;
+
+  const validate = (): string | null => {
+    if (!form.fullName.trim()) return 'Please enter your full name.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) return 'Please enter a valid email address.';
+    if (!/^[+\d][\d\s-]{6,}$/.test(form.phone.trim())) return 'Please enter a valid phone number.';
+    if (!form.shipName.trim()) return 'Please enter the recipient name.';
+    if (!form.street.trim()) return 'Please enter the street address.';
+    if (!form.city.trim()) return 'Please enter your city.';
+    if (!form.state.trim()) return 'Please enter your state / region.';
+    if (!/^\d{4,10}$/.test(form.pincode.trim())) return 'Please enter a valid pincode.';
+    return null;
+  };
+
   const handleProceed = async () => {
+    if (orderLoading) return;
+
+    const problem = validate();
+    if (problem) {
+      setOrderError(problem);
+      return;
+    }
+    setOrderError(null);
+
     if (step === 'checkout') {
       setStep('payment');
       return;
     }
 
-    if (step === 'payment') {
-      setOrderLoading(true);
-      setOrderError(null);
-      try {
-        await createOrder({
-          billing: {
-            first_name: 'Customer',
-            last_name: '',
-            address_1: '123 Default Address',
-            city: 'Mumbai',
-            state: 'Maharashtra',
-            postcode: '400001',
-            country: 'IN',
-            email: 'customer@example.com',
-            phone: '+91 000 000 0000',
-          },
-          payment_method: paymentMethod === 'card' ? 'razorpay' : 'cod',
-        });
-        setOrderSuccess(true);
-        clearCart();
-      } catch (err) {
-        setOrderError(err instanceof Error ? err.message : 'Failed to place order. Please try again.');
-      } finally {
-        setOrderLoading(false);
+    setOrderLoading(true);
+    try {
+      const cartItems = items.map((item) => ({ id: Number(item.id), quantity: item.quantity }));
+      if (cartItems.length === 0) {
+        throw new Error('Your bag is empty.');
       }
+      if (cartItems.some((item) => !Number.isInteger(item.id) || item.id <= 0)) {
+        throw new Error('One of the items in your bag is no longer available. Please remove it and try again.');
+      }
+
+      // Sync the bag, then let WooCommerce validate stock/prices and create the
+      // pending order. Payment is completed on Razorpay's hosted page.
+      await prepareServerCart(cartItems);
+
+      const billingName = splitName(form.fullName);
+      const shippingName = splitName(form.shipName);
+      const baseAddress = {
+        address_1: form.street.trim(),
+        address_2: '',
+        city: form.city.trim(),
+        state: form.state.trim(),
+        postcode: form.pincode.trim(),
+        country: 'IN',
+      };
+
+      const order = await createOrder({
+        billing_address: {
+          ...billingName,
+          ...baseAddress,
+          email: form.email.trim(),
+          phone: form.phone.trim(),
+        },
+        shipping_address: {
+          ...shippingName,
+          ...baseAddress,
+          phone: form.phone.trim(),
+        },
+        payment_method: 'razorpay',
+      });
+
+      const redirectUrl = order.payment_result?.redirect_url;
+      if (redirectUrl) {
+        try {
+          sessionStorage.setItem(ORDER_EMAIL_KEY, form.email.trim());
+        } catch {
+          // sessionStorage unavailable — guests may need to sign in to see the order
+        }
+        clearCart();
+        window.location.assign(redirectUrl);
+        return;
+      }
+
+      // No payment step required (e.g. zero-total order).
+      setOrderSuccess(true);
+      clearCart();
+    } catch (err) {
+      setOrderError(err instanceof Error ? err.message : 'Failed to place order. Please try again.');
+    } finally {
+      setOrderLoading(false);
     }
   };
-
-  const subtotal = totalPrice;
-  const shipping = delivery === 'express' ? 15 : 0;
-  const total = subtotal + shipping;
 
   // Sticky: pin flush under the navbar. Track its *visual* bottom (rect, not
   // offsetHeight) so the bar follows the nav's slide/hide transform and snaps
@@ -166,7 +310,7 @@ export function Checkout() {
     };
 
     // Keep tracking briefly after the last event so the bar stays glued to the
-    // nav through its 0.35s transition even after scrolling stops.
+    // nav through the 0.35s transition even after scrolling stops.
     const schedule = () => {
       deadline = performance.now() + 450;
       if (!raf) raf = requestAnimationFrame(tick);
@@ -225,7 +369,7 @@ export function Checkout() {
             <p className="checkout-section-sub">ENTER YOUR DETAILS TO RECEIVE ORDER UPDATES.</p>
             <button
               type="button"
-              onClick={handleBack}
+              onClick={() => (step === 'payment' ? setStep('checkout') : handleBack())}
               style={{
                 background: 'none', border: 'none', padding: 0, cursor: 'pointer',
                 fontFamily: '"Instrument Sans", sans-serif', fontSize: 12, fontWeight: 500,
@@ -239,10 +383,13 @@ export function Checkout() {
               &larr; Back to my details
             </button>
             <div className="checkout-field-row">
-              <Input label="FULL NAME" placeholder="Your full name" required />
-              <Input label="EMAIL ADDRESS" placeholder="you@example.com" type="email" required />
+              <Input name="fullName" label="FULL NAME" placeholder="Your full name" required
+                value={form.fullName} onChange={setField('fullName')} autoComplete="name" />
+              <Input name="email" label="EMAIL ADDRESS" placeholder="you@example.com" type="email" required
+                value={form.email} onChange={setField('email')} autoComplete="email" inputMode="email" />
             </div>
-            <Input label="PHONE NUMBER" placeholder="+91 000 000 0000" type="tel" />
+            <Input name="phone" label="PHONE NUMBER" placeholder="+91 000 000 0000" type="tel" required
+              value={form.phone} onChange={setField('phone')} autoComplete="tel" inputMode="tel" />
           </section>
 
           <div className="checkout-divider" />
@@ -250,15 +397,25 @@ export function Checkout() {
           {/* Shipping Address */}
           <section className="checkout-section">
             <h2 className="checkout-section-title">SHIPPING ADDRESS</h2>
-            <Input label="FULL NAME" placeholder="Recipient name" required />
-            <Input label="STREET ADDRESS" placeholder="House number, street, area" required />
+            <Input name="shipName" label="FULL NAME" placeholder="Recipient name" required
+              value={form.shipName} onChange={setField('shipName')} autoComplete="shipping name" />
+            <Input name="street" label="STREET ADDRESS" placeholder="House number, street, area" required
+              value={form.street} onChange={setField('street')} autoComplete="street-address" />
             <div className="checkout-field-row">
-              <Input label="CITY" placeholder="City" required />
-              <Input label="STATE / REGION" placeholder="State" required />
+              <Input name="city" label="CITY" placeholder="City" required
+                value={form.city} onChange={setField('city')} autoComplete="address-level2" />
+              <Input name="state" label="STATE / REGION" placeholder="State" required
+                value={form.state} onChange={setField('state')} autoComplete="address-level1" />
             </div>
             <div className="checkout-field-row">
-              <Input label="PINCODE" placeholder="000 000" required />
-              <Input label="COUNTRY" placeholder="India" required />
+              <Input name="pincode" label="PINCODE" placeholder="000 000" required
+                value={form.pincode} onChange={setField('pincode')} autoComplete="postal-code" inputMode="numeric" />
+              <div className="checkout-field">
+                <label className="checkout-label" htmlFor="country">COUNTRY</label>
+                <select id="country" name="country" className="checkout-input" defaultValue="IN">
+                  <option value="IN">India</option>
+                </select>
+              </div>
             </div>
           </section>
 
@@ -268,78 +425,35 @@ export function Checkout() {
           <section className="checkout-section">
             <h2 className="checkout-section-title">DELIVERY METHOD</h2>
             <div className="checkout-radio-group">
-              <label className={`checkout-radio ${delivery === 'standard' ? 'selected' : ''}`}>
-                <input type="radio" name="delivery" checked={delivery === 'standard'} onChange={() => setDelivery('standard')} />
+              <label className="checkout-radio selected">
+                <input type="radio" name="delivery" checked readOnly />
                 <span className="checkout-radio-indicator" />
                 <div className="checkout-radio-info">
                   <span className="checkout-radio-title">STANDARD DELIVERY</span>
                   <span className="checkout-radio-sub">Delivered in 5–7 business days</span>
                 </div>
-                <span className="checkout-radio-price">FREE</span>
-              </label>
-              <label className={`checkout-radio ${delivery === 'express' ? 'selected' : ''}`}>
-                <input type="radio" name="delivery" checked={delivery === 'express'} onChange={() => setDelivery('express')} />
-                <span className="checkout-radio-indicator" />
-                <div className="checkout-radio-info">
-                  <span className="checkout-radio-title">EXPRESS DELIVERY</span>
-                  <span className="checkout-radio-sub">Delivered in 2–3 business days</span>
-                </div>
-                <span className="checkout-radio-price">₹15</span>
+                <span className="checkout-radio-price">{shipping > 0 ? money(shipping) : 'FREE'}</span>
               </label>
             </div>
           </section>
 
           <div className="checkout-divider" />
 
-          {/* Payment Method */}
+          {/* Payment Method — card details are collected on Razorpay's PCI-compliant page, never here */}
           <section className="checkout-section">
             <h2 className="checkout-section-title">PAYMENT</h2>
-            <div className="checkout-payment-tabs">
-              {([
-                ['card', 'CARD'],
-                ['upi', 'UPI'],
-                ['netbanking', 'NET BANKING'],
-                ['wallet', 'WALLET'],
-              ] as const).map(([key, label]) => (
-                <button
-                  key={key}
-                  type="button"
-                  className={`checkout-payment-tab ${paymentMethod === key ? 'active' : ''}`}
-                  onClick={() => setPaymentMethod(key)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-
-            {paymentMethod === 'card' && (
-              <div className="checkout-card-form">
-                <Input label="CARD NUMBER" placeholder="0000 0000 0000 0000" required />
-                <Input label="CARDHOLDER NAME" placeholder="Name on card" required />
-                <div className="checkout-field-row">
-                  <Input label="EXPIRY DATE" placeholder="MM / YY" required />
-                  <Input label="CVV" placeholder="•••" type="password" required />
+            <p className="checkout-section-sub">PAYMENTS ARE PROCESSED SECURELY BY RAZORPAY.</p>
+            <div className="checkout-radio-group">
+              <label className="checkout-radio selected">
+                <input type="radio" name="payment" checked readOnly />
+                <span className="checkout-radio-indicator" />
+                <div className="checkout-radio-info">
+                  <span className="checkout-radio-title">UPI, CARDS, NET BANKING &amp; WALLETS</span>
+                  <span className="checkout-radio-sub">You'll be redirected to Razorpay's secure payment page to complete your purchase.</span>
                 </div>
-              </div>
-            )}
-
-            {paymentMethod === 'upi' && (
-              <div className="checkout-card-form">
-                <Input label="UPI ID" placeholder="yourname@upi" required />
-              </div>
-            )}
-
-            {paymentMethod === 'netbanking' && (
-              <div className="checkout-card-form">
-                <Input label="BANK NAME" placeholder="Select your bank" required />
-              </div>
-            )}
-
-            {paymentMethod === 'wallet' && (
-              <div className="checkout-card-form">
-                <Input label="WALLET PROVIDER" placeholder="Select wallet" required />
-              </div>
-            )}
+                <span className="checkout-radio-price">RAZORPAY</span>
+              </label>
+            </div>
           </section>
         </div>
 
@@ -362,7 +476,7 @@ export function Checkout() {
                         <span className="checkout-summary-name">{item.name}</span>
                         <span className="checkout-summary-qty">Qty: {item.quantity}</span>
                       </div>
-                      <span className="checkout-summary-price">${item.salePrice * item.quantity}</span>
+                      <span className="checkout-summary-price">{money(item.salePrice * item.quantity)}</span>
                     </div>
                   ))}
                 </div>
@@ -383,16 +497,16 @@ export function Checkout() {
                 <div className="checkout-totals">
                   <div className="checkout-total-row">
                     <span>SUBTOTAL</span>
-                    <span>${subtotal}</span>
+                    <span>{money(subtotal)}</span>
                   </div>
                   <div className="checkout-total-row">
                     <span>SHIPPING</span>
-                    <span>{shipping === 0 ? 'FREE' : `$${shipping}`}</span>
+                    <span>{shipping === 0 ? 'FREE' : money(shipping)}</span>
                   </div>
                   <div className="checkout-divider" />
                   <div className="checkout-total-row checkout-total-main">
                     <span>TOTAL</span>
-                    <span>${total}</span>
+                    <span>{money(total)}</span>
                   </div>
                 </div>
 
@@ -443,7 +557,7 @@ export function Checkout() {
                   </button>
                 )}
 
-                {orderError && (
+                {(orderError || syncError) && (
                   <p style={{
                     fontFamily: '"Instrument Sans", sans-serif',
                     fontSize: 13,
@@ -451,7 +565,7 @@ export function Checkout() {
                     textAlign: 'center',
                     marginTop: 12,
                   }}>
-                    {orderError}
+                    {orderError || syncError}
                   </p>
                 )}
 

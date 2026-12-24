@@ -136,7 +136,7 @@ export function BuyBox({
         {/* Price row */}
         <div style={{ display: 'flex', flexFlow: 'row', alignItems: 'center', gap: 10 }}>
           <p style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 20, fontWeight: 600, color: '#1a1a1a', margin: 0 }}>
-            ${salePrice}
+            ₹{salePrice}
           </p>
           <p
             style={{
@@ -148,11 +148,11 @@ export function BuyBox({
               margin: 0,
             }}
           >
-            MRP ${originalPrice}
+            MRP ₹{originalPrice}
           </p>
           {discount > 0 && (
             <p style={{ fontFamily: '"Instrument Sans", sans-serif', fontSize: 13, fontWeight: 600, color: '#228B22', margin: 0, letterSpacing: '0.04em' }}>
-              ${originalPrice - salePrice} OFF
+              ₹{originalPrice - salePrice} OFF
             </p>
           )}
         </div>

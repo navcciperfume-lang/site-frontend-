@@ -125,15 +125,15 @@ export function CompactBuyBar({
         <div className="pd-compact-bar-info">
           <p className="pd-compact-bar-name">{name}</p>
           <div className="pd-compact-bar-price">
-            <span className="pd-compact-bar-sale-price">${salePrice}</span>
+            <span className="pd-compact-bar-sale-price">₹{salePrice}</span>
             {discount > 0 && (
               <>
-                <span className="pd-compact-bar-original-price">MRP ${originalPrice}</span>
+                <span className="pd-compact-bar-original-price">MRP ₹{originalPrice}</span>
               </>
             )}
           </div>
           {discount > 0 && (
-            <span className="pd-compact-bar-discount-badge">${originalPrice - salePrice} OFF</span>
+            <span className="pd-compact-bar-discount-badge">₹{originalPrice - salePrice} OFF</span>
           )}
         </div>
 

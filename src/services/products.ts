@@ -73,7 +73,7 @@ function stripHtml(html: string): string {
   return html.replace(/<[^>]*>/g, '').trim();
 }
 
-function fixImageUrl(url: string): string {
+export function fixImageUrl(url: string): string {
   // WordPress stores absolute upload URLs. When the database still holds the
   // local dev host (http or https), rewrite it to the configured API origin so
   // images resolve wherever the storefront is deployed. Production URLs from a

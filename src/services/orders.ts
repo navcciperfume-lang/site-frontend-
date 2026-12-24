@@ -1,14 +1,20 @@
 import { wcStoreGet, wcStorePost, navcciGet } from './api';
-import type { WcCart, WcOrder } from '../types/woocommerce';
+import type {
+  WcCart,
+  WcOrder,
+  WcStoreAddress,
+  WcStoreCheckoutResponse,
+  WcStoreOrder,
+} from '../types/woocommerce';
 
 export async function getCart(): Promise<WcCart> {
   return wcStoreGet<WcCart>('/cart');
 }
 
-export async function addToCart(productId: number, quantity?: number): Promise<WcCart> {
+export async function addToCart(productId: number, quantity = 1): Promise<WcCart> {
   return wcStorePost<WcCart>('/cart/add-item', {
     id: productId,
-    quantity: quantity || 1,
+    quantity,
   });
 }
 
@@ -17,37 +23,41 @@ export async function updateCartItem(key: string, quantity: number): Promise<WcC
 }
 
 export async function removeCartItem(key: string): Promise<WcCart> {
-  return wcStorePost<WcCart>(`/cart/remove-item`, { key });
+  return wcStorePost<WcCart>('/cart/remove-item', { key });
 }
 
-export async function clearCart(): Promise<WcCart> {
-  return wcStorePost<WcCart>('/cart/clear');
+/**
+ * Rebuild the WooCommerce server-side cart from the local cart so checkout is
+ * priced and validated by WooCommerce (stock, prices, coupons, shipping).
+ */
+export async function prepareServerCart(items: { id: number; quantity: number }[]): Promise<WcCart> {
+  let cart = await getCart();
+  for (const existing of cart.items) {
+    cart = await removeCartItem(existing.key);
+  }
+  for (const item of items) {
+    cart = await addToCart(item.id, item.quantity);
+  }
+  return cart;
 }
 
 export async function createOrder(orderData: {
-  billing: {
-    first_name: string;
-    last_name: string;
-    address_1: string;
-    city: string;
-    state: string;
-    postcode: string;
-    country: string;
-    email: string;
-    phone: string;
-  };
-  shipping?: {
-    first_name: string;
-    last_name: string;
-    address_1: string;
-    city: string;
-    state: string;
-    postcode: string;
-    country: string;
-  };
-  payment_method?: string;
-}): Promise<WcOrder> {
-  return wcStorePost<WcOrder>('/checkout', orderData);
+  billing_address: WcStoreAddress;
+  shipping_address?: WcStoreAddress;
+  payment_method: string;
+}): Promise<WcStoreCheckoutResponse> {
+  return wcStorePost<WcStoreCheckoutResponse>('/checkout', orderData);
+}
+
+/**
+ * Fetch an order for the confirmation page. Logged-in customers are authorised
+ * by their Bearer token; guests need the order key plus billing email.
+ */
+export async function fetchStoreOrder(orderId: number, key: string, billingEmail?: string): Promise<WcStoreOrder> {
+  return wcStoreGet<WcStoreOrder>(`/order/${orderId}`, {
+    key,
+    billing_email: billingEmail || undefined,
+  });
 }
 
 export async function getOrders(params?: {

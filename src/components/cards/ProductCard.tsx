@@ -157,10 +157,10 @@ export function ProductCard({ product, variant = 'default', imgParallaxX, imgPar
           </Link>
           <div className="pcard-prices-badge">
             <div className="pcard-prices-top">
-              <span className="pcard-now">${product.salePrice}</span>
-              <span className="pcard-was">MRP <span className="pcard-was-price">${product.originalPrice}</span></span>
+              <span className="pcard-now">₹{product.salePrice}</span>
+              <span className="pcard-was">MRP <span className="pcard-was-price">₹{product.originalPrice}</span></span>
             </div>
-            {product.discount > 0 && <span className="pcard-badge">${product.originalPrice - product.salePrice} OFF</span>}
+            {product.discount > 0 && <span className="pcard-badge">₹{product.originalPrice - product.salePrice} OFF</span>}
           </div>
         </div>
       </div>

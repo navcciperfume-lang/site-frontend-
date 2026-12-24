@@ -89,6 +89,70 @@ export interface WcCart {
   needs_shipping: boolean;
 }
 
+export interface WcStoreAddress {
+  first_name: string;
+  last_name: string;
+  company?: string;
+  address_1: string;
+  address_2?: string;
+  city: string;
+  state: string;
+  postcode: string;
+  country: string;
+  email?: string;
+  phone?: string;
+}
+
+export interface WcPaymentResult {
+  payment_status: string;
+  payment_details?: { key: string; value: string }[];
+  redirect_url?: string;
+}
+
+/** Response from POST /wc/store/v1/checkout. */
+export interface WcStoreCheckoutResponse {
+  order_id: number;
+  status: string;
+  order_key?: string;
+  order_number?: string;
+  customer_id?: number;
+  payment_method?: string;
+  payment_result?: WcPaymentResult;
+}
+
+/** Order as returned by GET /wc/store/v1/order/{id}. */
+export interface WcStoreOrder {
+  id: number;
+  status: string;
+  items: WcStoreOrderItem[];
+  totals: WcStoreOrderTotals;
+  billing_address: WcStoreAddress;
+  shipping_address: WcStoreAddress;
+  needs_payment?: boolean;
+}
+
+export interface WcStoreOrderItem {
+  key: string;
+  id: number;
+  quantity: number;
+  name: string;
+  images?: WcProductImage[];
+  totals: {
+    line_total: string;
+    currency_minor_unit: number;
+  };
+}
+
+export interface WcStoreOrderTotals {
+  total_items: string;
+  total_shipping: string;
+  total_price: string;
+  total_tax: string;
+  total_discount: string;
+  currency_code: string;
+  currency_minor_unit: number;
+}
+
 export interface WcOrder {
   id: number;
   number: string;

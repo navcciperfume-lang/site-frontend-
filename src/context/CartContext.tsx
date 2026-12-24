@@ -1,7 +1,5 @@
 import { createContext, useContext, useState, useCallback, useEffect, type ReactNode } from 'react';
 import type { CartItem } from '../types';
-import { addToCart as apiAddToCart, updateCartItem as apiUpdateCartItem, removeCartItem as apiRemoveCartItem } from '../services/orders';
-import { isLoggedIn } from '../services/auth';
 
 const STORAGE_KEY = 'navcci-cart';
 
@@ -43,7 +41,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   }, [items]);
 
-  const addItem = useCallback(async (product: Omit<CartItem, 'quantity'>, options?: { openDrawer?: boolean; wcProductId?: number }) => {
+  // The bag is kept locally for instant UI; Checkout rebuilds the WooCommerce
+  // cart from these items (see prepareServerCart) before creating the order.
+  const addItem = useCallback((product: Omit<CartItem, 'quantity'>, options?: { openDrawer?: boolean; wcProductId?: number }) => {
     setItems((prev) => {
       const existing = prev.find((item) => item.id === product.id);
       if (existing) {
@@ -54,32 +54,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
       return [...prev, { ...product, quantity: 1 }];
     });
 
-    // Sync with WooCommerce if user is logged in
-    if (isLoggedIn() && options?.wcProductId) {
-      try {
-        await apiAddToCart(options.wcProductId, 1);
-      } catch {
-        // Silent fail - local cart still updated
-      }
-    }
-
     if (options?.openDrawer !== false) {
       setIsOpen(true);
     }
   }, []);
 
-  const removeItem = useCallback(async (id: string) => {
+  const removeItem = useCallback((id: string) => {
     setItems((prev) => prev.filter((item) => item.id !== id));
-    if (isLoggedIn()) {
-      try {
-        await apiRemoveCartItem(id);
-      } catch {
-        // Silent fail
-      }
-    }
   }, []);
 
-  const updateQuantity = useCallback(async (id: string, quantity: number) => {
+  const updateQuantity = useCallback((id: string, quantity: number) => {
     if (quantity <= 0) {
       setItems((prev) => prev.filter((item) => item.id !== id));
       return;
@@ -87,13 +71,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setItems((prev) =>
       prev.map((item) => (item.id === id ? { ...item, quantity } : item))
     );
-    if (isLoggedIn()) {
-      try {
-        await apiUpdateCartItem(id, quantity);
-      } catch {
-        // Silent fail
-      }
-    }
   }, []);
 
   const clearCart = useCallback(() => setItems([]), []);

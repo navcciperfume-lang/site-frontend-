@@ -167,8 +167,8 @@ export function SpottedOnStars() {
                 <span className="spotted-card-category">{product.category}</span>
                 <span className="spotted-card-name">{product.name}</span>
                 <div className="spotted-card-prices">
-                  <span className="spotted-card-sale">${product.salePrice}</span>
-                  <span className="spotted-card-original">${product.originalPrice}</span>
+                  <span className="spotted-card-sale">₹{product.salePrice}</span>
+                  <span className="spotted-card-original">₹{product.originalPrice}</span>
                 </div>
               </div>
 

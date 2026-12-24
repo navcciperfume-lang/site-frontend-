@@ -89,7 +89,7 @@ export function CartDrawer() {
                         <span className="cart-item-name">{item.name}</span>
                         {item.scentFeel && <span className="cart-item-scent">{item.scentFeel}</span>}
                       </div>
-                      <span className="cart-item-price">${item.salePrice}</span>
+                      <span className="cart-item-price">₹{item.salePrice}</span>
                     </div>
                     <div className="cart-item-bottom">
                       <div className="cart-qty">
@@ -148,7 +148,7 @@ export function CartDrawer() {
               <div className="cart-divider" />
               <div className="cart-summary-row cart-summary-total">
                 <span>TOTAL</span>
-                <span>${totalPrice}</span>
+                <span>₹{totalPrice}</span>
               </div>
             </div>
 

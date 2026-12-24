@@ -33,6 +33,7 @@ const About = lazy(() => import('./pages/About').then(m => ({ default: m.About }
 const Faq = lazy(() => import('./pages/Faq').then(m => ({ default: m.Faq })));
 const Contact = lazy(() => import('./pages/Contact').then(m => ({ default: m.Contact })));
 const Checkout = lazy(() => import('./pages/Checkout').then(m => ({ default: m.Checkout })));
+const OrderReceived = lazy(() => import('./pages/OrderReceived').then(m => ({ default: m.OrderReceived })));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -137,6 +138,7 @@ function AnimatedRoutes() {
         <Route path="/faq" element={<motion.div {...fade}><Suspense fallback={<PageLoader />}><Faq /></Suspense></motion.div>} />
         <Route path="/contact" element={<motion.div {...fade}><Suspense fallback={<PageLoader />}><Contact /></Suspense></motion.div>} />
         <Route path="/checkout" element={<motion.div {...fade}><Suspense fallback={<PageLoader />}><Checkout /></Suspense></motion.div>} />
+        <Route path="/order-received" element={<motion.div {...fade}><Suspense fallback={<PageLoader />}><OrderReceived /></Suspense></motion.div>} />
         <Route path="*" element={<motion.div {...fade}><NotFound /></motion.div>} />
       </Routes>
     </AnimatePresence>
