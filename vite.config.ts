@@ -1,10 +1,44 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { resolve } from 'path'
 
+/**
+ * Production builds must know where WordPress lives. Vite inlines VITE_* vars
+ * at build time, so a missing VITE_WP_URL does not fail at runtime — src/config.ts
+ * falls back to http://navcci.local and the deployed site silently serves static
+ * placeholder products instead of live data. Fail the build instead.
+ */
+function requireApiUrl(): Plugin {
+  return {
+    name: 'navcci-require-api-url',
+    config(_cfg, { command, mode }) {
+      if (command !== 'build') return
+
+      const url = (loadEnv(mode, process.cwd(), 'VITE_').VITE_WP_URL ?? '').trim()
+
+      if (!url) {
+        throw new Error(
+          '\n\n[navcci] VITE_WP_URL is not set — refusing to build a broken site.\n' +
+            'Set it for the target environment (see .env.example), e.g.\n' +
+            '  VITE_WP_URL=https://your-wordpress-domain.example\n' +
+            'Use .env.production for production builds, or export it in CI.\n'
+        )
+      }
+
+      if (/^https?:\/\/(localhost|127\.0\.0\.1|\[::1\]|[^/]*\.local)(:\d+)?$/i.test(url)) {
+        console.warn(
+          `\n\n[navcci] VITE_WP_URL points at a local host (${url}).\n` +
+            'That URL is unreachable from a real browser — set the public WordPress origin before deploying.\n'
+        )
+      }
+    },
+  }
+}
+
 export default defineConfig({
   plugins: [
+    requireApiUrl(),
     react(),
     VitePWA({
       // index.html already links /site.webmanifest, so don't emit a second one.
