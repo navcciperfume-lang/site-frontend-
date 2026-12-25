@@ -24,7 +24,11 @@ function getAuthHeaders(): Record<string, string> {
 
 export async function navcciGet<T>(endpoint: string, params?: Record<string, string | number | boolean | undefined>): Promise<T> {
   const url = buildUrl(`${WP_API.navcci}${endpoint}`, params);
-  const res = await fetch(url, { headers: { 'Content-Type': 'application/json', ...getAuthHeaders() } });
+  // Account/order data is per-user and must never be served from a cache.
+  const res = await fetch(url, {
+    headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+    cache: 'no-store',
+  });
   if (!res.ok) {
     const error = await res.json().catch(() => ({ message: res.statusText }));
     throw new Error(error.message || `NAVCCI API error: ${res.status}`);

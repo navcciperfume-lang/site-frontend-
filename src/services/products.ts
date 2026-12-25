@@ -93,7 +93,9 @@ async function wcFetch<T>(endpoint: string, extraParams?: Record<string, string 
   }
   const params = new URLSearchParams(allParams);
   const url = `${API_CONFIG.baseUrl}/wp-json/navcci/v1${endpoint}?${params}`;
-  const res = await fetch(url, { headers: { 'Content-Type': 'application/json' } });
+  // Always hit the network: products/prices edited in wp-admin must appear on
+  // the next fetch instead of being served from the browser HTTP cache.
+  const res = await fetch(url, { headers: { 'Content-Type': 'application/json' }, cache: 'no-store' });
   if (!res.ok) {
     const error = await res.json().catch(() => ({ message: res.statusText }));
     throw new Error(error.message || `WC API error: ${res.status}`);
@@ -105,9 +107,13 @@ function mapProduct(p: WcV3Product): ProductDetail {
   const meta = p.meta_data || [];
 
   const gender = getMeta(meta, 'gender');
+  const categorySlugs = (p.categories || []).map((c) => (c.slug || '').toLowerCase());
   let category: Product['category'] = 'UNISEX';
-  if (gender === 'men') category = 'FOR HIM';
-  else if (gender === 'women') category = 'FOR HER';
+  // Prefer the explicit `gender` meta, but fall back to the WooCommerce
+  // product category so products added through wp-admin (which only get a
+  // category, not custom fields) land in the right storefront filter.
+  if (gender === 'men' || categorySlugs.includes('for-him')) category = 'FOR HIM';
+  else if (gender === 'women' || categorySlugs.includes('for-her')) category = 'FOR HER';
 
   const volume = getMeta(meta, 'volume') || '100';
   const salePrice = parseFloat(p.sale_price) || parseFloat(p.price) || 0;
@@ -175,7 +181,7 @@ function mapProduct(p: WcV3Product): ProductDetail {
     discount: p.on_sale && originalPrice > 0
       ? Math.round(((originalPrice - salePrice) / originalPrice) * 100)
       : 0,
-    image: allImages[0] || '/images/placeholder.png',
+    image: allImages[0] || '/images/placeholder.svg',
     images: allImages,
     slug,
     description: stripHtml(p.description || p.short_description || ''),

@@ -13,7 +13,7 @@ export function useSiteConfig(): SiteConfig {
 
     async function load() {
       try {
-        const res = await fetch(`${WP_API}/site-config`);
+        const res = await fetch(`${WP_API}/site-config`, { cache: 'no-store' });
         if (!res.ok) return;
         const data = await res.json();
 

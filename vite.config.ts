@@ -51,6 +51,12 @@ export default defineConfig({
         // Network-first for the API so product/price changes are never stale.
         runtimeCaching: [
           {
+            // Authenticated / personalised endpoints must never be written to
+            // Cache Storage (another user on the same device could read them).
+            urlPattern: /\/wp-json\/navcci\/v1\/(orders|account|auth)(\/|$)/i,
+            handler: 'NetworkOnly',
+          },
+          {
             urlPattern: /\/wp-json\/navcci\/v1\/.*/i,
             handler: 'NetworkFirst',
             options: {
