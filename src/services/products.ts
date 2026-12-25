@@ -66,7 +66,16 @@ const LOCAL_IMAGES: Record<string, string[]> = {
 
 function getMeta(meta: { key: string; value: unknown }[], key: string): string {
   const entry = meta?.find((m) => m.key === key);
-  return entry ? String(entry.value) : '';
+  return entry && entry.value !== null && entry.value !== undefined ? String(entry.value).trim() : '';
+}
+
+/** First non-empty meta value among `keys` (new unprefixed key first, legacy navcci_* fallback). */
+function getMetaAny(meta: { key: string; value: unknown }[], keys: string[]): string {
+  for (const key of keys) {
+    const value = getMeta(meta, key);
+    if (value !== '') return value;
+  }
+  return '';
 }
 
 function stripHtml(html: string): string {
@@ -106,16 +115,18 @@ async function wcFetch<T>(endpoint: string, extraParams?: Record<string, string 
 function mapProduct(p: WcV3Product): ProductDetail {
   const meta = p.meta_data || [];
 
-  const gender = getMeta(meta, 'gender');
+  const gender = getMeta(meta, 'gender').toLowerCase();
   const categorySlugs = (p.categories || []).map((c) => (c.slug || '').toLowerCase());
   let category: Product['category'] = 'UNISEX';
-  // Prefer the explicit `gender` meta, but fall back to the WooCommerce
-  // product category so products added through wp-admin (which only get a
-  // category, not custom fields) land in the right storefront filter.
-  if (gender === 'men' || categorySlugs.includes('for-him')) category = 'FOR HIM';
-  else if (gender === 'women' || categorySlugs.includes('for-her')) category = 'FOR HER';
+  // Explicit "Storefront category" from the product editor wins; otherwise fall
+  // back to the WooCommerce product category.
+  if (gender === 'men') category = 'FOR HIM';
+  else if (gender === 'women') category = 'FOR HER';
+  else if (gender === 'unisex') category = 'UNISEX';
+  else if (categorySlugs.includes('for-him')) category = 'FOR HIM';
+  else if (categorySlugs.includes('for-her')) category = 'FOR HER';
 
-  const volume = getMeta(meta, 'volume') || '100';
+  const volume = getMeta(meta, 'volume') || getMeta(meta, 'navcci_volume').replace(/[^0-9.]/g, '') || '100';
   const salePrice = parseFloat(p.sale_price) || parseFloat(p.price) || 0;
   const originalPrice = parseFloat(p.regular_price) || parseFloat(p.price) || 0;
   const slug = p.slug || String(p.id);
@@ -124,16 +135,21 @@ function mapProduct(p: WcV3Product): ProductDetail {
   const fallbackImages = LOCAL_IMAGES[slug] || [];
   const allImages = wcImages.length > 0 ? wcImages : fallbackImages;
 
-  const scentFeel = getMeta(meta, 'scent_feel');
-  const topNotes = getMeta(meta, 'top_notes');
-  const heartNotes = getMeta(meta, 'heart_notes');
-  const baseNotes = getMeta(meta, 'base_notes');
+  // All of these are editable per product in wp-admin ("NAVCCI Storefront
+  // Details" box). Legacy navcci_* keys are kept as a fallback for products
+  // created by the sync script before the unprefixed keys existed.
+  const scentFeel = getMetaAny(meta, ['scent_feel', 'navcci_scent_feel']);
+  const scentCharacter = getMetaAny(meta, ['scent_character', 'navcci_scent_character']) || scentFeel;
+  const notesDescription = getMetaAny(meta, ['notes_description', 'navcci_notes_description']);
+  const topNotes = getMetaAny(meta, ['top_notes', 'navcci_top_notes']);
+  const heartNotes = getMetaAny(meta, ['heart_notes', 'navcci_heart_notes']);
+  const baseNotes = getMetaAny(meta, ['base_notes', 'navcci_base_notes']);
 
   const notes: FragranceNote[] = [];
   if (topNotes) {
       notes.push({
         title: 'Opening',
-        caption: getMeta(meta, 'opening_caption') || 'Fresh & bright',
+        caption: getMetaAny(meta, ['opening_caption', 'navcci_opening_caption']) || 'Fresh & bright',
         detail: topNotes,
         image: PRODUCT_NOTE_IMAGES[slug]?.opening || NOTE_IMAGE.citrus,
       });
@@ -141,7 +157,7 @@ function mapProduct(p: WcV3Product): ProductDetail {
   if (heartNotes) {
       notes.push({
         title: 'Heart',
-        caption: getMeta(meta, 'heart_caption') || 'Rich & layered',
+        caption: getMetaAny(meta, ['heart_caption', 'navcci_heart_caption']) || 'Rich & layered',
         detail: heartNotes,
         image: PRODUCT_NOTE_IMAGES[slug]?.heart || NOTE_IMAGE.floral,
       });
@@ -149,18 +165,19 @@ function mapProduct(p: WcV3Product): ProductDetail {
   if (baseNotes) {
       notes.push({
         title: 'Dry Down',
-        caption: getMeta(meta, 'base_caption') || 'Deep & lasting',
+        caption: getMetaAny(meta, ['base_caption', 'navcci_base_caption']) || 'Deep & lasting',
         detail: baseNotes,
         image: PRODUCT_NOTE_IMAGES[slug]?.dryDown || NOTE_IMAGE.wood,
       });
   }
 
   const howToWear =
+    getMetaAny(meta, ['how_to_wear', 'navcci_how_to_wear']) ||
     'Apply to pulse points \u2014 wrists, neck, behind the ears \u2014 while your skin is still slightly damp from the shower; it holds the scent far longer. For a softer trail, mist once into the air and walk through it. Never rub your wrists together: it crushes the top notes and skips you straight to the dry down.';
 
   const accordions: { title: string; content: string }[] = [];
-  if (scentFeel) {
-    accordions.push({ title: 'Scent Character', content: scentFeel });
+  if (scentCharacter) {
+    accordions.push({ title: 'Scent Character', content: scentCharacter });
   }
   if (topNotes || heartNotes || baseNotes) {
     let notesContent = '';
@@ -185,7 +202,7 @@ function mapProduct(p: WcV3Product): ProductDetail {
     images: allImages,
     slug,
     description: stripHtml(p.description || p.short_description || ''),
-    notesDescription: getMeta(meta, 'notes_description'),
+    notesDescription,
     scentFeel: scentFeel || '',
     accordions,
     notes,
