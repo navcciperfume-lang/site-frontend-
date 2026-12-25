@@ -93,6 +93,19 @@ export function fixImageUrl(url: string): string {
   );
 }
 
+/**
+ * Resolve a note card image value set in wp-admin: an uploaded media URL
+ * (absolute, possibly on the local WP host) or a storefront-relative path such
+ * as /images/notes/foo.png.
+ */
+function resolveNoteImage(value: string): string {
+  const url = value.trim();
+  if (!url) return '';
+  if (/^https?:\/\//i.test(url)) return fixImageUrl(url);
+  if (/^\/wp-(content|includes)\//i.test(url)) return `${API_CONFIG.baseUrl}${url}`;
+  return url;
+}
+
 async function wcFetch<T>(endpoint: string, extraParams?: Record<string, string | number>): Promise<T> {
   const allParams: Record<string, string> = {};
   if (extraParams) {
@@ -145,13 +158,19 @@ function mapProduct(p: WcV3Product): ProductDetail {
   const heartNotes = getMetaAny(meta, ['heart_notes', 'navcci_heart_notes']);
   const baseNotes = getMetaAny(meta, ['base_notes', 'navcci_base_notes']);
 
+  // Note card images: custom image from wp-admin first, then the storefront's
+  // built-in image for the original fragrances, then the generic stage image.
+  const noteImageOpening = resolveNoteImage(getMeta(meta, 'note_image_opening'));
+  const noteImageHeart = resolveNoteImage(getMeta(meta, 'note_image_heart'));
+  const noteImageBase = resolveNoteImage(getMeta(meta, 'note_image_base'));
+
   const notes: FragranceNote[] = [];
   if (topNotes) {
       notes.push({
         title: 'Opening',
         caption: getMetaAny(meta, ['opening_caption', 'navcci_opening_caption']) || 'Fresh & bright',
         detail: topNotes,
-        image: PRODUCT_NOTE_IMAGES[slug]?.opening || NOTE_IMAGE.citrus,
+        image: noteImageOpening || PRODUCT_NOTE_IMAGES[slug]?.opening || NOTE_IMAGE.citrus,
       });
   }
   if (heartNotes) {
@@ -159,7 +178,7 @@ function mapProduct(p: WcV3Product): ProductDetail {
         title: 'Heart',
         caption: getMetaAny(meta, ['heart_caption', 'navcci_heart_caption']) || 'Rich & layered',
         detail: heartNotes,
-        image: PRODUCT_NOTE_IMAGES[slug]?.heart || NOTE_IMAGE.floral,
+        image: noteImageHeart || PRODUCT_NOTE_IMAGES[slug]?.heart || NOTE_IMAGE.floral,
       });
   }
   if (baseNotes) {
@@ -167,7 +186,7 @@ function mapProduct(p: WcV3Product): ProductDetail {
         title: 'Dry Down',
         caption: getMetaAny(meta, ['base_caption', 'navcci_base_caption']) || 'Deep & lasting',
         detail: baseNotes,
-        image: PRODUCT_NOTE_IMAGES[slug]?.dryDown || NOTE_IMAGE.wood,
+        image: noteImageBase || PRODUCT_NOTE_IMAGES[slug]?.dryDown || NOTE_IMAGE.wood,
       });
   }
 
