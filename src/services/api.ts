@@ -95,6 +95,75 @@ interface WcStoreRequestOptions {
   retry?: boolean;
 }
 
+function decodeServerText(value: string): string {
+  return value
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#0?39;|&apos;/gi, "'")
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+// Server-side address validation messages (e.g. "The provided state (NEW DELHI)
+// is not valid...") are accurate but not customer friendly. Translate the known
+// ones into the same wording the form uses.
+function humanizeValidationMessage(raw: string): string {
+  if (/provided state/i.test(raw)) return 'Please select a valid state from the list.';
+  if (/postcode|zip code/i.test(raw)) return 'Please enter a valid 6-digit PIN code.';
+  if (/phone number/i.test(raw)) return 'Please enter a valid phone number.';
+  if (/email address/i.test(raw)) return 'Please enter a valid email address.';
+  if (/country code|country is not valid/i.test(raw)) return 'Please select a valid country.';
+  return raw;
+}
+
+function extractWcErrorMessage(payload: unknown, fallback: string): string {
+  if (!payload || typeof payload !== 'object') return fallback;
+  const body = payload as { message?: unknown; data?: { params?: unknown; details?: unknown } };
+  const base = typeof body.message === 'string' ? decodeServerText(body.message) : fallback;
+  if (!base) return fallback;
+
+  const collected: string[] = [];
+  const add = (text: unknown) => {
+    if (typeof text !== 'string') return;
+    const cleaned = decodeServerText(text);
+    if (!cleaned) return;
+    const lower = cleaned.toLowerCase();
+    if (lower === 'invalid parameter.' || lower === 'invalid parameter' || cleaned === base) return;
+    collected.push(humanizeValidationMessage(cleaned));
+  };
+
+  // WooCommerce puts per-address reasons in data.params (e.g. billing_address ->
+  // "The provided state (NEW DELHI) is not valid...") and nested WP_Error detail
+  // objects in data.details. Surface those instead of the opaque top-level text.
+  const params = body.data?.params;
+  if (params && typeof params === 'object') {
+    Object.values(params as Record<string, unknown>).forEach((value) => add(value));
+  }
+  const walk = (node: unknown, depth: number) => {
+    if (depth > 4 || !node) return;
+    if (Array.isArray(node)) {
+      node.forEach((item) => walk(item, depth + 1));
+      return;
+    }
+    if (typeof node === 'object') {
+      const rec = node as Record<string, unknown>;
+      add(rec.message);
+      if (rec.details) walk(rec.details, depth + 1);
+      if (rec.data) walk(rec.data, depth + 1);
+    }
+  };
+  walk(body.data?.details, 0);
+
+  const unique = Array.from(new Set(collected));
+  if (unique.length === 0) return base;
+  if (/^Invalid parameter\(s\)/i.test(base)) return unique.slice(0, 3).join(' ');
+  return `${base} ${unique.slice(0, 3).join(' ')}`;
+}
+
 async function wcStoreRequest<T>(endpoint: string, options: WcStoreRequestOptions = {}): Promise<T> {
   const url = buildUrl(`${WP_API.wcStore}${endpoint}`, options.params);
   const method = options.method || 'GET';
@@ -136,8 +205,8 @@ async function wcStoreRequest<T>(endpoint: string, options: WcStoreRequestOption
   }
 
   if (!res.ok) {
-    const error = await res.json().catch(() => ({ message: res.statusText }));
-    throw new Error(error.message || `WC Store API error: ${res.status}`);
+    const error = await res.json().catch(() => null);
+    throw new Error(extractWcErrorMessage(error, res.statusText || `WC Store API error: ${res.status}`));
   }
   return res.json() as Promise<T>;
 }

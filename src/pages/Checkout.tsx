@@ -16,6 +16,51 @@ const steps: { key: Step; label: string }[] = [
 
 const ORDER_EMAIL_KEY = 'navcci-order-email';
 
+// India states/UTs in the exact ISO codes WooCommerce validates against. The
+// checkout used to post free text, so spellings like "New Delhi" or
+// "Jammu & Kashmir" failed server-side with a generic
+// "Invalid parameter(s): billing_address, shipping_address" error.
+const INDIAN_STATES: { code: string; name: string }[] = [
+  { code: 'AN', name: 'Andaman and Nicobar Islands' },
+  { code: 'AP', name: 'Andhra Pradesh' },
+  { code: 'AR', name: 'Arunachal Pradesh' },
+  { code: 'AS', name: 'Assam' },
+  { code: 'BR', name: 'Bihar' },
+  { code: 'CH', name: 'Chandigarh' },
+  { code: 'CT', name: 'Chhattisgarh' },
+  { code: 'DD', name: 'Daman and Diu' },
+  { code: 'DH', name: 'Dadra and Nagar Haveli and Daman and Diu' },
+  { code: 'DL', name: 'Delhi' },
+  { code: 'DN', name: 'Dadra and Nagar Haveli' },
+  { code: 'GA', name: 'Goa' },
+  { code: 'GJ', name: 'Gujarat' },
+  { code: 'HP', name: 'Himachal Pradesh' },
+  { code: 'HR', name: 'Haryana' },
+  { code: 'JH', name: 'Jharkhand' },
+  { code: 'JK', name: 'Jammu and Kashmir' },
+  { code: 'KA', name: 'Karnataka' },
+  { code: 'KL', name: 'Kerala' },
+  { code: 'LA', name: 'Ladakh' },
+  { code: 'LD', name: 'Lakshadweep' },
+  { code: 'MH', name: 'Maharashtra' },
+  { code: 'ML', name: 'Meghalaya' },
+  { code: 'MN', name: 'Manipur' },
+  { code: 'MP', name: 'Madhya Pradesh' },
+  { code: 'MZ', name: 'Mizoram' },
+  { code: 'NL', name: 'Nagaland' },
+  { code: 'OD', name: 'Odisha' },
+  { code: 'PB', name: 'Punjab' },
+  { code: 'PY', name: 'Puducherry' },
+  { code: 'RJ', name: 'Rajasthan' },
+  { code: 'SK', name: 'Sikkim' },
+  { code: 'TS', name: 'Telangana' },
+  { code: 'TN', name: 'Tamil Nadu' },
+  { code: 'TR', name: 'Tripura' },
+  { code: 'UP', name: 'Uttar Pradesh' },
+  { code: 'UK', name: 'Uttarakhand' },
+  { code: 'WB', name: 'West Bengal' },
+];
+
 interface CheckoutFormState {
   fullName: string;
   email: string;
@@ -200,8 +245,8 @@ export function Checkout() {
     if (!form.shipName.trim()) return 'Please enter the recipient name.';
     if (!form.street.trim()) return 'Please enter the street address.';
     if (!form.city.trim()) return 'Please enter your city.';
-    if (!form.state.trim()) return 'Please enter your state / region.';
-    if (!/^\d{4,10}$/.test(form.pincode.trim())) return 'Please enter a valid pincode.';
+    if (!INDIAN_STATES.some((s) => s.code === form.state)) return 'Please select your state.';
+    if (!/^[1-9]\d{5}$/.test(form.pincode.trim())) return 'Please enter a valid 6-digit PIN code.';
     return null;
   };
 
@@ -404,12 +449,29 @@ export function Checkout() {
             <div className="checkout-field-row">
               <Input name="city" label="CITY" placeholder="City" required
                 value={form.city} onChange={setField('city')} autoComplete="address-level2" />
-              <Input name="state" label="STATE / REGION" placeholder="State" required
-                value={form.state} onChange={setField('state')} autoComplete="address-level1" />
+              <div className="checkout-field">
+                <label className="checkout-label" htmlFor="state">STATE / REGION</label>
+                <select
+                  id="state"
+                  name="state"
+                  className="checkout-input checkout-select"
+                  value={form.state}
+                  onChange={(e) => setField('state')(e.target.value)}
+                  autoComplete="address-level1"
+                  required
+                >
+                  <option value="" disabled>Select state</option>
+                  {INDIAN_STATES.map((s) => (
+                    <option key={s.code} value={s.code}>{s.name}</option>
+                  ))}
+                </select>
+              </div>
             </div>
             <div className="checkout-field-row">
-              <Input name="pincode" label="PINCODE" placeholder="000 000" required
-                value={form.pincode} onChange={setField('pincode')} autoComplete="postal-code" inputMode="numeric" />
+              <Input name="pincode" label="PINCODE" placeholder="6-digit PIN code" required
+                value={form.pincode}
+                onChange={(value) => setField('pincode')(value.replace(/\D/g, '').slice(0, 6))}
+                autoComplete="postal-code" inputMode="numeric" />
               <div className="checkout-field">
                 <label className="checkout-label" htmlFor="country">COUNTRY</label>
                 <select id="country" name="country" className="checkout-input" defaultValue="IN">
