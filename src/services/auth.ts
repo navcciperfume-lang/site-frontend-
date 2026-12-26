@@ -1,4 +1,5 @@
 import { jwtPost, wpPostNoAuth, navcciGet, navcciPost, navcciDelete } from './api';
+import { WP_API } from '../config';
 import type { JwtAuthResponse, WcCustomer } from '../types/woocommerce';
 
 const JWT_TOKEN_KEY = 'navcci-jwt';
@@ -103,6 +104,75 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
 
 export async function logoutUser() {
   clearAuth();
+}
+
+// --- Social sign-in (Google & Apple) ---------------------------------------
+// Server-side OAuth redirect flow:
+//   storefront -> {WP}/wp-json/navcci/v1/auth/{provider}/start
+//              -> provider consent screen
+//              -> {WP}/wp-json/navcci/v1/auth/{provider}/callback (WP verifies the
+//                 ID token, finds or creates the customer, issues a one-time code)
+//              -> {storefront}/auth/callback?code=... (AuthCallback page)
+//              -> POST {WP}/wp-json/navcci/v1/auth/exchange { code } -> JWT
+
+export type SocialProvider = 'google' | 'apple';
+
+export interface SocialProviderInfo {
+  enabled: boolean;
+  /** Public OAuth client id; empty when the provider is not configured. */
+  client_id: string;
+}
+
+export type SocialProviders = Record<SocialProvider, SocialProviderInfo>;
+
+let socialProvidersPromise: Promise<SocialProviders> | null = null;
+
+/** Public availability of each social provider (cached for the page session). */
+export function fetchSocialProviders(force = false): Promise<SocialProviders> {
+  if (!socialProvidersPromise || force) {
+    socialProvidersPromise = navcciGet<SocialProviders>('/auth/providers').catch((error) => {
+      socialProvidersPromise = null;
+      throw error;
+    });
+  }
+  return socialProvidersPromise;
+}
+
+/** WordPress endpoint that starts the OAuth redirect for a provider. */
+export function socialStartUrl(provider: SocialProvider): string {
+  return `${WP_API.navcci}/auth/${provider}/start`;
+}
+
+/** Send the browser to WordPress to begin the provider's OAuth redirect flow. */
+export function startSocialAuth(provider: SocialProvider): void {
+  window.location.assign(socialStartUrl(provider));
+}
+
+interface SocialExchangeResponse {
+  token: string;
+  user_email: string;
+  user_nicename?: string;
+  user_display_name?: string;
+  user_login?: string;
+  id?: number;
+}
+
+/**
+ * Swap the one-time code from the WordPress OAuth callback for a NAVCCI JWT.
+ * The code can only be used once, so callers must not retry it on failure.
+ */
+export async function exchangeSocialCode(code: string): Promise<AuthUser> {
+  const res = await navcciPost<SocialExchangeResponse>('/auth/exchange', { code });
+  const user: AuthUser = {
+    id: Number(res.id) || 0,
+    email: res.user_email,
+    name: res.user_display_name || res.user_email,
+    username: res.user_nicename || res.user_login || res.user_email,
+  };
+  // The customer chose to sign in with an external account, so keep the
+  // session across visits (same as ticking "Remember me").
+  setAuth(res.token, user, true);
+  return user;
 }
 
 export async function updateAccount(data: { name: string; email: string; phone?: string }) {

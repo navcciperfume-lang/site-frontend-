@@ -26,6 +26,7 @@ const Shop = lazy(() => import('./pages/Shop').then(m => ({ default: m.Shop })))
 const Login = lazy(() => import('./pages/Login').then(m => ({ default: m.Login })));
 const ForgotPassword = lazy(() => import('./pages/ForgotPassword').then(m => ({ default: m.ForgotPassword })));
 const Register = lazy(() => import('./pages/Register').then(m => ({ default: m.Register })));
+const AuthCallback = lazy(() => import('./pages/AuthCallback').then(m => ({ default: m.AuthCallback })));
 const Account = lazy(() => import('./pages/Account').then(m => ({ default: m.Account })));
 const Privacy = lazy(() => import('./pages/Privacy').then(m => ({ default: m.Privacy })));
 const Refund = lazy(() => import('./pages/Refund').then(m => ({ default: m.Refund })));
@@ -131,6 +132,7 @@ function AnimatedRoutes() {
          <Route path="/login" element={<motion.div {...fade}><Suspense fallback={<PageLoader />}><Login /></Suspense></motion.div>} />
          <Route path="/forgot-password" element={<motion.div {...fade}><Suspense fallback={<PageLoader />}><ForgotPassword /></Suspense></motion.div>} />
         <Route path="/register" element={<motion.div {...fade}><Suspense fallback={<PageLoader />}><Register /></Suspense></motion.div>} />
+        <Route path="/auth/callback" element={<motion.div {...fade}><Suspense fallback={<PageLoader />}><AuthCallback /></Suspense></motion.div>} />
         <Route path="/account" element={<motion.div {...fade}><Suspense fallback={<PageLoader />}><Account /></Suspense></motion.div>} />
         <Route path="/privacy" element={<motion.div {...fade}><Suspense fallback={<PageLoader />}><Privacy /></Suspense></motion.div>} />
         <Route path="/refund" element={<motion.div {...fade}><Suspense fallback={<PageLoader />}><Refund /></Suspense></motion.div>} />

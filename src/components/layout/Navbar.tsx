@@ -3,7 +3,8 @@ import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { useSiteConfig } from '../../hooks/useSiteConfig';
 import { FullscreenMenu } from './FullscreenMenu';
 import { useCart } from '../../context/CartContext';
-import { loginUser } from '../../services/auth';
+import { loginUser, fetchSocialProviders } from '../../services/auth';
+import { SocialButtons } from '../auth/SocialButtons';
 
 const HamburgerIcon = () => (
   <svg display="block" role="presentation" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style={{ width: 24, height: 24 }}>
@@ -30,21 +31,6 @@ const ProfileIcon = () => (
       strokeWidth="2.5"
       stroke="var(--nav-pill-icon)"
     />
-  </svg>
-);
-
-const GoogleMark = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-    <path fill="#4285F4" d="M21.35 12.27c0-.71-.06-1.24-.2-1.79H12v3.39h5.36a4.58 4.58 0 0 1-1.99 3.01v2.5h3.22c1.89-1.74 2.76-4.3 2.76-7.11Z" />
-    <path fill="#34A853" d="M12 21.75c2.7 0 4.97-.89 6.63-2.41l-3.22-2.5c-.9.6-2.04.96-3.41.96-2.61 0-4.83-1.76-5.62-4.13H3.05v2.58A10 10 0 0 0 12 21.75Z" />
-    <path fill="#FBBC05" d="M6.38 13.67a6 6 0 0 1 0-3.34V7.75H3.05a10 10 0 0 0 0 8.5l3.33-2.58Z" />
-    <path fill="#EA4335" d="M12 6.2c1.47 0 2.79.51 3.83 1.5l2.87-2.87C16.97 3.25 14.7 2.25 12 2.25a10 10 0 0 0-8.95 5.5l3.33 2.58C7.17 7.96 9.39 6.2 12 6.2Z" />
-  </svg>
-);
-
-const AppleMark = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <path d="M17.05 12.54c-.02-2.08 1.7-3.08 1.78-3.13a3.83 3.83 0 0 0-3.02-1.63c-1.27-.13-2.5.76-3.15.76-.66 0-1.67-.75-2.74-.73a4.04 4.04 0 0 0-3.4 2.07c-1.46 2.53-.37 6.26 1.04 8.3.7 1 1.5 2.1 2.57 2.06 1.03-.04 1.42-.67 2.66-.67 1.24 0 1.6.67 2.68.65 1.11-.02 1.8-1 2.49-2 .79-1.14 1.11-2.25 1.13-2.3-.03-.02-2.01-.77-2.04-3.38ZM14.98 6.43c.57-.69.95-1.65.84-2.61-.82.03-1.81.55-2.4 1.23-.52.6-.98 1.57-.86 2.5.91.07 1.84-.46 2.42-1.12Z" />
   </svg>
 );
 
@@ -131,6 +117,12 @@ export function Navbar({ forceDark }: NavbarProps = {}) {
     check();
     window.addEventListener('resize', check);
     return () => window.removeEventListener('resize', check);
+  }, []);
+
+  // Warm the Google / Apple availability check as soon as the site loads so
+  // the sign-in modal's social buttons are ready the moment it is opened.
+  useEffect(() => {
+    fetchSocialProviders().catch(() => {});
   }, []);
 
   const handleDropdownEnter = useCallback(() => {
@@ -438,16 +430,7 @@ export function Navbar({ forceDark }: NavbarProps = {}) {
             {authError && <p className="account-modal-error" role="alert">{authError}</p>}
 
             <div className="account-modal-divider"><span>or</span></div>
-            <div className="account-modal-socials">
-              <button type="button" className="account-modal-social account-modal-google" onClick={() => handleUnavailableLogin('Google')}>
-                <GoogleMark />
-                <span>Google</span>
-              </button>
-              <button type="button" className="account-modal-social account-modal-apple" onClick={() => handleUnavailableLogin('Apple ID')}>
-                <AppleMark />
-                <span>Apple ID</span>
-              </button>
-            </div>
+            <SocialButtons variant="modal" onError={(message) => setAuthError(message)} />
             <p className="account-modal-register">
               New to NAVCCI? <Link to="/register" onClick={() => setProfileOpen(false)}>Create an account</Link>
             </p>

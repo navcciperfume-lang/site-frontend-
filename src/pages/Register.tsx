@@ -5,6 +5,7 @@ import { Footer } from '../components/layout/Footer';
 import { InnerPageNavigation } from '../components/layout/InnerPageNavigation';
 import { NewsletterAndInstagram } from '../components/sections/NewsletterAndInstagram';
 import { SEO } from '../components/ui/SEO';
+import { SocialButtons } from '../components/auth/SocialButtons';
 import { registerUser } from '../services/auth';
 
 type Strength = 'weak' | 'medium' | 'strong';
@@ -251,6 +252,9 @@ export function Register() {
             </p>
           </motion.div>
         ) : (
+          <>
+          <SocialButtons intent="signup" onError={(message) => setErrors({ general: message })} />
+          <div className="social-auth-divider"><span>or sign up with email</span></div>
           <form onSubmit={handleSubmit} style={{ width: '100%' }}>
             {/* Full Name */}
             <div style={{ marginBottom: 20 }}>
@@ -535,6 +539,7 @@ export function Register() {
               {loading ? 'Creating Account...' : 'Create Account'}
             </button>
           </form>
+          </>
         )}
 
         {/* Login link */}

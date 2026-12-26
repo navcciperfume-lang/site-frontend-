@@ -1,18 +1,24 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Footer } from '../components/layout/Footer';
 import { InnerPageNavigation } from '../components/layout/InnerPageNavigation';
 import { NewsletterAndInstagram } from '../components/sections/NewsletterAndInstagram';
 import { SEO } from '../components/ui/SEO';
+import { SocialButtons, socialErrorMessage } from '../components/auth/SocialButtons';
 import { loginUser } from '../services/auth';
 
 export function Login() {
+  const [searchParams] = useSearchParams();
+  const socialErrorCode = searchParams.get('social_error');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(false);
-  const [errors, setErrors] = useState<{ email?: string; password?: string; general?: string }>({});
+  // WordPress sends failed OAuth flows back here as /login?social_error=<code>.
+  const [errors, setErrors] = useState<{ email?: string; password?: string; general?: string }>(() =>
+    socialErrorCode ? { general: socialErrorMessage(socialErrorCode) } : {},
+  );
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
@@ -206,6 +212,9 @@ export function Login() {
             </p>
           </motion.div>
         ) : (
+          <>
+          <SocialButtons intent="signin" onError={(message) => setErrors({ general: message })} />
+          <div className="social-auth-divider"><span>or continue with email</span></div>
           <form onSubmit={handleSubmit} style={{ width: '100%' }}>
             {/* Email */}
             <div style={{ marginBottom: 20 }}>
@@ -372,6 +381,7 @@ export function Login() {
               {loading ? 'Signing In...' : 'Sign In'}
             </button>
           </form>
+          </>
         )}
 
         {/* Register link */}

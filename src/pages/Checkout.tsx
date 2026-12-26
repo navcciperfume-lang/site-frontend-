@@ -2,8 +2,10 @@ import { useState, useEffect, useRef, useLayoutEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
 import { useCart } from '../context/CartContext';
-import { createOrder, prepareServerCart } from '../services/orders';
+import { createOrder, createRazorpaySession, prepareServerCart } from '../services/orders';
+import { openRazorpayCheckout, parseOrderPayUrl } from '../services/razorpay';
 import { getStoredUser, isLoggedIn } from '../services/auth';
+import type { CartItem } from '../types';
 import type { WcCart } from '../types/woocommerce';
 
 type Step = 'cart' | 'checkout' | 'payment';
@@ -15,6 +17,20 @@ const steps: { key: Step; label: string }[] = [
 ];
 
 const ORDER_EMAIL_KEY = 'navcci-order-email';
+
+/**
+ * A WooCommerce order that already exists but still needs the Razorpay
+ * payment. Kept in memory so a dismissed/failed Razorpay window can be
+ * reopened for the same order instead of creating a duplicate order. The
+ * summary snapshot keeps the order total visible after the bag is cleared.
+ */
+interface PendingPayment {
+  orderId: number;
+  orderKey: string;
+  redirectUrl: string;
+  items: CartItem[];
+  totals: { subtotal: number; shipping: number; total: number };
+}
 
 // India states/UTs in the exact ISO codes WooCommerce validates against. The
 // checkout used to post free text, so spellings like "New Delhi" or
@@ -143,6 +159,8 @@ export function Checkout() {
   const [orderLoading, setOrderLoading] = useState(false);
   const [orderSuccess, setOrderSuccess] = useState(false);
   const [orderError, setOrderError] = useState<string | null>(null);
+  const [paymentNotice, setPaymentNotice] = useState<string | null>(null);
+  const [pendingPayment, setPendingPayment] = useState<PendingPayment | null>(null);
   const [serverCart, setServerCart] = useState<WcCart | null>(null);
   const [syncError, setSyncError] = useState<string | null>(null);
   const [form, setForm] = useState<CheckoutFormState>(() => {
@@ -218,7 +236,7 @@ export function Checkout() {
     }
     let cancelled = false;
     setSyncError(null);
-    prepareServerCart(items.map((item) => ({ id: Number(item.id), quantity: item.quantity })))
+    prepareServerCart(items.map((item) => ({ id: item.id, quantity: item.quantity })))
       .then((cart) => {
         if (!cancelled) setServerCart(cart);
       })
@@ -234,9 +252,16 @@ export function Checkout() {
   }, [items]);
 
   const divisor = 10 ** (serverCart?.totals.currency_minor_unit ?? 2);
-  const subtotal = serverCart ? Number(serverCart.totals.total_items) / divisor : totalPrice;
-  const shipping = serverCart ? Number(serverCart.totals.total_shipping) / divisor : 0;
-  const total = serverCart ? Number(serverCart.totals.total_price) / divisor : subtotal;
+  const liveSubtotal = serverCart ? Number(serverCart.totals.total_items) / divisor : totalPrice;
+  const liveShipping = serverCart ? Number(serverCart.totals.total_shipping) / divisor : 0;
+  const liveTotal = serverCart ? Number(serverCart.totals.total_price) / divisor : liveSubtotal;
+
+  // Once an order exists and is waiting for payment, show its snapshot (the
+  // local bag is cleared so the purchased items don't linger in the cart).
+  const displayItems = pendingPayment ? pendingPayment.items : items;
+  const subtotal = pendingPayment ? pendingPayment.totals.subtotal : liveSubtotal;
+  const shipping = pendingPayment ? pendingPayment.totals.shipping : liveShipping;
+  const total = pendingPayment ? pendingPayment.totals.total : liveTotal;
 
   const validate = (): string | null => {
     if (!form.fullName.trim()) return 'Please enter your full name.';
@@ -248,6 +273,46 @@ export function Checkout() {
     if (!INDIAN_STATES.some((s) => s.code === form.state)) return 'Please select your state.';
     if (!/^[1-9]\d{5}$/.test(form.pincode.trim())) return 'Please enter a valid 6-digit PIN code.';
     return null;
+  };
+
+  /**
+   * Open Razorpay for a pending order. The storefront asks WordPress for the
+   * public Checkout.js options and opens Razorpay's window right here on
+   * navcci.com; WooCommerce's order-pay page is only used as a fallback when
+   * the direct hand-off cannot start.
+   */
+  const launchRazorpay = async (pending: PendingPayment): Promise<void> => {
+    let session;
+    try {
+      session = await createRazorpaySession(pending.orderId, pending.orderKey);
+    } catch {
+      // The session endpoint could not prepare Razorpay (plugin/API issue).
+      // Fall back to WooCommerce's order-pay page, which runs the same plugin.
+      window.location.assign(pending.redirectUrl);
+      return;
+    }
+
+    if (session.already_paid && session.order_received_url) {
+      window.location.assign(session.order_received_url);
+      return;
+    }
+
+    try {
+      await openRazorpayCheckout(session, {
+        onDismiss: () => {
+          setOrderLoading(false);
+          setPaymentNotice('The payment window was closed before payment was completed. Your order is saved. Click "Pay now" to try again.');
+        },
+        onFailure: (message) => {
+          setOrderLoading(false);
+          setPaymentNotice(`${message} Your order is saved. Click "Pay now" to try again.`);
+        },
+      });
+    } catch {
+      // Checkout.js could not be loaded (offline/blocked): let the WooCommerce
+      // order-pay page try instead of leaving the customer stuck.
+      window.location.assign(pending.redirectUrl);
+    }
   };
 
   const handleProceed = async () => {
@@ -265,19 +330,31 @@ export function Checkout() {
       return;
     }
 
+    // An unpaid order already exists (Razorpay window was dismissed or a
+    // payment failed): reopen Razorpay for that same order.
+    if (pendingPayment) {
+      setOrderLoading(true);
+      setPaymentNotice(null);
+      try {
+        await launchRazorpay(pendingPayment);
+      } catch (err) {
+        setOrderError(err instanceof Error ? err.message : 'Unable to open Razorpay. Please try again.');
+      } finally {
+        setOrderLoading(false);
+      }
+      return;
+    }
+
     setOrderLoading(true);
     try {
-      const cartItems = items.map((item) => ({ id: Number(item.id), quantity: item.quantity }));
+      const cartItems = items.map((item) => ({ id: item.id, quantity: item.quantity }));
       if (cartItems.length === 0) {
         throw new Error('Your bag is empty.');
       }
-      if (cartItems.some((item) => !Number.isInteger(item.id) || item.id <= 0)) {
-        throw new Error('One of the items in your bag is no longer available. Please remove it and try again.');
-      }
 
       // Sync the bag, then let WooCommerce validate stock/prices and create the
-      // pending order. Payment is completed on Razorpay's hosted page.
-      await prepareServerCart(cartItems);
+      // pending order. Payment is completed on Razorpay's secure page.
+      const syncedCart = await prepareServerCart(cartItems);
 
       const billingName = splitName(form.fullName);
       const shippingName = splitName(form.shipName);
@@ -310,10 +387,31 @@ export function Checkout() {
         try {
           sessionStorage.setItem(ORDER_EMAIL_KEY, form.email.trim());
         } catch {
-          // sessionStorage unavailable — guests may need to sign in to see the order
+          // sessionStorage unavailable - guests may need to sign in to see the order
         }
+
+        const orderPay = parseOrderPayUrl(redirectUrl);
+        if (!orderPay) {
+          clearCart();
+          window.location.assign(redirectUrl);
+          return;
+        }
+
+        const syncedDivisor = 10 ** (syncedCart.totals.currency_minor_unit ?? 2);
+        const pending: PendingPayment = {
+          orderId: orderPay.orderId,
+          orderKey: orderPay.orderKey,
+          redirectUrl,
+          items: items.map((item) => ({ ...item })),
+          totals: {
+            subtotal: Number(syncedCart.totals.total_items) / syncedDivisor,
+            shipping: Number(syncedCart.totals.total_shipping) / syncedDivisor,
+            total: Number(syncedCart.totals.total_price) / syncedDivisor,
+          },
+        };
         clearCart();
-        window.location.assign(redirectUrl);
+        setPendingPayment(pending);
+        await launchRazorpay(pending);
         return;
       }
 
@@ -524,12 +622,12 @@ export function Checkout() {
           <div className="checkout-summary">
             <h2 className="checkout-section-title">ORDER SUMMARY</h2>
 
-            {items.length === 0 ? (
+            {displayItems.length === 0 ? (
               <p className="checkout-summary-empty">Your cart is empty.</p>
             ) : (
               <>
                 <div className="checkout-summary-items">
-                  {items.map((item) => (
+                  {displayItems.map((item) => (
                     <div key={item.id} className="checkout-summary-item">
                       <div className="checkout-summary-img">
                         <img src={item.image} alt={item.name} />
@@ -610,13 +708,37 @@ export function Checkout() {
                   </div>
                 ) : (
                   <button type="button" className="checkout-cta" onClick={handleProceed} disabled={orderLoading}>
-                    <span>{orderLoading ? 'PLACING ORDER...' : step === 'checkout' ? 'PROCEED TO PAYMENT' : 'PLACE ORDER'}</span>
+                    <span>
+                      {orderLoading
+                        ? 'PLACING ORDER...'
+                        : step === 'checkout'
+                          ? 'PROCEED TO PAYMENT'
+                          : pendingPayment
+                            ? 'PAY NOW'
+                            : 'PLACE ORDER'}
+                    </span>
                     {!orderLoading && (
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="butt" strokeLinejoin="miter">
                         <path d="M5 12H19M19 12L12 5M19 12L12 19" />
                       </svg>
                     )}
                   </button>
+                )}
+
+                {paymentNotice && (
+                  <p
+                    role="status"
+                    style={{
+                      fontFamily: '"Instrument Sans", sans-serif',
+                      fontSize: 13,
+                      color: '#655e53',
+                      textAlign: 'center',
+                      marginTop: 12,
+                      lineHeight: 1.5,
+                    }}
+                  >
+                    {paymentNotice}
+                  </p>
                 )}
 
                 {(orderError || syncError) && (
