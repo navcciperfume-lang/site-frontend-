@@ -55,11 +55,26 @@ export default defineConfig({
         'images/icon-512.png',
       ],
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,svg,woff2,woff,ttf,eot}'],
+        // Never precache index.html: a precached shell serves the previous
+        // deployment's hashed JS/CSS on the first visit after a deploy. HTML is
+        // handled network-first below instead.
+        globPatterns: ['**/*.{js,css,ico,svg,woff2,woff,ttf,eot}'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         cleanupOutdatedCaches: true,
         // Network-first for the API so product/price changes are never stale.
         runtimeCaching: [
+          {
+            // Navigations (HTML app shell): always fresh when online, cached
+            // copy only as an offline fallback.
+            urlPattern: ({ request }) => request.mode === 'navigate',
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'navcci-pages',
+              networkTimeoutSeconds: 3,
+              expiration: { maxEntries: 10, maxAgeSeconds: 7 * 24 * 60 * 60 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
           {
             // Authenticated / personalised endpoints must never be written to
             // Cache Storage (another user on the same device could read them).
@@ -109,8 +124,7 @@ export default defineConfig({
             },
           },
         ],
-        navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/wp-admin/, /^\/wp-login/, /^\/wp-json/],
+        navigateFallback: null,
       },
     }),
   ],
