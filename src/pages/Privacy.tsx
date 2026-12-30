@@ -5,6 +5,7 @@ import { Footer } from '../components/layout/Footer';
 import { InnerPageNavigation } from '../components/layout/InnerPageNavigation';
 import { NewsletterAndInstagram } from '../components/sections/NewsletterAndInstagram';
 import { API_CONFIG } from '../config';
+import { fetchWithTimeout } from '../services/http';
 
 const WP_API = `${API_CONFIG.baseUrl}/wp-json/navcci/v1`;
 
@@ -59,7 +60,7 @@ export function Privacy() {
   const [email, setEmail] = useState('privacy@navcci.com');
 
   useEffect(() => {
-    fetch(`${WP_API}/privacy`)
+    fetchWithTimeout(`${WP_API}/privacy`)
       .then(r => r.ok ? r.json() : null)
       .then(d => {
         if (d) {

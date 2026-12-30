@@ -12,6 +12,7 @@ import { Footer } from '../components/layout/Footer';
 import { NewsletterAndInstagram } from '../components/sections/NewsletterAndInstagram';
 import { SEO } from '../components/ui/SEO';
 import { useAdaptiveProductColor } from '../hooks/useAdaptiveProductColor';
+import { useRafScroll } from '../hooks/useRafScroll';
 import { PRODUCT_VIDEOS } from '../data/productVideos';
 
 export function ProductDetail() {
@@ -36,7 +37,6 @@ export function ProductDetail() {
   const notesRef = useRef<HTMLDivElement>(null);
   const atmoRef = useRef<HTMLDivElement>(null);
   const [navHeight, setNavHeight] = useState(0);
-  const [morphProgress, setMorphProgress] = useState(0);
   const [showBar, setShowBar] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [atmoHeight, setAtmoHeight] = useState<number | null>(null);
@@ -48,41 +48,17 @@ export function ProductDetail() {
     return () => window.removeEventListener('resize', check);
   }, []);
 
-  /* ── Measure navbar height ── */
+  /* ── Measure navbar height (ResizeObserver: height also changes while scrolling) ── */
   useEffect(() => {
-    const update = () => {
-      const nav = document.querySelector('.nav-container') as HTMLElement | null;
-      if (nav) setNavHeight(nav.offsetHeight);
-    };
+    const nav = document.querySelector('.nav-container') as HTMLElement | null;
+    if (!nav) return;
+    const update = () => setNavHeight(nav.offsetHeight);
     update();
-    window.addEventListener('resize', update, { passive: true });
-    window.addEventListener('scroll', update, { passive: true });
-    return () => {
-      window.removeEventListener('resize', update);
-      window.removeEventListener('scroll', update);
-    };
-  }, []);
-
-  /* ── Morph progress from image geometry ── */
-  useEffect(() => {
-    const imageEl = imageRef.current;
-    if (!imageEl) return;
-
-    const update = () => {
-      const nav = document.querySelector('.nav-container') as HTMLElement | null;
-      const navH = nav ? nav.offsetHeight : 0;
-      const rect = imageEl.getBoundingClientRect();
-
-      // progress 0 = image top at navbar, 1 = image bottom at navbar
-      const p = (navH - rect.top) / rect.height;
-      setMorphProgress(Math.max(0, Math.min(1, p)));
-    };
-
-    update();
-    window.addEventListener('scroll', update, { passive: true });
+    const ro = new ResizeObserver(update);
+    ro.observe(nav);
     window.addEventListener('resize', update, { passive: true });
     return () => {
-      window.removeEventListener('scroll', update);
+      ro.disconnect();
       window.removeEventListener('resize', update);
     };
   }, []);
@@ -120,36 +96,26 @@ export function ProductDetail() {
   }, []);
 
   /* ── Show bar: mobile = past hero grid, desktop = NotesBreakdown range ── */
-  useEffect(() => {
-    const update = () => {
-      const nav = document.querySelector('.nav-container') as HTMLElement | null;
-      const navH = nav ? nav.offsetHeight : 0;
+  useRafScroll(() => {
+    const nav = document.querySelector('.nav-container') as HTMLElement | null;
+    const navH = nav ? nav.offsetHeight : 0;
 
-      if (isMobile) {
-        const buyBoxEl = buyBoxRef.current;
-        if (!buyBoxEl) return;
-        const rect = buyBoxEl.getBoundingClientRect();
-        setShowBar(rect.bottom <= navH);
-      } else {
-        const notesEl = notesRef.current;
-        if (!notesEl) return;
-        const scentBodyEl = notesEl.querySelector('.scent-body') as HTMLElement | null;
-        if (!scentBodyEl) return;
-        const notesRect = notesEl.getBoundingClientRect();
-        const scentRect = scentBodyEl.getBoundingClientRect();
-        const pastStart = notesRect.top <= navH;
-        const pastEnd = scentRect.bottom <= navH;
-        setShowBar(pastStart && !pastEnd);
-      }
-    };
-
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
-    };
+    if (isMobile) {
+      const buyBoxEl = buyBoxRef.current;
+      if (!buyBoxEl) return;
+      const rect = buyBoxEl.getBoundingClientRect();
+      setShowBar(rect.bottom <= navH);
+    } else {
+      const notesEl = notesRef.current;
+      if (!notesEl) return;
+      const scentBodyEl = notesEl.querySelector('.scent-body') as HTMLElement | null;
+      if (!scentBodyEl) return;
+      const notesRect = notesEl.getBoundingClientRect();
+      const scentRect = scentBodyEl.getBoundingClientRect();
+      const pastStart = notesRect.top <= navH;
+      const pastEnd = scentRect.bottom <= navH;
+      setShowBar(pastStart && !pastEnd);
+    }
   }, [isMobile]);
 
   if (loading && products.length === 0) {
@@ -188,6 +154,8 @@ export function ProductDetail() {
       </div>
     );
   }
+
+  const productMedia = PRODUCT_VIDEOS[product.slug] ?? PRODUCT_VIDEOS['just-be-you'];
 
   return (
     <div className="min-h-screen w-full overflow-clip flex flex-col relative" style={{ backgroundColor: 'transparent' }}>
@@ -295,7 +263,8 @@ export function ProductDetail() {
             notesDescription={product.notesDescription}
             productName={product.name}
             posterImage={product.images[1] ?? product.image}
-            videoSrc={PRODUCT_VIDEOS[product.slug] ?? PRODUCT_VIDEOS['just-be-you']}
+            videoSrc={productMedia.src}
+            videoPoster={productMedia.poster}
             navHeight={navHeight}
           />
         </div>

@@ -22,8 +22,8 @@ export const products: ProductDetail[] = [
     salePrice: 120,
     originalPrice: 200,
     discount: 40,
-    image: '/images/cozy-fox-product.png',
-    images: ['/images/cozy-fox-product.png', '/images/cozy-fox-green-label.png', '/images/cozy-fox-still-life.png'],
+    image: '/images/cozy-fox-product.webp',
+    images: ['/images/cozy-fox-product.webp', '/images/cozy-fox-green-label.webp', '/images/cozy-fox-still-life.webp'],
     slug: 'cozy-fox',
     scentFeel: 'Crisp · Fruity · Woody · Earthy',
     description:
@@ -35,19 +35,19 @@ export const products: ProductDetail[] = [
         title: 'Opening',
         caption: 'Crisp & juicy',
         detail: 'Plum · Ozonic Accord · Grapefruit · Bergamot',
-        image: '/images/notes/cozy-fox-opening.png',
+        image: '/images/notes/cozy-fox-opening.webp',
       },
       {
         title: 'Heart',
         caption: 'Warm & textured',
         detail: 'Toasted Hazelnut · Cedarwood · Cashmere Wood · Orange Blossom · Jasmine',
-        image: '/images/notes/cozy-fox-heart.png',
+        image: '/images/notes/cozy-fox-heart.webp',
       },
       {
         title: 'Dry Down',
         caption: 'Earthy & woody',
         detail: 'Amberwood · Patchouli · Oakmoss · Vetiver',
-        image: '/images/notes/cozy-fox-dry-down.png',
+        image: '/images/notes/cozy-fox-dry-down.webp',
       },
     ],
     accordions: [
@@ -71,7 +71,7 @@ export const products: ProductDetail[] = [
     salePrice: 120,
     originalPrice: 200,
     discount: 40,
-    image: '/images/xoom-lady-dusty-rose.png',
+    image: '/images/xoom-lady-dusty-rose.webp',
     slug: 'xoom-lady',
     scentFeel: 'Sweet · Luminous · Floral · Musky',
     description:
@@ -83,19 +83,19 @@ export const products: ProductDetail[] = [
         title: 'Opening',
         caption: 'Bright & sunlit',
         detail: 'Mandarin · Orange Blossom · Heliotrope',
-        image: '/images/notes/xoom-lady-opening.png',
+        image: '/images/notes/xoom-lady-opening.webp',
       },
       {
         title: 'Heart',
         caption: 'Honeyed & floral',
         detail: 'Honey · Jasmine · Rose',
-        image: '/images/notes/xoom-lady-heart.png',
+        image: '/images/notes/xoom-lady-heart.webp',
       },
       {
         title: 'Dry Down',
         caption: 'Soft & musky',
         detail: 'Musk · Amber',
-        image: '/images/notes/xoom-lady-dry-down.png',
+        image: '/images/notes/xoom-lady-dry-down.webp',
       },
     ],
     accordions: [
@@ -107,7 +107,7 @@ export const products: ProductDetail[] = [
       },
       { title: 'How To Wear', content: HOW_TO_WEAR },
     ],
-    images: ['/images/xoom-lady-dusty-rose.png', '/images/xoom-lady-product.png', '/images/xoom-lady-still-life.png'],
+    images: ['/images/xoom-lady-dusty-rose.webp', '/images/xoom-lady-product.webp', '/images/xoom-lady-still-life.webp'],
   },
   {
     id: 'musky-forest',
@@ -117,7 +117,7 @@ export const products: ProductDetail[] = [
     salePrice: 120,
     originalPrice: 200,
     discount: 40,
-    image: '/images/musky-forest-luxury.png',
+    image: '/images/musky-forest-luxury.webp',
     slug: 'musky-forest',
     scentFeel: 'Fresh · Spiced · Green · Woody',
     description:
@@ -129,19 +129,19 @@ export const products: ProductDetail[] = [
         title: 'Opening',
         caption: 'Cold & sharp',
         detail: 'Lemon · Ginger · Lavender · Mint',
-        image: '/images/notes/musky-forest-opening.png',
+        image: '/images/notes/musky-forest-opening.webp',
       },
       {
         title: 'Heart',
         caption: 'Green & spiced',
         detail: 'Guatemalan Cardamom · Apple · Juniper · Geranium',
-        image: '/images/notes/musky-forest-heart.png',
+        image: '/images/notes/musky-forest-heart.webp',
       },
       {
         title: 'Dry Down',
         caption: 'Rooty & resinous',
         detail: 'Haitian Vetiver · Tonka Bean · Amberwood',
-        image: '/images/notes/musky-forest-dry-down.png',
+        image: '/images/notes/musky-forest-dry-down.webp',
       },
     ],
     accordions: [
@@ -153,7 +153,7 @@ export const products: ProductDetail[] = [
       },
       { title: 'How To Wear', content: HOW_TO_WEAR },
     ],
-    images: ['/images/musky-forest-luxury.png', '/images/musky-forest-product.png', '/images/musky-forest-still-life.png'],
+    images: ['/images/musky-forest-luxury.webp', '/images/musky-forest-product.webp', '/images/musky-forest-still-life.webp'],
   },
   {
     id: 'love-drop',
@@ -163,7 +163,7 @@ export const products: ProductDetail[] = [
     salePrice: 120,
     originalPrice: 200,
     discount: 40,
-    image: '/images/love-drop-orange.png',
+    image: '/images/love-drop-orange.webp',
     slug: 'love-drop',
     scentFeel: 'Almond · Coffee · Floral · Warm',
     description:
@@ -175,20 +175,20 @@ export const products: ProductDetail[] = [
         title: 'Opening',
         caption: 'Nutty & roasted',
         detail: 'Almond · Coffee · Bergamot · Lemon',
-        image: '/images/notes/love-drop-opening.png',
+        image: '/images/notes/love-drop-opening.webp',
       },
       {
         title: 'Heart',
         caption: 'White florals',
         detail: 'Tuberose · Jasmine Sambac · Orange Blossom · Orris · Bulgarian Rose',
-        image: '/images/notes/love-drop-heart.png',
+        image: '/images/notes/love-drop-heart.webp',
       },
       {
         title: 'Dry Down',
         caption: 'Sweet & addictive',
         detail:
           'Tonka Bean · Cacao · Vanilla · Praline · Sandalwood · Musk · Amber · Cashmere Wood · Cinnamon · Patchouli · Cedar',
-        image: '/images/notes/love-drop-dry-down.png',
+        image: '/images/notes/love-drop-dry-down.webp',
       },
     ],
     accordions: [
@@ -203,7 +203,7 @@ export const products: ProductDetail[] = [
       },
       { title: 'How To Wear', content: HOW_TO_WEAR },
     ],
-    images: ['/images/love-drop-orange.png', '/images/love-drop-amber.png', '/images/love-drop-still-life.png'],
+    images: ['/images/love-drop-orange.webp', '/images/love-drop-amber.webp', '/images/love-drop-still-life.webp'],
   },
   {
     id: 'teen-hug',
@@ -213,7 +213,7 @@ export const products: ProductDetail[] = [
     salePrice: 120,
     originalPrice: 200,
     discount: 40,
-    image: '/images/teen-hug-product.png',
+    image: '/images/teen-hug-product.webp',
     slug: 'teen-hug',
     scentFeel: 'Peppery · Coffee · Floral · Vanilla',
     description:
@@ -225,19 +225,19 @@ export const products: ProductDetail[] = [
         title: 'Opening',
         caption: 'Peppery & green',
         detail: 'Pink Pepper · Orange Blossom · Pear',
-        image: '/images/notes/teen-hug-opening.png',
+        image: '/images/notes/teen-hug-opening.webp',
       },
       {
         title: 'Heart',
         caption: 'Black coffee',
         detail: 'Coffee · Jasmine',
-        image: '/images/notes/teen-hug-heart.png',
+        image: '/images/notes/teen-hug-heart.webp',
       },
       {
         title: 'Dry Down',
         caption: 'Vanilla & cedar',
         detail: 'Vanilla · Patchouli · Cedarwood',
-        image: '/images/notes/teen-hug-dry-down.png',
+        image: '/images/notes/teen-hug-dry-down.webp',
       },
     ],
     accordions: [
@@ -249,7 +249,7 @@ export const products: ProductDetail[] = [
       },
       { title: 'How To Wear', content: HOW_TO_WEAR },
     ],
-    images: ['/images/teen-hug-product.png', '/images/teen-hug-luxury.png', '/images/teen-hug-still-life.png'],
+    images: ['/images/teen-hug-product.webp', '/images/teen-hug-luxury.webp', '/images/teen-hug-still-life.webp'],
   },
   {
     id: 'just-be-you',
@@ -259,7 +259,7 @@ export const products: ProductDetail[] = [
     salePrice: 120,
     originalPrice: 200,
     discount: 40,
-    image: '/images/just-be-you-product.png',
+    image: '/images/just-be-you-product.webp',
     slug: 'just-be-you',
     scentFeel: 'Unisex · Everyday · Clean · Versatile',
     description:
@@ -270,19 +270,19 @@ export const products: ProductDetail[] = [
         title: 'Opening',
         caption: 'Fresh & clean',
         detail: 'Neroli Bud · Pear · Tangerine · Bergamot',
-        image: '/images/notes/just-be-you-opening.png',
+        image: '/images/notes/just-be-you-opening.webp',
       },
       {
         title: 'Heart',
         caption: 'Soft & balanced',
         detail: 'Orange Blossom · Jasmine Sambac',
-        image: '/images/notes/just-be-you-heart.png',
+        image: '/images/notes/just-be-you-heart.webp',
       },
       {
         title: 'Dry Down',
         caption: 'Warm & personal',
         detail: 'Vanilla · Benzoin',
-        image: '/images/notes/just-be-you-dry-down.png',
+        image: '/images/notes/just-be-you-dry-down.webp',
       },
     ],
     accordions: [
@@ -294,6 +294,6 @@ export const products: ProductDetail[] = [
       },
       { title: 'How To Wear', content: HOW_TO_WEAR },
     ],
-    images: ['/images/just-be-you-product.png', '/images/just-be-you-olive.png', '/images/just-be-you-still-life.png'],
+    images: ['/images/just-be-you-product.webp', '/images/just-be-you-olive.webp', '/images/just-be-you-still-life.webp'],
   },
 ];

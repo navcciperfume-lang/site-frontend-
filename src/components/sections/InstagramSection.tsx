@@ -2,6 +2,7 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import { useRef, useState, useEffect } from 'react';
 import { liftUp, T, viewport } from '../../hooks/useScrollReveal';
 import { API_CONFIG } from '../../config';
+import { fetchWithTimeout } from '../../services/http';
 
 interface InstagramImage {
   image: string;
@@ -10,10 +11,10 @@ interface InstagramImage {
 }
 
 const DEFAULT_IMAGES: InstagramImage[] = [
-  { image: '/images/love-drop-orange.png', alt: 'NAVCCI Love Drop', link_url: 'https://instagram.com/navcci.perfume' },
-  { image: '/images/teen-hug-product.png', alt: 'NAVCCI Teen Hug', link_url: 'https://instagram.com/navcci.perfume' },
-  { image: '/images/musky-forest-luxury.png', alt: 'NAVCCI Musky Forest', link_url: 'https://instagram.com/navcci.perfume' },
-  { image: '/images/xoom-lady-dusty-rose.png', alt: 'NAVCCI Xoom Lady', link_url: 'https://instagram.com/navcci.perfume' },
+  { image: '/images/love-drop-orange.webp', alt: 'NAVCCI Love Drop', link_url: 'https://instagram.com/navcci.perfume' },
+  { image: '/images/teen-hug-product.webp', alt: 'NAVCCI Teen Hug', link_url: 'https://instagram.com/navcci.perfume' },
+  { image: '/images/musky-forest-luxury.webp', alt: 'NAVCCI Musky Forest', link_url: 'https://instagram.com/navcci.perfume' },
+  { image: '/images/xoom-lady-dusty-rose.webp', alt: 'NAVCCI Xoom Lady', link_url: 'https://instagram.com/navcci.perfume' },
 ];
 
 export function InstagramSection() {
@@ -24,7 +25,7 @@ export function InstagramSection() {
   const [established, setEstablished] = useState('HOUSE OF NAVCCI');
 
   useEffect(() => {
-    fetch(`${API_CONFIG.baseUrl}/wp-json/navcci/v1/instagram`)
+    fetchWithTimeout(`${API_CONFIG.baseUrl}/wp-json/navcci/v1/instagram`)
       .then(r => r.ok ? r.json() : null)
       .then(d => {
         if (d) {

@@ -1,5 +1,6 @@
 import { useRef, useState, useEffect, useCallback } from 'react';
 import type { FragranceNote } from '../../types';
+import { SmartVideo } from '../ui/SmartVideo';
 
 interface NotesBreakdownProps {
   notes: FragranceNote[];
@@ -8,9 +9,10 @@ interface NotesBreakdownProps {
   posterImage: string;
   navHeight: number;
   videoSrc: string;
+  videoPoster?: string;
 }
 
-export function NotesBreakdown({ notes, notesDescription, productName, posterImage, videoSrc }: NotesBreakdownProps) {
+export function NotesBreakdown({ notes, notesDescription, productName, posterImage, videoSrc, videoPoster }: NotesBreakdownProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [activeIdx, setActiveIdx] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
@@ -73,7 +75,7 @@ export function NotesBreakdown({ notes, notesDescription, productName, posterIma
         <p className="scent-note-caption">{note.caption}</p>
       </header>
        <figure className="scent-note-figure">
-         <img src={note.image} alt="" loading="lazy" draggable={false} />
+         <img src={note.image} alt="" loading="lazy" decoding="async" draggable={false} />
       </figure>
       <div className="scent-note-body">
         <p className="scent-note-label">Notes</p>
@@ -85,9 +87,13 @@ export function NotesBreakdown({ notes, notesDescription, productName, posterIma
   return (
     <section className="scent-section">
       <div className="scent-video-band">
-        <video autoPlay muted loop playsInline poster={posterImage} aria-label={`${productName} in wear`}>
-          <source src={videoSrc} type="video/mp4" />
-        </video>
+        <SmartVideo
+          src={videoSrc}
+          poster={videoPoster || posterImage}
+          preload="none"
+          rootMargin="200px"
+          aria-label={`${productName} in wear`}
+        />
       </div>
 
       {notes.length > 0 && (

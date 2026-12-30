@@ -5,6 +5,7 @@ import { Footer } from '../components/layout/Footer';
 import { InnerPageNavigation } from '../components/layout/InnerPageNavigation';
 import { NewsletterAndInstagram } from '../components/sections/NewsletterAndInstagram';
 import { API_CONFIG } from '../config';
+import { fetchWithTimeout } from '../services/http';
 
 const WP_API = `${API_CONFIG.baseUrl}/wp-json/navcci/v1`;
 
@@ -58,7 +59,7 @@ export function Refund() {
   const [email, setEmail] = useState('support@navcci.com');
 
   useEffect(() => {
-    fetch(`${WP_API}/refund`)
+    fetchWithTimeout(`${WP_API}/refund`)
       .then(r => r.ok ? r.json() : null)
       .then(d => {
         if (d) {

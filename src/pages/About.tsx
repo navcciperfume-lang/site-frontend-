@@ -64,7 +64,7 @@ export function About() {
             backgroundColor: '#efe8de',
           }}>
             <img
-              src="/images/hero-image.png"
+              src="/images/about-journey.webp"
               alt="Our journey"
               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
               onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
@@ -143,7 +143,7 @@ export function About() {
             backgroundColor: '#efe8de',
           }}>
             <img
-              src="/images/cozy-fox-lifestyle.png"
+              src="/images/cozy-fox-lifestyle.webp"
               alt="Our mission"
               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
               onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}

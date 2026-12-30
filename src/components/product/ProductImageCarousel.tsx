@@ -12,14 +12,23 @@ export function ProductImageCarousel({ images }: ProductImageCarouselProps) {
     const gallery = galleryRef.current;
     if (!gallery) return;
 
+    let raf = 0;
     const updateActiveIndex = () => {
+      raf = 0;
       const slideWidth = gallery.clientWidth;
       if (!slideWidth) return;
-      setActiveIndex(Math.min(images.length - 1, Math.round(gallery.scrollLeft / slideWidth)));
+      const next = Math.min(images.length - 1, Math.round(gallery.scrollLeft / slideWidth));
+      setActiveIndex((prev) => (prev === next ? prev : next));
+    };
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(updateActiveIndex);
     };
 
-    gallery.addEventListener('scroll', updateActiveIndex, { passive: true });
-    return () => gallery.removeEventListener('scroll', updateActiveIndex);
+    gallery.addEventListener('scroll', schedule, { passive: true });
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      gallery.removeEventListener('scroll', schedule);
+    };
   }, [images.length]);
 
   return (
@@ -31,6 +40,7 @@ export function ProductImageCarousel({ images }: ProductImageCarouselProps) {
             src={img}
             alt={`Product image ${i + 1}`}
             draggable={false}
+            decoding="async"
             loading={i === 0 ? 'eager' : 'lazy'}
           />
         </div>

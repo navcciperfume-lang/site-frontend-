@@ -5,6 +5,7 @@ import { InnerPageNavigation } from '../components/layout/InnerPageNavigation';
 import { NewsletterAndInstagram } from '../components/sections/NewsletterAndInstagram';
 import { SEO } from '../components/ui/SEO';
 import { API_CONFIG } from '../config';
+import { fetchWithTimeout } from '../services/http';
 
 const WP_API = `${API_CONFIG.baseUrl}/wp-json/navcci/v1`;
 
@@ -93,7 +94,7 @@ export function Contact() {
     if (!validate()) return;
     setStatus('loading');
     try {
-      const res = await fetch(`${API_CONFIG.baseUrl}/wp-json/navcci/v1/contact`, {
+      const res = await fetchWithTimeout(`${API_CONFIG.baseUrl}/wp-json/navcci/v1/contact`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),

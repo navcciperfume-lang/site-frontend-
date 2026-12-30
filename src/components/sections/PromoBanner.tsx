@@ -1,8 +1,10 @@
-﻿import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
+﻿import { motion, useScroll, useTransform, useSpring, useReducedMotion } from 'framer-motion';
 import { useRef, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { API_CONFIG } from '../../config';
-import { PROMO_VIDEO_REEL } from '../../data/productVideos';
+import { PROMO_VIDEO } from '../../data/productVideos';
+import { SmartVideo } from '../ui/SmartVideo';
+import { fetchWithTimeout } from '../../services/http';
 
 interface PromoData {
   headingLine1: string;
@@ -26,30 +28,18 @@ const DEFAULT_PROMO: PromoData = {
 
 export function PromoBanner() {
   const sectionRef = useRef<HTMLDivElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
   const [isMobile, setIsMobile] = useState(false);
   const [promo, setPromo] = useState<PromoData>(DEFAULT_PROMO);
-  const [videoIndex, setVideoIndex] = useState(0);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
-    fetch(`${API_CONFIG.baseUrl}/wp-json/navcci/v1/promo`)
+    let cancelled = false;
+    fetchWithTimeout(`${API_CONFIG.baseUrl}/wp-json/navcci/v1/promo`, {}, 8000)
       .then(r => r.ok ? r.json() : null)
-      .then(d => d && setPromo(d))
+      .then(d => { if (d && !cancelled) setPromo(d); })
       .catch(() => {});
+    return () => { cancelled = true; };
   }, []);
-
-  // Six three-second cuts create an 18-second bottle reel without shipping a
-  // second, oversized combined video file.
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setVideoIndex((current) => (current + 1) % PROMO_VIDEO_REEL.length);
-    }, 3000);
-    return () => window.clearTimeout(timer);
-  }, [videoIndex]);
-
-  useEffect(() => {
-    videoRef.current?.play().catch(() => {});
-  }, [videoIndex]);
 
   useEffect(() => {
     const check = () => setIsMobile(window.innerWidth <= 809.98);
@@ -71,16 +61,18 @@ export function PromoBanner() {
     mass: 0.5,
   });
 
+  const progress = reduceMotion ? scrollYProgress : smoothProgress;
+
   /* Desktop: scale 0.55 → 1.0, Mobile: scale 0.7 → 1.0 */
   const minScale = isMobile ? 0.7 : 0.55;
-  const scale = useTransform(smoothProgress, [0, 1], [minScale, 1]);
+  const scale = useTransform(progress, [0, 1], reduceMotion ? [1, 1] : [minScale, 1]);
 
   /* Border radius: 32 → 0 */
-  const borderRadius = useTransform(smoothProgress, [0, 1], [32, 0]);
+  const borderRadius = useTransform(progress, [0, 1], reduceMotion ? [0, 0] : [32, 0]);
 
   /* Text: fades in during first 20%, then stays fully visible */
-  const textOpacity = useTransform(smoothProgress, [0, 0.2], [0, 1]);
-  const textY = useTransform(smoothProgress, [0, 0.2], [20, 0]);
+  const textOpacity = useTransform(progress, [0, 0.2], reduceMotion ? [1, 1] : [0, 1]);
+  const textY = useTransform(progress, [0, 0.2], reduceMotion ? [0, 0] : [20, 0]);
 
   /* Section height: desktop 200vh, mobile 180vh — reduced to avoid user drop-off */
   const sectionHeight = isMobile ? '180vh' : '200vh';
@@ -107,16 +99,16 @@ export function PromoBanner() {
             willChange: 'transform',
           }}
         >
-          {/* Video */}
-          <video
-            ref={videoRef}
-            autoPlay muted loop playsInline
+          {/* Single looping reel (all six bottles) — no per-3s remount/flash */}
+          <SmartVideo
+            src={PROMO_VIDEO.src}
+            poster={PROMO_VIDEO.poster}
+            preload="none"
+            rootMargin="300px"
             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
             className="block bg-[#1a1a1a]"
-            key={PROMO_VIDEO_REEL[videoIndex]}
-          >
-            <source src={PROMO_VIDEO_REEL[videoIndex]} type="video/mp4" />
-          </video>
+            aria-label="NAVCCI fragrance reel"
+          />
 
           {/* Dark gradient overlay */}
           <div

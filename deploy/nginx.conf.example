@@ -35,11 +35,13 @@ server {
     add_header Referrer-Policy "strict-origin-when-cross-origin" always;
     add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()" always;
     add_header Cross-Origin-Opener-Policy "same-origin" always;
-    # connect-src allows any HTTPS origin because the WordPress host is not fixed
-    # yet. Replace `https:` with the exact WordPress origin when known.
+    add_header Cross-Origin-Resource-Policy "same-origin" always;
+    # connect-src is locked to the WordPress origin + Razorpay. If VITE_WP_URL
+    # changes, update https://wp.navcci.com here, in vercel.json, public/_headers
+    # and DEPLOYMENT.md.
     # Razorpay Checkout.js (checkout.razorpay.com / api.razorpay.com frame + embedded form POST).
     # Keep in sync with vercel.json.
-    add_header Content-Security-Policy "default-src 'self'; script-src 'self' https://checkout.razorpay.com https://cdn.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https:; frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://www.google.com https://maps.google.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://api.razorpay.com; object-src 'none'; upgrade-insecure-requests" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self' https://*.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://wp.navcci.com https://*.razorpay.com; frame-src 'self' https://*.razorpay.com https://www.google.com https://maps.google.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://*.razorpay.com; object-src 'none'; upgrade-insecure-requests" always;
 
     # --- Compression ---
     gzip on;

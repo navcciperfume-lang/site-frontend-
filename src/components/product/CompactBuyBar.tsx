@@ -1,6 +1,7 @@
 import { useCart } from '../../context/CartContext';
 import { useToast } from '../../context/ToastContext';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { useRafScroll } from '../../hooks/useRafScroll';
 
 interface CompactBuyBarProps {
   id: string;
@@ -65,23 +66,19 @@ export function CompactBuyBar({
     return () => window.removeEventListener('resize', check);
   }, []);
 
-  useEffect(() => {
-    let lastY = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      if (y <= 12) {
-        setNavVisible(false);
-      } else if (y < lastY) {
-        setNavVisible(true);
-      } else if (y > lastY + 4) {
-        setNavVisible(false);
-      }
-      lastY = y;
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  const lastScrollY = useRef(window.scrollY);
+  useRafScroll(() => {
+    const y = window.scrollY;
+    const lastY = lastScrollY.current;
+    if (y <= 12) {
+      setNavVisible(false);
+    } else if (y < lastY) {
+      setNavVisible(true);
+    } else if (y > lastY + 4) {
+      setNavVisible(false);
+    }
+    lastScrollY.current = y;
+  });
 
   const navTop = isMobile ? 0 : (navVisible ? navHeight : 0);
 

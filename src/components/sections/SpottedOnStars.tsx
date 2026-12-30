@@ -4,16 +4,17 @@ import { useRef, useState } from 'react';
 import { liftUp, liftUpSubtle, T, viewport } from '../../hooks/useScrollReveal';
 import { useCart } from '../../context/CartContext';
 import { useToast } from '../../context/ToastContext';
-import { PRODUCT_VIDEOS } from '../../data/productVideos';
+import { PRODUCT_VIDEOS, type ProductVideo } from '../../data/productVideos';
+import { SmartVideo } from '../ui/SmartVideo';
 
 const spottedProducts = [
-  { id: 'love-drop', name: 'LOVE DROP', category: 'FOR HER', salePrice: 120, originalPrice: 200, image: '/images/love-drop-orange.png' },
-  { id: 'teen-hug', name: 'TEEN HUG', category: 'FOR HIM', salePrice: 120, originalPrice: 200, image: '/images/teen-hug-product.png' },
-  { id: 'musky-forest', name: 'MUSKY FOREST', category: 'FOR HIM', salePrice: 120, originalPrice: 200, image: '/images/musky-forest-luxury.png' },
-  { id: 'xoom-lady', name: 'XOOM LADY', category: 'FOR HER', salePrice: 120, originalPrice: 200, image: '/images/xoom-lady-dusty-rose.png' },
+  { id: 'love-drop', name: 'LOVE DROP', category: 'FOR HER', salePrice: 120, originalPrice: 200, image: '/images/love-drop-orange.webp' },
+  { id: 'teen-hug', name: 'TEEN HUG', category: 'FOR HIM', salePrice: 120, originalPrice: 200, image: '/images/teen-hug-product.webp' },
+  { id: 'musky-forest', name: 'MUSKY FOREST', category: 'FOR HIM', salePrice: 120, originalPrice: 200, image: '/images/musky-forest-luxury.webp' },
+  { id: 'xoom-lady', name: 'XOOM LADY', category: 'FOR HER', salePrice: 120, originalPrice: 200, image: '/images/xoom-lady-dusty-rose.webp' },
 ];
 
-function TrendingVideo({ src, name }: { src: string; name: string }) {
+function TrendingVideo({ media, name }: { media: ProductVideo; name: string }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(true);
 
@@ -32,18 +33,16 @@ function TrendingVideo({ src, name }: { src: string; name: string }) {
 
   return (
     <div className="spotted-video-area">
-      <video
+      <SmartVideo
         ref={videoRef}
-        autoPlay
-        muted
-        loop
-        playsInline
+        src={media.small}
+        poster={media.poster}
+        preload="none"
+        rootMargin="160px"
         onPlay={() => setIsPlaying(true)}
         onPause={() => setIsPlaying(false)}
         style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-      >
-        <source src={src} type="video/mp4" />
-      </video>
+      />
       <button
         type="button"
         className="spotted-video-toggle"
@@ -153,13 +152,13 @@ export function SpottedOnStars() {
               }}
             >
             {/* Video area */}
-            <TrendingVideo src={PRODUCT_VIDEOS[product.id]} name={product.name} />
+            <TrendingVideo media={PRODUCT_VIDEOS[product.id]} name={product.name} />
 
             {/* Product card — horizontal: image | info | cart */}
             <div className="spotted-card">
               {/* Product image */}
               <div className="spotted-card-img">
-                 <img src={product.image} alt={product.name} loading="lazy" draggable={false} />
+                 <img src={product.image} alt={product.name} loading="lazy" decoding="async" draggable={false} />
               </div>
 
               {/* Product info */}

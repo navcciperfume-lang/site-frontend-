@@ -5,6 +5,7 @@ import { products } from '../../data/products';
 import { useCart } from '../../context/CartContext';
 import { useToast } from '../../context/ToastContext';
 import { AddToBagIcon } from '../cards/ProductCard';
+import { SmartVideo } from '../ui/SmartVideo';
 
 const productIds = Object.keys(PRODUCT_VIDEOS);
 
@@ -13,10 +14,10 @@ export function HeroCarousel() {
   const [justAdded, setJustAdded] = useState(false);
   const { addItem } = useCart();
   const { addToast } = useToast();
-  const video = PRODUCT_VIDEOS[productId];
+  const media = PRODUCT_VIDEOS[productId];
   const product = products.find((item) => item.id === productId);
 
-  if (!product) return null;
+  if (!product || !media) return null;
 
   const handleAddToCart = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
@@ -30,16 +31,20 @@ export function HeroCarousel() {
 
   return (
     <section id="hero" className="landing-video-hero">
-      <video autoPlay muted loop playsInline aria-label={`${productId.replace(/-/g, ' ')} product video`}>
-        <source src={video} type="video/mp4" />
-      </video>
+      <SmartVideo
+        src={media.src}
+        poster={media.poster}
+        preload="auto"
+        rootMargin="300px"
+        aria-label={`${productId.replace(/-/g, ' ')} product video`}
+      />
       <div className="landing-video-hero-shade" aria-hidden="true" />
       <Link className="landing-video-hero-cta" to={`/product/${productId}`}>
         SHOP NOW
       </Link>
       <div className="landing-video-product-card">
         <Link to={`/product/${productId}`} className="landing-video-product-link" aria-label={`View ${product.name}`}>
-          <img src={product.image} alt="" loading="eager" />
+          <img src={product.image} alt="" loading="eager" decoding="async" />
           <span className="landing-video-product-copy">
             <span className="landing-video-product-category">{product.category}</span>
             <strong>{product.name}</strong>

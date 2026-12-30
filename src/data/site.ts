@@ -30,8 +30,8 @@ export const siteConfig: SiteConfig = {
     { stat: 'Gift', label: 'SAMPLE IN EVERY ORDER', description: 'Discovery samples with every purchase' },
   ],
   categories: [
-    { name: 'For Her', slug: 'for-her', image: '/images/xoom-lady-dusty-rose.png', href: '/shop' },
-    { name: 'For Him', slug: 'for-him', image: '/images/musky-forest-luxury.png', href: '/shop' },
+    { name: 'For Her', slug: 'for-her', image: '/images/xoom-lady-dusty-rose.webp', href: '/shop' },
+    { name: 'For Him', slug: 'for-him', image: '/images/musky-forest-luxury.webp', href: '/shop' },
   ],
   emailPlaceholder: 'eMAIL ADDRESS',
   emailCta: 'STAY UPDATED',

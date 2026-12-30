@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useRafScroll } from '../../hooks/useRafScroll';
 
 /* ── Theme definitions ── */
 
@@ -58,33 +59,21 @@ function applyTheme(vars: Record<string, string>, state: 'light' | 'dark') {
  */
 
 export function DarkTransition() {
-  useEffect(() => {
+  useRafScroll(() => {
     const promoEl = document.getElementById('promo-video') as HTMLElement | null;
     const igEl = document.querySelector('.ig-section') as HTMLElement | null;
     if (!promoEl || !igEl) return;
 
-    function getBoundaries() {
-      const vh = window.innerHeight;
-      const darkZoneStart = promoEl!.offsetTop + promoEl!.offsetHeight - vh;
-      const darkZoneEnd = igEl!.offsetTop + igEl!.offsetHeight / 2 - vh / 2;
-      return { darkZoneStart, darkZoneEnd };
-    }
+    const vh = window.innerHeight;
+    const darkZoneStart = promoEl.offsetTop + promoEl.offsetHeight - vh;
+    const darkZoneEnd = igEl.offsetTop + igEl.offsetHeight / 2 - vh / 2;
+    const scrollY = window.scrollY;
+    const inDarkZone = scrollY >= darkZoneStart && scrollY < darkZoneEnd;
+    applyTheme(inDarkZone ? DARK_THEME : LIGHT_THEME, inDarkZone ? 'dark' : 'light');
+  });
 
-    function onScroll() {
-      const scrollY = window.scrollY;
-      const { darkZoneStart, darkZoneEnd } = getBoundaries();
-      const inDarkZone = scrollY >= darkZoneStart && scrollY < darkZoneEnd;
-      applyTheme(inDarkZone ? DARK_THEME : LIGHT_THEME, inDarkZone ? 'dark' : 'light');
-    }
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-    onScroll();
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-    };
-  }, []);
+  // Leaving the home page must not leave other routes stuck in the dark theme.
+  useEffect(() => () => applyTheme(LIGHT_THEME, 'light'), []);
 
   return null;
 }

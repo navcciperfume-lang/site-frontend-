@@ -44,10 +44,20 @@ export default defineConfig({
       // index.html already links /site.webmanifest, so don't emit a second one.
       manifest: false,
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'robots.txt', 'sitemap.xml'],
+      includeAssets: [
+        'favicon.svg',
+        'favicon-32x32.png',
+        'apple-touch-icon.png',
+        'robots.txt',
+        'sitemap.xml',
+        'images/og-image.png',
+        'images/icon-192.png',
+        'images/icon-512.png',
+      ],
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,svg,woff2,woff,ttf,eot}'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+        cleanupOutdatedCaches: true,
         // Network-first for the API so product/price changes are never stale.
         runtimeCaching: [
           {
@@ -66,21 +76,27 @@ export default defineConfig({
             },
           },
           {
-            urlPattern: /\.(?:png|jpg|jpeg|webp|svg|gif)$/i,
+            urlPattern: /\.(?:png|jpg|jpeg|webp|svg|gif)(?:\?.*)?$/i,
             handler: 'CacheFirst',
             options: {
-              cacheName: 'images',
+              // Versioned name: the old `images` cache held multi-MB PNGs from
+              // before the WebP migration and would otherwise be served first.
+              cacheName: 'navcci-images-v2',
               expiration: { maxEntries: 200, maxAgeSeconds: 30 * 24 * 60 * 60 },
               cacheableResponse: { statuses: [0, 200] },
             },
           },
           {
-            urlPattern: /\.(?:mp4|webm)$/i,
+            urlPattern: /\.(?:mp4|webm)(?:\?.*)?$/i,
             handler: 'CacheFirst',
             options: {
-              cacheName: 'videos',
-              expiration: { maxEntries: 20, maxAgeSeconds: 30 * 24 * 60 * 60 },
+              // Versioned name: the old `videos` cache held the original
+              // 50-90 MB MP4s under the same filenames.
+              cacheName: 'navcci-videos-v2',
+              expiration: { maxEntries: 30, maxAgeSeconds: 30 * 24 * 60 * 60 },
               cacheableResponse: { statuses: [0, 200] },
+              // Make cached clips seekable/playable when the browser sends Range requests.
+              rangeRequests: true,
             },
           },
           {

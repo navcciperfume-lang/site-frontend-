@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { LogoSVG } from './Navbar';
 import { liftUp, T, viewport } from '../../hooks/useScrollReveal';
 import { API_CONFIG } from '../../config';
+import { fetchWithTimeout } from '../../services/http';
 
 const DEFAULT_COMPANY = [
   { label: 'About Us', to: '/about' },
@@ -48,7 +49,7 @@ export function Footer() {
   const [data, setData] = useState<FooterData | null>(null);
 
   useEffect(() => {
-    fetch(`${API_CONFIG.baseUrl}/wp-json/navcci/v1/footer`)
+    fetchWithTimeout(`${API_CONFIG.baseUrl}/wp-json/navcci/v1/footer`)
       .then(r => r.ok ? r.json() : null)
       .then(d => d && setData(d))
       .catch(() => {});

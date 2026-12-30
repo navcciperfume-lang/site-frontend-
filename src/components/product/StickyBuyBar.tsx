@@ -1,6 +1,7 @@
-﻿import { useState, useEffect } from 'react';
+﻿import { useState } from 'react';
 import { useCart } from '../../context/CartContext';
 import { useToast } from '../../context/ToastContext';
+import { useRafScroll } from '../../hooks/useRafScroll';
 
 interface StickyBuyBarProps {
   id: string;
@@ -36,13 +37,10 @@ export function StickyBuyBar({ id, name, salePrice, originalPrice, image, catego
   const { addItem } = useCart();
   const { addToast } = useToast();
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsVisible(window.scrollY > 200);
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  useRafScroll(() => {
+    const next = window.scrollY > 200;
+    setIsVisible((prev) => (prev === next ? prev : next));
+  });
 
   return (
     <>

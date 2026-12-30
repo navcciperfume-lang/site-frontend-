@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import { viewport } from '../../hooks/useScrollReveal';
 import { API_CONFIG } from '../../config';
+import { fetchWithTimeout } from '../../services/http';
 
 interface BrandDetailItem {
   stat: string;
@@ -27,10 +28,10 @@ const POSITIONS = [
 ];
 
 const DEFAULT_DETAILS: BrandDetailItem[] = [
-  { stat: '04', label: 'OLFACTORY\nFAMILIES', image: '/images/TOPLEFTLOGOPART-1.png', bgPosition: '0% 0%' },
-  { stat: '30%', label: 'EDP\nCONCENTRATION', image: '/images/TOPRIGHTLOGOPART-1.png', bgPosition: '100% 0%' },
-  { stat: 'Rare', label: 'BATCHES,\nBY DESIGN', image: '/images/BOTTOMLEFTLOGOPART-1.png', bgPosition: '0% 100%' },
-  { stat: 'Gift', label: 'SAMPLE IN\nEVERY ORDER', image: '/images/BOTTOMRIGHTLOGOPART-1.png', bgPosition: '100% 100%' },
+  { stat: '04', label: 'OLFACTORY\nFAMILIES', image: '/images/TOPLEFTLOGOPART-1.webp', bgPosition: '0% 0%' },
+  { stat: '30%', label: 'EDP\nCONCENTRATION', image: '/images/TOPRIGHTLOGOPART-1.webp', bgPosition: '100% 0%' },
+  { stat: 'Rare', label: 'BATCHES,\nBY DESIGN', image: '/images/BOTTOMLEFTLOGOPART-1.webp', bgPosition: '0% 100%' },
+  { stat: 'Gift', label: 'SAMPLE IN\nEVERY ORDER', image: '/images/BOTTOMRIGHTLOGOPART-1.webp', bgPosition: '100% 100%' },
 ];
 
 const leftPositions = new Set(['tl', 'bl']);
@@ -55,7 +56,7 @@ export function BrandDetails() {
   const [items, setItems] = useState<BrandDetailItem[]>(DEFAULT_DETAILS);
 
   useEffect(() => {
-    fetch(`${API_CONFIG.baseUrl}/wp-json/navcci/v1/brand-details`)
+    fetchWithTimeout(`${API_CONFIG.baseUrl}/wp-json/navcci/v1/brand-details`)
       .then(r => r.ok ? r.json() : null)
       .then(d => {
         if (d?.length > 0) setItems(d);

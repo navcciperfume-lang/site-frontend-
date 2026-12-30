@@ -1,4 +1,8 @@
 import { API_CONFIG, WP_API } from '../config';
+import { fetchWithTimeout } from './http';
+
+const READ_TIMEOUT = 12000;
+const WRITE_TIMEOUT = 20000;
 
 interface RequestOptions extends RequestInit {
   params?: Record<string, string | number | boolean | undefined>;
@@ -25,10 +29,10 @@ function getAuthHeaders(): Record<string, string> {
 export async function navcciGet<T>(endpoint: string, params?: Record<string, string | number | boolean | undefined>): Promise<T> {
   const url = buildUrl(`${WP_API.navcci}${endpoint}`, params);
   // Account/order data is per-user and must never be served from a cache.
-  const res = await fetch(url, {
+  const res = await fetchWithTimeout(url, {
     headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
     cache: 'no-store',
-  });
+  }, READ_TIMEOUT);
   if (!res.ok) {
     const error = await res.json().catch(() => ({ message: res.statusText }));
     throw new Error(error.message || `NAVCCI API error: ${res.status}`);
@@ -38,11 +42,11 @@ export async function navcciGet<T>(endpoint: string, params?: Record<string, str
 
 export async function navcciPost<T>(endpoint: string, body?: unknown): Promise<T> {
   const url = `${WP_API.navcci}${endpoint}`;
-  const res = await fetch(url, {
+  const res = await fetchWithTimeout(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
     body: body ? JSON.stringify(body) : undefined,
-  });
+  }, WRITE_TIMEOUT);
   if (!res.ok) {
     const error = await res.json().catch(() => ({ message: res.statusText }));
     throw new Error(error.message || `NAVCCI API error: ${res.status}`);
@@ -51,10 +55,10 @@ export async function navcciPost<T>(endpoint: string, body?: unknown): Promise<T
 }
 
 export async function navcciDelete<T>(endpoint: string): Promise<T> {
-  const res = await fetch(`${WP_API.navcci}${endpoint}`, {
+  const res = await fetchWithTimeout(`${WP_API.navcci}${endpoint}`, {
     method: 'DELETE',
     headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
-  });
+  }, READ_TIMEOUT);
   if (!res.ok) {
     const error = await res.json().catch(() => ({ message: res.statusText }));
     throw new Error(error.message || `NAVCCI API error: ${res.status}`);
@@ -176,11 +180,11 @@ async function wcStoreRequest<T>(endpoint: string, options: WcStoreRequestOption
     const token = getCartToken();
     if (token) headers['Cart-Token'] = token;
 
-    const res = await fetch(url, {
+    const res = await fetchWithTimeout(url, {
       method,
       headers,
       body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
-    });
+    }, method === 'GET' ? READ_TIMEOUT : WRITE_TIMEOUT);
 
     const nextToken = res.headers.get('Cart-Token');
     if (nextToken) setCartToken(nextToken);
@@ -221,9 +225,9 @@ export async function wcStorePost<T>(endpoint: string, body?: unknown): Promise<
 
 export async function wpGet<T>(endpoint: string, params?: Record<string, string | number>): Promise<T> {
   const url = buildUrl(`${WP_API.wp}${endpoint}`, params);
-  const res = await fetch(url, {
+  const res = await fetchWithTimeout(url, {
     headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
-  });
+  }, READ_TIMEOUT);
   if (!res.ok) {
     const error = await res.json().catch(() => ({ message: res.statusText }));
     throw new Error(error.message || `WP API error: ${res.status}`);
@@ -233,11 +237,11 @@ export async function wpGet<T>(endpoint: string, params?: Record<string, string 
 
 export async function wpPost<T>(endpoint: string, body?: unknown): Promise<T> {
   const url = `${WP_API.wp}${endpoint}`;
-  const res = await fetch(url, {
+  const res = await fetchWithTimeout(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
     body: body ? JSON.stringify(body) : undefined,
-  });
+  }, WRITE_TIMEOUT);
   if (!res.ok) {
     const error = await res.json().catch(() => ({ message: res.statusText }));
     throw new Error(error.message || `WP API error: ${res.status}`);
@@ -247,11 +251,11 @@ export async function wpPost<T>(endpoint: string, body?: unknown): Promise<T> {
 
 export async function wpPostNoAuth<T>(endpoint: string, body?: unknown): Promise<T> {
   const url = `${WP_API.wp}${endpoint}`;
-  const res = await fetch(url, {
+  const res = await fetchWithTimeout(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: body ? JSON.stringify(body) : undefined,
-  });
+  }, WRITE_TIMEOUT);
   if (!res.ok) {
     const error = await res.json().catch(() => ({ message: res.statusText }));
     throw new Error(error.message || `WP API error: ${res.status}`);
@@ -261,11 +265,11 @@ export async function wpPostNoAuth<T>(endpoint: string, body?: unknown): Promise
 
 export async function jwtPost<T>(endpoint: string, body?: unknown): Promise<T> {
   const url = `${WP_API.jwt}${endpoint}`;
-  const res = await fetch(url, {
+  const res = await fetchWithTimeout(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: body ? JSON.stringify(body) : undefined,
-  });
+  }, WRITE_TIMEOUT);
   if (!res.ok) {
     const error = await res.json().catch(() => ({ message: res.statusText }));
     throw new Error(error.message || `JWT API error: ${res.status}`);

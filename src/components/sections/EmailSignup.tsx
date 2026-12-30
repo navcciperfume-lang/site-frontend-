@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { useSiteConfig } from '../../hooks/useSiteConfig';
 import { liftUp, T, viewport } from '../../hooks/useScrollReveal';
 import { API_CONFIG } from '../../config';
+import { fetchWithTimeout } from '../../services/http';
 
 interface SignupData {
   title: string;
@@ -28,7 +29,7 @@ export function EmailSignup() {
   const [data, setData] = useState<SignupData>(DEFAULT_DATA);
 
   useEffect(() => {
-    fetch(`${API_CONFIG.baseUrl}/wp-json/navcci/v1/email-signup`)
+    fetchWithTimeout(`${API_CONFIG.baseUrl}/wp-json/navcci/v1/email-signup`)
       .then(r => r.ok ? r.json() : null)
       .then(d => d && setData(d))
       .catch(() => {});

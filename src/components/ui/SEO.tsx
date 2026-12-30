@@ -25,7 +25,8 @@ function setMeta(property: string, content: string) {
 export function SEO({ title, description, image, url, type = 'website' }: SEOProps) {
   const fullTitle = title ? `${title} | ${SITE_NAME}` : `NAVCCI — Private Luxury Fragrances`;
   const desc = description || DEFAULT_DESCRIPTION;
-  const img = image || DEFAULT_IMAGE;
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://navcci.com';
+  const img = new URL(image || DEFAULT_IMAGE, origin).href;
   const canonical = url || (typeof window !== 'undefined' ? window.location.href : '');
 
   useEffect(() => {

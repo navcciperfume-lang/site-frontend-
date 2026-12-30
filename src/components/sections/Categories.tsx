@@ -6,9 +6,9 @@ import { liftUp, liftUpSubtle, T, viewport } from '../../hooks/useScrollReveal';
 
 export function Categories() {
   const config = useSiteConfig();
-  const { products, loading } = useProducts();
+  const { products } = useProducts();
 
-  if (loading || products.length === 0) return null;
+  if (products.length === 0) return null;
 
   const categoryData = config.categories.map((cat) => {
     const categoryProducts = products

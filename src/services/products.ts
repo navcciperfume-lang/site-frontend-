@@ -1,4 +1,5 @@
 import { API_CONFIG } from '../config';
+import { fetchWithTimeout } from './http';
 import type { Product, ProductDetail, FragranceNote } from '../types';
 
 interface WcV3Product {
@@ -24,44 +25,44 @@ const NOTE_IMAGE = {
 
 const PRODUCT_NOTE_IMAGES: Record<string, { opening?: string; heart?: string; dryDown?: string }> = {
   'just-be-you': {
-    opening: '/images/notes/just-be-you-opening.png',
-    heart: '/images/notes/just-be-you-heart.png',
-    dryDown: '/images/notes/just-be-you-dry-down.png',
+    opening: '/images/notes/just-be-you-opening.webp',
+    heart: '/images/notes/just-be-you-heart.webp',
+    dryDown: '/images/notes/just-be-you-dry-down.webp',
   },
   'cozy-fox': {
-    opening: '/images/notes/cozy-fox-opening.png',
-    heart: '/images/notes/cozy-fox-heart.png',
-    dryDown: '/images/notes/cozy-fox-dry-down.png',
+    opening: '/images/notes/cozy-fox-opening.webp',
+    heart: '/images/notes/cozy-fox-heart.webp',
+    dryDown: '/images/notes/cozy-fox-dry-down.webp',
   },
   'musky-forest': {
-    opening: '/images/notes/musky-forest-opening.png',
-    heart: '/images/notes/musky-forest-heart.png',
-    dryDown: '/images/notes/musky-forest-dry-down.png',
+    opening: '/images/notes/musky-forest-opening.webp',
+    heart: '/images/notes/musky-forest-heart.webp',
+    dryDown: '/images/notes/musky-forest-dry-down.webp',
   },
   'love-drop': {
-    opening: '/images/notes/love-drop-opening.png',
-    heart: '/images/notes/love-drop-heart.png',
-    dryDown: '/images/notes/love-drop-dry-down.png',
+    opening: '/images/notes/love-drop-opening.webp',
+    heart: '/images/notes/love-drop-heart.webp',
+    dryDown: '/images/notes/love-drop-dry-down.webp',
   },
   'xoom-lady': {
-    opening: '/images/notes/xoom-lady-opening.png',
-    heart: '/images/notes/xoom-lady-heart.png',
-    dryDown: '/images/notes/xoom-lady-dry-down.png',
+    opening: '/images/notes/xoom-lady-opening.webp',
+    heart: '/images/notes/xoom-lady-heart.webp',
+    dryDown: '/images/notes/xoom-lady-dry-down.webp',
   },
   'teen-hug': {
-    opening: '/images/notes/teen-hug-opening.png',
-    heart: '/images/notes/teen-hug-heart.png',
-    dryDown: '/images/notes/teen-hug-dry-down.png',
+    opening: '/images/notes/teen-hug-opening.webp',
+    heart: '/images/notes/teen-hug-heart.webp',
+    dryDown: '/images/notes/teen-hug-dry-down.webp',
   },
 };
 
 const LOCAL_IMAGES: Record<string, string[]> = {
-  'cozy-fox': ['/images/cozy-fox-product.png', '/images/cozy-fox-green-label.png', '/images/cozy-fox-still-life.png'],
-  'xoom-lady': ['/images/xoom-lady-dusty-rose.png', '/images/xoom-lady-product.png', '/images/xoom-lady-still-life.png'],
-  'musky-forest': ['/images/musky-forest-luxury.png', '/images/musky-forest-product.png', '/images/musky-forest-still-life.png'],
-  'love-drop': ['/images/love-drop-orange.png', '/images/love-drop-amber.png', '/images/love-drop-still-life.png'],
-  'teen-hug': ['/images/teen-hug-product.png', '/images/teen-hug-luxury.png', '/images/teen-hug-still-life.png'],
-  'just-be-you': ['/images/just-be-you-product.png', '/images/just-be-you-olive.png', '/images/just-be-you-still-life.png'],
+  'cozy-fox': ['/images/cozy-fox-product.webp', '/images/cozy-fox-green-label.webp', '/images/cozy-fox-still-life.webp'],
+  'xoom-lady': ['/images/xoom-lady-dusty-rose.webp', '/images/xoom-lady-product.webp', '/images/xoom-lady-still-life.webp'],
+  'musky-forest': ['/images/musky-forest-luxury.webp', '/images/musky-forest-product.webp', '/images/musky-forest-still-life.webp'],
+  'love-drop': ['/images/love-drop-orange.webp', '/images/love-drop-amber.webp', '/images/love-drop-still-life.webp'],
+  'teen-hug': ['/images/teen-hug-product.webp', '/images/teen-hug-luxury.webp', '/images/teen-hug-still-life.webp'],
+  'just-be-you': ['/images/just-be-you-product.webp', '/images/just-be-you-olive.webp', '/images/just-be-you-still-life.webp'],
 };
 
 function getMeta(meta: { key: string; value: unknown }[], key: string): string {
@@ -117,7 +118,7 @@ async function wcFetch<T>(endpoint: string, extraParams?: Record<string, string 
   const url = `${API_CONFIG.baseUrl}/wp-json/navcci/v1${endpoint}?${params}`;
   // Always hit the network: products/prices edited in wp-admin must appear on
   // the next fetch instead of being served from the browser HTTP cache.
-  const res = await fetch(url, { headers: { 'Content-Type': 'application/json' }, cache: 'no-store' });
+  const res = await fetchWithTimeout(url, { headers: { 'Content-Type': 'application/json' }, cache: 'no-store' }, 10000);
   if (!res.ok) {
     const error = await res.json().catch(() => ({ message: res.statusText }));
     throw new Error(error.message || `WC API error: ${res.status}`);
