@@ -15,13 +15,17 @@ interface SmartVideoProps extends Omit<VideoHTMLAttributes<HTMLVideoElement>, 's
   rootMargin?: string;
 }
 
+const GESTURE_EVENTS: (keyof WindowEventMap)[] = ['pointerdown', 'touchstart', 'keydown', 'scroll'];
+
 /**
  * Muted, inline, looping background video that:
  *  - only plays while it is on screen (saves CPU/battery/decode during scroll),
  *  - pauses when the tab is hidden,
- *  - respects prefers-reduced-motion (shows the poster instead),
- *  - retries play() once data is ready (fixes autoplay races that leave a
- *    video frozen on its first frame),
+ *  - always plays regardless of `prefers-reduced-motion`: the clips are the
+ *    content, and freezing them on the poster reads as "videos not playing",
+ *  - retries play() when data is ready, when the tab becomes visible, and on
+ *    the first user gesture if the browser blocked autoplay (iOS Low Power
+ *    Mode / strict autoplay policies),
  *  - keeps the poster visible until the first frame is decoded (no black flash).
  */
 export const SmartVideo = forwardRef<HTMLVideoElement, SmartVideoProps>(function SmartVideo(
@@ -51,16 +55,45 @@ export const SmartVideo = forwardRef<HTMLVideoElement, SmartVideoProps>(function
     video.defaultMuted = true;
     video.playsInline = true;
     video.setAttribute('playsinline', '');
+    video.setAttribute('muted', '');
 
-    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-
+    let gestureBound = false;
+    const onGesture = () => {
+      tryPlay();
+    };
+    const unbindGesture = () => {
+      if (!gestureBound) return;
+      gestureBound = false;
+      GESTURE_EVENTS.forEach((eventName) => window.removeEventListener(eventName, onGesture, true));
+    };
+    const bindGesture = () => {
+      if (gestureBound) return;
+      gestureBound = true;
+      GESTURE_EVENTS.forEach((eventName) =>
+        window.addEventListener(eventName, onGesture, { capture: true, passive: true }),
+      );
+    };
     const tryPlay = () => {
-      if (motionQuery.matches) return;
       if (document.visibilityState === 'hidden') return;
       if (!inView.current) return;
       if (!video.paused) return;
-      const promise = video.play();
-      if (promise && typeof promise.catch === 'function') promise.catch(() => {});
+      let promise: Promise<void> | undefined;
+      try {
+        promise = video.play();
+      } catch {
+        bindGesture();
+        return;
+      }
+      if (promise && typeof promise.then === 'function') {
+        promise
+          .then(() => unbindGesture())
+          .catch(() => {
+            // Autoplay blocked (e.g. iOS Low Power Mode or a strict autoplay
+            // policy). Start on the next user interaction instead of staying
+            // frozen forever on the poster frame.
+            bindGesture();
+          });
+      }
     };
 
     const tryPause = () => {
@@ -94,19 +127,15 @@ export const SmartVideo = forwardRef<HTMLVideoElement, SmartVideoProps>(function
     const onReady = () => tryPlay();
     video.addEventListener('canplay', onReady);
     video.addEventListener('loadeddata', onReady);
-
-    const onMotionChange = () => {
-      if (motionQuery.matches) tryPause();
-      else tryPlay();
-    };
-    motionQuery.addEventListener?.('change', onMotionChange);
+    video.addEventListener('playing', unbindGesture);
 
     return () => {
       observer?.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
       video.removeEventListener('canplay', onReady);
       video.removeEventListener('loadeddata', onReady);
-      motionQuery.removeEventListener?.('change', onMotionChange);
+      video.removeEventListener('playing', unbindGesture);
+      unbindGesture();
       tryPause();
     };
   }, [src, rootMargin]);
@@ -117,6 +146,7 @@ export const SmartVideo = forwardRef<HTMLVideoElement, SmartVideoProps>(function
       src={src}
       poster={poster}
       preload={preload}
+      autoPlay
       muted
       playsInline
       loop

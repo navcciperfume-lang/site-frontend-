@@ -11,9 +11,6 @@ const FADE_MS = 450;
 export function SplashScreen({ onComplete }: SplashScreenProps) {
   const [visible, setVisible] = useState(true);
   const [fading, setFading] = useState(false);
-  const [reducedMotion] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-  );
   const videoRef = useRef<HTMLVideoElement>(null);
   const finishedRef = useRef(false);
   const fadeTimerRef = useRef<number | null>(null);
@@ -32,15 +29,6 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
 
   useEffect(() => {
     finishedRef.current = false;
-
-    // Never delay people who ask for reduced motion.
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      finish();
-      return () => {
-        if (fadeTimerRef.current) window.clearTimeout(fadeTimerRef.current);
-      };
-    }
-
     document.body.style.overflow = 'hidden';
     const video = videoRef.current;
     if (video) {
@@ -82,26 +70,24 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
         pointerEvents: fading ? 'none' : 'auto',
       }}
     >
-      {!reducedMotion && (
-        <video
-          ref={videoRef}
-          autoPlay
-          muted
-          playsInline
-          preload="auto"
-          poster="/videos/posters/splash.webp"
-          onEnded={finish}
-          onError={finish}
-          style={{
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-          }}
-          className="splash-video"
-        >
-          <source src="/videos/cat_loader_2x_1440p.mp4?v=2" type="video/mp4" />
-        </video>
-      )}
+      <video
+        ref={videoRef}
+        autoPlay
+        muted
+        playsInline
+        preload="auto"
+        poster="/videos/posters/splash.webp"
+        onEnded={finish}
+        onError={finish}
+        style={{
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+        }}
+        className="splash-video"
+      >
+        <source src="/videos/cat_loader_2x_1440p.mp4?v=2" type="video/mp4" />
+      </video>
     </div>
   );
 }
